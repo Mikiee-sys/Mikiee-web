@@ -61,6 +61,12 @@ export default function Home() {
                 {place.title}
               </Link>
             ))}
+            <Link
+              href="/checkin"
+              className="inline-flex min-h-11 items-center rounded-full px-3 font-bold"
+            >
+              打卡
+            </Link>
           </nav>
           <OpenPreviewButton className="order-2 shrink-0 sm:order-3">
             {labels.start}
