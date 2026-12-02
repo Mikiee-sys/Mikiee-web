@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useLayoutEffect, useState } from "react";
+import { useId, useLayoutEffect } from "react";
 import {
   applyMinus,
   applyPlus,
@@ -18,6 +18,7 @@ import {
   type CountCell,
   type LesionId,
 } from "@/content/first-record";
+import { useResumePreview } from "@/components/preview-provider";
 import { useRecordDraft, type LocalPhoto } from "@/components/record-draft";
 import { labels, primaryButtonClass, quietLinkClass } from "@/content/ui";
 
@@ -183,51 +184,34 @@ function PhotoPreview({
   photos: LocalPhoto[];
   onRemove: (id: string) => void;
 }) {
-  const [urls, setUrls] = useState<{ id: string; url: string }[]>([]);
-
-  useEffect(() => {
-    const next = photos.map((photo) => ({
-      id: photo.id,
-      url: URL.createObjectURL(photo.file),
-    }));
-    setUrls(next);
-    return () => {
-      for (const item of next) URL.revokeObjectURL(item.url);
-    };
-  }, [photos]);
-
   if (photos.length === 0) return null;
   return (
     <ul className="mt-3 grid gap-3">
-      {photos.map((photo) => {
-        const url = urls.find((item) => item.id === photo.id)?.url;
-        return (
-          <li key={photo.id} className="min-w-0 rounded-lg border border-line bg-paper p-3">
-            {url ? (
-              // Local blob preview only. The object URL is revoked when this list changes.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={url}
-                alt=""
-                className="max-h-48 w-full rounded-md object-contain"
-              />
-            ) : null}
-            <button
-              type="button"
-              className={`${quietLinkClass} mt-3 w-full sm:w-auto`}
-              onClick={() => onRemove(photo.id)}
-            >
-              移除这张预览
-            </button>
-          </li>
-        );
-      })}
+      {photos.map((photo) => (
+        <li key={photo.id} className="min-w-0 rounded-lg border border-line bg-paper p-3">
+          {/* Local blob preview only. The object URL is revoked when removed. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={photo.url}
+            alt=""
+            className="max-h-48 w-full rounded-md object-contain"
+          />
+          <button
+            type="button"
+            className={`${quietLinkClass} mt-3 w-full sm:w-auto`}
+            onClick={() => onRemove(photo.id)}
+          >
+            移除这张预览
+          </button>
+        </li>
+      ))}
     </ul>
   );
 }
 
 export function FirstRecord() {
   const { draft, setDraft } = useRecordDraft();
+  const resumePreview = useResumePreview();
   const area = recordAreas.find((item) => item.id === draft.areaId) ?? recordAreas[0];
   const gaps = countGaps(draft.cells);
 
@@ -253,7 +237,11 @@ export function FirstRecord() {
       </a>
       <header className="sticky top-0 z-30 border-b border-line bg-cream">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8">
-          <Link href="/" className="inline-flex min-h-11 items-center font-bold">
+          <Link
+            href="/"
+            onClick={resumePreview}
+            className="inline-flex min-h-11 items-center font-bold"
+          >
             返回问卷
           </Link>
           <p className="text-base font-bold text-purple">首次记录</p>
@@ -368,11 +356,12 @@ export function FirstRecord() {
                     const file = event.target.files?.[0];
                     event.target.value = "";
                     if (!file) return;
+                    const url = URL.createObjectURL(file);
                     setDraft((current) => ({
                       ...current,
                       photos: [
                         ...current.photos,
-                        { id: `${Date.now()}-${current.photos.length}`, file },
+                        { id: `${Date.now()}-${current.photos.length}`, file, url },
                       ],
                     }));
                   }}
@@ -381,10 +370,14 @@ export function FirstRecord() {
               <PhotoPreview
                 photos={draft.photos}
                 onRemove={(id) =>
-                  setDraft((current) => ({
-                    ...current,
-                    photos: current.photos.filter((photo) => photo.id !== id),
-                  }))
+                  setDraft((current) => {
+                    const target = current.photos.find((photo) => photo.id === id);
+                    if (target) URL.revokeObjectURL(target.url);
+                    return {
+                      ...current,
+                      photos: current.photos.filter((photo) => photo.id !== id),
+                    };
+                  })
                 }
               />
             </section>

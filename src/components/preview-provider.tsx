@@ -10,17 +10,34 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { emptyAnswers, type WizardAnswers } from "@/content/profile-wizard";
 import { primaryButtonClass } from "@/content/ui";
-import { ProfileWizardDialog } from "@/components/profile-wizard";
+import {
+  ProfileWizardDialog,
+  type WizardPhase,
+} from "@/components/profile-wizard";
 
-const PreviewContext = createContext<(() => void) | null>(null);
+type PreviewContextValue = {
+  openPreview: () => void;
+  resumePreview: () => void;
+};
+
+const PreviewContext = createContext<PreviewContextValue | null>(null);
 
 export function useOpenPreview() {
-  const open = useContext(PreviewContext);
-  if (!open) {
+  const ctx = useContext(PreviewContext);
+  if (!ctx) {
     throw new Error("OpenPreviewButton must render inside PreviewProvider");
   }
-  return open;
+  return ctx.openPreview;
+}
+
+export function useResumePreview() {
+  const ctx = useContext(PreviewContext);
+  if (!ctx) {
+    throw new Error("useResumePreview must render inside PreviewProvider");
+  }
+  return ctx.resumePreview;
 }
 
 export function OpenPreviewButton({
@@ -44,37 +61,58 @@ export function OpenPreviewButton({
 
 export function PreviewProvider({ children }: { children: ReactNode }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const openModeRef = useRef<"fresh" | "resume">("fresh");
-  const [openSignal, setOpenSignal] = useState(0);
+  const [isOpen, setIsOpen] = useState(false);
+  const [phase, setPhase] = useState<WizardPhase>("intro");
+  const [stepIndex, setStepIndex] = useState(0);
+  const [answers, setAnswers] = useState<WizardAnswers>(() => emptyAnswers());
   const pathname = usePathname();
-  const previousPath = useRef<string | null>(null);
+  const previousPathRef = useRef<string | null>(pathname);
+
+  useEffect(() => {
+    previousPathRef.current = pathname;
+  }, [pathname]);
 
   const openPreview = useCallback(() => {
-    openModeRef.current = "fresh";
-    setOpenSignal((value) => value + 1);
+    setPhase("intro");
+    setStepIndex(0);
+    setAnswers(emptyAnswers());
+    setIsOpen(true);
   }, []);
 
-  const resumeWizard = useCallback(() => {
-    openModeRef.current = "resume";
-    setOpenSignal((value) => value + 1);
+  const resumePreview = useCallback(() => {
+    setIsOpen(true);
+  }, []);
+
+  const closePreview = useCallback(() => {
+    setIsOpen(false);
   }, []);
 
   useEffect(() => {
-    const previous = previousPath.current;
-    previousPath.current = pathname;
-    if (previous === "/first-record" && pathname === "/") {
-      resumeWizard();
-    }
-  }, [pathname, resumeWizard]);
+    const handlePopState = () => {
+      if (
+        previousPathRef.current === "/first-record" &&
+        window.location.pathname === "/"
+      ) {
+        setIsOpen(true);
+      }
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
 
   return (
-    <PreviewContext.Provider value={openPreview}>
+    <PreviewContext.Provider value={{ openPreview, resumePreview }}>
       {children}
       <ProfileWizardDialog
         dialogRef={dialogRef}
-        openSignal={openSignal}
-        openModeRef={openModeRef}
-        onClosed={() => {}}
+        isOpen={isOpen}
+        onClose={closePreview}
+        phase={phase}
+        setPhase={setPhase}
+        stepIndex={stepIndex}
+        setStepIndex={setStepIndex}
+        answers={answers}
+        setAnswers={setAnswers}
       />
     </PreviewContext.Provider>
   );

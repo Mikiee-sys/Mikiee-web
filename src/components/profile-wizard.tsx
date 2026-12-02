@@ -6,13 +6,13 @@ import {
   useEffect,
   useId,
   useRef,
-  useState,
+  type Dispatch,
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
+  type SetStateAction,
 } from "react";
 import {
-  emptyAnswers,
   toggleAnswer,
   wizardCopy,
   wizardSteps,
@@ -22,7 +22,7 @@ import {
 import { places } from "@/content/places";
 import { primaryButtonClass, quietLinkClass } from "@/content/ui";
 
-type Phase = "intro" | "steps" | "done";
+export type WizardPhase = "intro" | "steps" | "done";
 
 const optionClass =
   "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-line bg-paper px-3 py-2 text-left text-base leading-snug text-ink hover:border-purple";
@@ -106,14 +106,24 @@ function QuestionBlock({
 
 export function ProfileWizardDialog({
   dialogRef,
-  openSignal,
-  openModeRef,
-  onClosed,
+  isOpen,
+  onClose,
+  phase,
+  setPhase,
+  stepIndex,
+  setStepIndex,
+  answers,
+  setAnswers,
 }: {
   dialogRef: RefObject<HTMLDialogElement | null>;
-  openSignal: number;
-  openModeRef: RefObject<"fresh" | "resume">;
-  onClosed: () => void;
+  isOpen: boolean;
+  onClose: () => void;
+  phase: WizardPhase;
+  setPhase: Dispatch<SetStateAction<WizardPhase>>;
+  stepIndex: number;
+  setStepIndex: Dispatch<SetStateAction<number>>;
+  answers: WizardAnswers;
+  setAnswers: Dispatch<SetStateAction<WizardAnswers>>;
 }) {
   const titleId = useId();
   const leadId = useId();
@@ -121,30 +131,19 @@ export function ProfileWizardDialog({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const startRef = useRef<HTMLButtonElement>(null);
   const recordLinkRef = useRef<HTMLAnchorElement>(null);
-  const [phase, setPhase] = useState<Phase>("intro");
-  const [stepIndex, setStepIndex] = useState(0);
-  const [answers, setAnswers] = useState<WizardAnswers>(() => emptyAnswers());
-  const [mountedFields, setMountedFields] = useState(false);
 
   useEffect(() => {
-    if (openSignal === 0) return;
-    if (openModeRef.current === "fresh") {
-      setPhase("intro");
-      setStepIndex(0);
-      setAnswers(emptyAnswers());
-    }
-    setMountedFields(true);
-  }, [openSignal, openModeRef]);
-
-  useEffect(() => {
-    if (openSignal === 0 || !mountedFields) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (!dialog.open) dialog.showModal();
-  }, [openSignal, mountedFields, dialogRef]);
+    if (isOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!isOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [isOpen, dialogRef]);
 
   useEffect(() => {
-    if (!mountedFields || !dialogRef.current?.open) return;
+    if (!isOpen || !dialogRef.current?.open) return;
     if (phase === "done") {
       recordLinkRef.current?.focus();
       return;
@@ -154,19 +153,18 @@ export function ProfileWizardDialog({
       return;
     }
     headingRef.current?.focus();
-  }, [mountedFields, phase, stepIndex, dialogRef]);
+  }, [isOpen, phase, stepIndex, dialogRef]);
 
   const step = wizardSteps[stepIndex];
   const totalSteps = wizardSteps.length;
 
   const closeDialog = () => {
     dialogRef.current?.close();
-    setMountedFields(false);
-    onClosed();
+    onClose();
   };
 
   let body: ReactNode = null;
-  if (!mountedFields) {
+  if (!isOpen) {
     body = null;
   } else if (phase === "intro") {
     body = (
@@ -372,8 +370,7 @@ export function ProfileWizardDialog({
         if (event.target === event.currentTarget) closeDialog();
       }}
       onClose={() => {
-        setMountedFields(false);
-        onClosed();
+        onClose();
       }}
       onKeyDown={(event) => keepFocusInside(event)}
     >

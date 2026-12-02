@@ -15,7 +15,7 @@ import {
   type CellMap,
 } from "@/content/first-record";
 
-export type LocalPhoto = { id: string; file: File };
+export type LocalPhoto = { id: string; file: File; url: string };
 
 export type RecordDraft = {
   cells: CellMap;
