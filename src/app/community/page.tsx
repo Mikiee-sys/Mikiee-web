@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
-import { PlaceFrame } from "@/components/place-frame";
+import { CommunityBoard } from "@/components/community-board";
 
 export const metadata: Metadata = {
-  title: "社区分享",
+  title: "社区分享 · 无焦虑互助空间",
 };
 
 export default function CommunityPage() {
-  return (
-    <PlaceFrame title="社区分享" kicker="社区分享">
-      <p className="mt-6 text-lg leading-9">这一页先留作跳转。正式记录以后再做。</p>
-    </PlaceFrame>
-  );
+  return <CommunityBoard />;
 }

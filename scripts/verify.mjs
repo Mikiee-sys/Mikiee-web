@@ -1,11 +1,23 @@
 import puppeteer from "puppeteer-core";
+import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { applyMinus, applyPlus, applyTyped, tZoneRollup, toggleUncertain } from "../src/content/first-record.ts";
 
 const baseUrl = process.env.WELCOME_URL ?? "http://127.0.0.1:43123";
-const outDir = process.env.SHOT_DIR ?? "/tmp/welcome-shots";
+const outDir = process.env.SHOT_DIR ?? join(tmpdir(), "welcome-shots");
+const browserCandidates = [
+  process.env.CHROME_PATH,
+  "/usr/bin/google-chrome-stable",
+  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+].filter(Boolean);
 const chrome =
-  process.env.CHROME_PATH ?? "/usr/bin/google-chrome-stable";
+  browserCandidates.find((candidate) => existsSync(candidate)) ??
+  "/usr/bin/google-chrome-stable";
 
 const original = [
   "真正的改变始于理解，而不是焦虑。",
@@ -86,7 +98,7 @@ try {
     lang: document.documentElement.lang,
   }));
   check("no data fields", controls.inputs === 0, JSON.stringify(controls.inputs));
-  const allowedOffPage = new Set(["/skin", "/daily", "/community", "/checkin"]);
+  const allowedOffPage = new Set(["/skin", "/community", "/checkin"]);
   check(
     "anchors stay on this page or known places",
     controls.anchors.every(
@@ -99,10 +111,10 @@ try {
     controls.anchors.filter((href) => href === "/checkin").length === 1,
   );
   check(
-    "header links to three places",
+    "header links to skin and community",
     controls.anchors.includes("/skin") &&
-      controls.anchors.includes("/daily") &&
-      controls.anchors.includes("/community"),
+      controls.anchors.includes("/community") &&
+      !controls.anchors.includes("/daily"),
   );
   check(
     "buttons are type=button",
@@ -495,8 +507,9 @@ try {
   check("record phone no horizontal scroll", phoneWide);
   await record.screenshot({ path: `${outDir}/mobile-record.png` });
 
+  const previewImagePath = join(tmpdir(), "record-preview.png");
   await writeFile(
-    "/tmp/record-preview.png",
+    previewImagePath,
     Buffer.from(
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
       "base64",
@@ -505,7 +518,7 @@ try {
   const requestMark = recordRequests.length;
   await record.$eval("input[type=file]", (element) => element.scrollIntoView({ block: "center" }));
   const fileInput = await record.$("input[type=file]");
-  await fileInput.uploadFile("/tmp/record-preview.png");
+  await fileInput.uploadFile(previewImagePath);
   await record.waitForSelector('img[src^="blob:"]');
   const previewSrc = await record.$eval('img[src^="blob:"]', (element) => element.getAttribute("src"));
   const uploadRequests = recordRequests.slice(requestMark).filter((request) => request.method !== "GET");
@@ -655,6 +668,159 @@ try {
   await checkin.reload({ waitUntil: "networkidle0" });
   const forgotten = await checkin.evaluate(() => document.body.innerText);
   check("reload forgets the check-in", forgotten.includes("这段时间还没有记录"));
+
+  const community = await browser.newPage();
+  await community.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
+  await community.goto(`${baseUrl}/community`, { waitUntil: "networkidle0" });
+  await community.evaluate(() => {
+    const originalSet = localStorage.setItem.bind(localStorage);
+    window.__communityStorageWrites = [];
+    localStorage.setItem = (key, value) => {
+      window.__communityStorageWrites.push(String(key));
+      return originalSet(key, value);
+    };
+  });
+
+  const communityText = await community.evaluate(() => document.body.innerText);
+  check(
+    "community explains anti-anxiety & session-only",
+    communityText.includes("真实比完美更有价值") &&
+      communityText.includes("只存在这次访问里") &&
+      communityText.includes("不会上传到服务器"),
+  );
+  const communityButtons = await community.$$eval("button", (nodes) =>
+    nodes.map((node) => node.type),
+  );
+  check(
+    "community buttons are type=button",
+    communityButtons.every((type) => type === "button"),
+    communityButtons.join(","),
+  );
+
+  await community.focus("body");
+  await community.keyboard.press("Tab");
+  const communitySkip = await community.evaluate(() =>
+    document.activeElement?.textContent?.trim(),
+  );
+  check("community first tab is skip link", communitySkip === "跳到主要内容", communitySkip ?? "");
+
+  const clickCommunityButton = (substr) =>
+    community.evaluate((target) => {
+      const btn = [...document.querySelectorAll("button")].find((node) =>
+        node.textContent?.includes(target),
+      );
+      btn?.click();
+    }, substr);
+
+  await clickCommunityButton("心理舒适开关");
+  const comfortFiltered = await community.evaluate(() => document.body.innerText);
+  check(
+    "comfort mode hides progress posts",
+    !comfortFiltered.includes("不追求「零瑕疵」之后") &&
+      comfortFiltered.includes("一个人的进步不应该成为另一个人的压力"),
+  );
+  await clickCommunityButton("已开启：只看温和陪伴");
+  const comfortRestored = await community.evaluate(() => document.body.innerText);
+  check(
+    "turning off comfort mode restores progress posts",
+    comfortRestored.includes("不追求「零瑕疵」之后"),
+  );
+
+  await community.$eval(
+    'article[data-post-id="seed-plateau-1"] [aria-label="同行温和回应"] button',
+    (node) => node.click(),
+  );
+  const empathyPressed = await community.$eval(
+    'article[data-post-id="seed-plateau-1"] [aria-label="同行温和回应"] button',
+    (node) => ({
+      pressed: node.getAttribute("aria-pressed"),
+      text: node.textContent?.trim() ?? "",
+    }),
+  );
+  check(
+    "reaction toggles active state",
+    empathyPressed.pressed === "true" && empathyPressed.text.includes("19"),
+    JSON.stringify(empathyPressed),
+  );
+
+  await clickCommunityButton("写下我的真实经历");
+  await community.waitForSelector("#composer-heading");
+  await clickCommunityButton("最近反复冒痘时的真实心情");
+  await clickCommunityButton("发布到本次访问社区");
+  await community.waitForFunction(() =>
+    document.body.innerText.includes("你的经历已出现在下方列表中"),
+  );
+  const afterPostText = await community.evaluate(() => document.body.innerText);
+  check(
+    "published session story appears in feed",
+    afterPostText.includes("下巴又冒了两颗红肿痘，今天试着不责怪自己") &&
+      afterPostText.includes("匿名同行者（我）"),
+  );
+
+  await community.evaluate(() => {
+    const replyBtn = [
+      ...document.querySelectorAll('article[data-post-id^="my-post-"] button'),
+    ].find((btn) => btn.textContent?.includes("写一句鼓励"));
+    replyBtn?.click();
+  });
+  await community.evaluate(() => {
+    const presetBtn = [
+      ...document.querySelectorAll('article[data-post-id^="my-post-"] button'),
+    ].find((btn) => btn.textContent?.includes("读完觉得不那么孤单了"));
+    presetBtn?.click();
+  });
+  await community.evaluate(() => {
+    const sendBtn = [
+      ...document.querySelectorAll('article[data-post-id^="my-post-"] button'),
+    ].find((btn) => btn.textContent?.includes("发出同行留言"));
+    sendBtn?.click();
+  });
+  await community.waitForFunction(() =>
+    document
+      .querySelector('article[data-post-id^="my-post-"]')
+      ?.innerText.includes("读完觉得不那么孤单了"),
+  );
+  check("session reply is added to story", true);
+
+  await community.click('header a[href="/skin"]');
+  await community.waitForFunction(() => location.pathname === "/skin");
+  await community.click('a[href="/community"]');
+  await community.waitForFunction(() => location.pathname === "/community");
+  const survivedNav = await community.evaluate(() => document.body.innerText);
+  check(
+    "community session post survives client navigation",
+    survivedNav.includes("下巴又冒了两颗红肿痘，今天试着不责怪自己"),
+  );
+
+  const communityStorageWrites = await community.evaluate(
+    () => window.__communityStorageWrites ?? [],
+  );
+  check(
+    "community does not write to localStorage",
+    communityStorageWrites.length === 0,
+    communityStorageWrites.join(","),
+  );
+
+  await community.setViewport({ width: 320, height: 700, deviceScaleFactor: 2 });
+  const communityNarrow = await community.evaluate(
+    () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+  );
+  check("community 320 no horizontal scroll", communityNarrow);
+  await community.screenshot({ path: `${outDir}/narrow-community.png` });
+
+  await community.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
+  const communityDesktop = await community.evaluate(
+    () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+  );
+  check("community desktop no horizontal scroll", communityDesktop);
+  await community.screenshot({ path: `${outDir}/desktop-community.png`, fullPage: true });
+
+  await community.reload({ waitUntil: "networkidle0" });
+  const reloadedCommunity = await community.evaluate(() => document.body.innerText);
+  check(
+    "reload forgets session community post",
+    !reloadedCommunity.includes("下巴又冒了两颗红肿痘，今天试着不责怪自己"),
+  );
 } finally {
   await browser.close();
 }

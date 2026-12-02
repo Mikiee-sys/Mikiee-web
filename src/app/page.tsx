@@ -65,7 +65,7 @@ export default function Home() {
               href="/checkin"
               className="inline-flex min-h-11 items-center rounded-full px-3 font-bold"
             >
-              打卡
+              日常生活
             </Link>
           </nav>
           <OpenPreviewButton className="order-2 shrink-0 sm:order-3">
@@ -189,8 +189,11 @@ export default function Home() {
                 </li>
               ))}
             </ol>
-            <div className="mt-8">
+            <div className="mt-8 flex flex-wrap gap-3">
               <OpenPreviewButton>{labels.start}</OpenPreviewButton>
+              <Link href="/community" className={quietLinkClass}>
+                进入无焦虑互助社区
+              </Link>
             </div>
           </div>
         </section>
