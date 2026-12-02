@@ -30,37 +30,37 @@ function LesionMark({ id }: { id: LesionId }) {
   if (id === "closed") {
     return (
       <svg aria-hidden="true" viewBox="0 0 24 24" className={common}>
-        <circle cx="12" cy="12" r="5" fill="none" stroke="#2a1248" strokeWidth="2" />
+        <circle cx="12" cy="12" r="5" fill="none" stroke="var(--color-purple)" strokeWidth="2" />
       </svg>
     );
   }
   if (id === "blackhead") {
     return (
       <svg aria-hidden="true" viewBox="0 0 24 24" className={common}>
-        <circle cx="12" cy="12" r="3.5" fill="#2c2140" />
+        <circle cx="12" cy="12" r="3.5" fill="var(--color-ink)" />
       </svg>
     );
   }
   if (id === "red") {
     return (
       <svg aria-hidden="true" viewBox="0 0 24 24" className={common}>
-        <circle cx="12" cy="12" r="6" fill="none" stroke="#2a1248" strokeWidth="2" />
-        <circle cx="12" cy="12" r="2" fill="#f0c400" />
+        <circle cx="12" cy="12" r="6" fill="none" stroke="var(--color-purple)" strokeWidth="2" />
+        <circle cx="12" cy="12" r="2" fill="var(--color-yellow)" />
       </svg>
     );
   }
   if (id === "pustule") {
     return (
       <svg aria-hidden="true" viewBox="0 0 24 24" className={common}>
-        <circle cx="12" cy="12" r="6" fill="#efe6d4" stroke="#2a1248" strokeWidth="2" />
-        <circle cx="12" cy="12" r="2" fill="#fbfaf6" stroke="#2a1248" />
+        <circle cx="12" cy="12" r="6" fill="var(--color-chip)" stroke="var(--color-purple)" strokeWidth="2" />
+        <circle cx="12" cy="12" r="2" fill="var(--color-paper)" stroke="var(--color-purple)" />
       </svg>
     );
   }
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className={common}>
-      <circle cx="12" cy="12" r="7" fill="none" stroke="#2a1248" strokeWidth="2" />
-      <circle cx="12" cy="12" r="4" fill="none" stroke="#2a1248" strokeWidth="2" />
+      <circle cx="12" cy="12" r="7" fill="none" stroke="var(--color-purple)" strokeWidth="2" />
+      <circle cx="12" cy="12" r="4" fill="none" stroke="var(--color-purple)" strokeWidth="2" />
     </svg>
   );
 }

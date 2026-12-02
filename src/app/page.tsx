@@ -137,7 +137,7 @@ export default function Home() {
         <section
           id="philosophy"
           aria-labelledby="philosophy-heading"
-          className="bg-[#ebe4d6] px-5 py-16 sm:px-8 sm:py-24"
+          className="bg-sand px-5 py-16 sm:px-8 sm:py-24"
         >
           <div className="mx-auto max-w-3xl">
             <h2
