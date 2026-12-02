@@ -17,7 +17,7 @@ import {
   type SkinContextTag,
   type TopicFilter,
   type CommunityTopic,
-} from "@/content/community";
+} from "../lib/community";
 
 export interface NewPostInput {
   identityMode: IdentityMode;

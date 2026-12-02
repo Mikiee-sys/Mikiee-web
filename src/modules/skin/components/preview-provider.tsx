@@ -10,12 +10,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { emptyAnswers, type WizardAnswers } from "@/content/profile-wizard";
-import { primaryButtonClass } from "@/content/ui";
-import {
-  ProfileWizardDialog,
-  type WizardPhase,
-} from "@/components/profile-wizard";
+import { emptyAnswers, type WizardAnswers } from "../lib/profile-wizard";
+import { primaryButtonClass } from "@/shared/content/ui";
+import { ProfileWizardDialog, type WizardPhase } from "./profile-wizard";
 
 type PreviewContextValue = {
   openPreview: () => void;

@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { OpenPreviewButton } from "@/components/preview-provider";
-import { ValueCard } from "@/components/value-card";
+import { OpenPreviewButton } from "@/modules/skin";
+import { ValueCard } from "@/shared/components/value-card";
 import {
   mission,
   philosophy,
   slogan,
   valueEnglish,
   valueTexts,
-} from "@/content/original";
-import { places } from "@/content/places";
-import { labels, quietLinkClass, stages } from "@/content/ui";
+} from "@/shared/content/original";
+import { places } from "@/shared/content/places";
+import { labels, quietLinkClass, stages } from "@/shared/content/ui";
 
 export default function Home() {
   const comma = slogan.indexOf("，");

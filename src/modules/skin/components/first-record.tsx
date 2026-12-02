@@ -17,10 +17,10 @@ import {
   type CellMap,
   type CountCell,
   type LesionId,
-} from "@/content/first-record";
-import { useResumePreview } from "@/components/preview-provider";
-import { useRecordDraft, type LocalPhoto } from "@/components/record-draft";
-import { labels, primaryButtonClass, quietLinkClass } from "@/content/ui";
+} from "../lib/first-record";
+import { useResumePreview } from "./preview-provider";
+import { useRecordDraft, type LocalPhoto } from "./record-draft";
+import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 
 const lossNote =
   "刷新或关闭页面后，这次输入可能会丢失。这里没有保存成正式档案。";

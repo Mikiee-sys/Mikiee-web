@@ -18,9 +18,9 @@ import {
   wizardSteps,
   type QuestionDef,
   type WizardAnswers,
-} from "@/content/profile-wizard";
-import { places } from "@/content/places";
-import { primaryButtonClass, quietLinkClass } from "@/content/ui";
+} from "../lib/profile-wizard";
+import { places } from "@/shared/content/places";
+import { primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 
 export type WizardPhase = "intro" | "steps" | "done";
 

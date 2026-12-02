@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PlaceFrame } from "@/components/place-frame";
+import { PlaceFrame } from "@/shared/components/place-frame";
 
 export const metadata: Metadata = {
   title: "日常生活",

@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import { useId, useMemo, useRef, useState } from "react";
-import { useCheckinSession } from "@/components/checkin-session";
-import { useCommunitySession } from "@/components/community-session";
-import { OpenPreviewButton } from "@/components/preview-provider";
+import {
+  MOOD_LABEL,
+  useCheckinSession,
+  type CheckinRecord,
+} from "@/modules/daily";
+import { OpenPreviewButton } from "@/modules/skin";
+import { useCommunitySession } from "./community-session";
 import {
   COMMUNITY_PACT,
   CONTEXT_TAG_OPTIONS,
@@ -19,10 +23,8 @@ import {
   type IdentityMode,
   type PostNature,
   type SkinContextTag,
-} from "@/content/community";
-import { labels, primaryButtonClass, quietLinkClass } from "@/content/ui";
-import { MOOD_LABEL } from "@/lib/checkin/analysis";
-import type { CheckinRecord } from "@/lib/checkin/types";
+} from "../lib/community";
+import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 
 const chipClass =
   "inline-flex min-h-11 cursor-pointer items-center rounded-md border border-line bg-paper px-3 py-2 text-left text-base leading-snug text-ink hover:border-purple";

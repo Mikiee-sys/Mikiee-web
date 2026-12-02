@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { mission, slogan } from "@/content/original";
-import { CheckinSessionProvider } from "@/components/checkin-session";
-import { CommunitySessionProvider } from "@/components/community-session";
-import { PreviewProvider } from "@/components/preview-provider";
-import { RecordDraftProvider } from "@/components/record-draft";
+import { mission, slogan } from "@/shared/content/original";
+import { CheckinSessionProvider } from "@/modules/daily";
+import { CommunitySessionProvider } from "@/modules/community";
+import { PreviewProvider, RecordDraftProvider } from "@/modules/skin";
 import "./globals.css";
 
 const sans = localFont({

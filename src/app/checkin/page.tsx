@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CheckinForm } from "@/components/checkin-form";
+import { CheckinForm } from "@/modules/daily";
 
 export const metadata: Metadata = {
   title: "睡眠、运动与心情",

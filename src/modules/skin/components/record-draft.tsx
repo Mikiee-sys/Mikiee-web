@@ -13,7 +13,7 @@ import {
   emptyCells,
   type AreaId,
   type CellMap,
-} from "@/content/first-record";
+} from "../lib/first-record";
 
 export type LocalPhoto = { id: string; file: File; url: string };
 

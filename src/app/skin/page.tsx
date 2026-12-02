@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PlaceFrame } from "@/components/place-frame";
-import { OpenPreviewButton } from "@/components/preview-provider";
-import { primaryButtonClass, quietLinkClass } from "@/content/ui";
+import { PlaceFrame } from "@/shared/components/place-frame";
+import { OpenPreviewButton } from "@/modules/skin";
+import { primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 
 export const metadata: Metadata = {
   title: "皮肤管理",

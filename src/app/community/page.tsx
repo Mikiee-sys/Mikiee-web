@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CommunityBoard } from "@/components/community-board";
+import { CommunityBoard } from "@/modules/community";
 
 export const metadata: Metadata = {
   title: "社区分享 · 无焦虑互助空间",
