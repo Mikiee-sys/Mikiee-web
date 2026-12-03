@@ -1,5 +1,5 @@
 export {
   CommunitySessionProvider,
   useCommunitySession,
-} from "./components/community-session";
-export { CommunityBoard } from "./components/community-board";
+} from "./feed/components/community-session";
+export { CommunityBoard } from "./feed/components/community-board";

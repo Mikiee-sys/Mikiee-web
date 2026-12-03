@@ -18,7 +18,7 @@ import {
   type CountCell,
   type LesionId,
 } from "../lib/first-record";
-import { useResumePreview } from "./preview-provider";
+import { useResumePreview } from "../../profile-wizard/components/preview-provider";
 import { useRecordDraft, type LocalPhoto } from "./record-draft";
 import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 

@@ -1,4 +1,4 @@
-import { splitValue, valueEnglish } from "../content/original";
+import { splitValue, valueEnglish } from "@/shared/content/original";
 
 function BilingualTitle({ title, english }: { title: string; english: string }) {
   const at = title.indexOf(english);

@@ -1,8 +1,9 @@
+export { DailyOverview } from "./overview/daily-overview";
 export {
   CheckinSessionProvider,
   useCheckinSession,
-} from "./components/checkin-session";
-export { CheckinForm } from "./components/checkin-form";
-export { TrendsView } from "./components/trends-view";
-export { MOOD_LABEL } from "./lib/analysis";
-export type { CheckinRecord } from "./lib/types";
+} from "./shared/components/checkin-session";
+export { CheckinForm } from "./checkin/components/checkin-form";
+export { TrendsView } from "./trends/components/trends-view";
+export { MOOD_LABEL } from "./trends/lib/analysis";
+export type { CheckinRecord } from "./shared/lib/types";

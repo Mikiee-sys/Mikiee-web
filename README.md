@@ -4,11 +4,12 @@
 
 ## 目录结构
 
-- `src/app/`：Next.js App Router 路由入口与全局样式 Token（`globals.css`）
-- `src/modules/skin/`：皮肤管理板块（档案向导、首次分区记录、自愿本地预览）
-- `src/modules/daily/`：日常生活板块（睡眠/运动/心情记录、趋势观察）
-- `src/modules/community/`：社区分享板块（无热榜同伴互助社区）
-- `src/shared/`：跨板块复用的品牌原文、导航配置与通用外壳组件
+- `src/app/`：Next.js App Router 极薄路由壳与全局样式 Token（`globals.css`）
+- `src/modules/home/`：欢迎首页与品牌理念板块
+- `src/modules/skin/`：皮肤管理大板块（`overview/`、`profile-wizard/`、`first-record/`）
+- `src/modules/daily/`：日常生活大板块（`overview/`、`checkin/`、`trends/`、`shared/`）
+- `src/modules/community/`：社区分享大板块（`feed/`）
+- `src/shared/`：跨多个大板块复用的品牌原文、导航配置与通用外壳组件
 - `AGENTS.md`：项目工程与设计总纲（11 条强制 Rules）
 
 ## 常用命令（Windows PowerShell 请使用 `npm.cmd`）

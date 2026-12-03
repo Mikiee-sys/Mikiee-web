@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
-import { useCheckinSession } from "./checkin-session";
-import { useVisitToday } from "./visit-clock";
+import { useCheckinSession } from "../../shared/components/checkin-session";
+import { useVisitToday } from "../../shared/components/visit-clock";
 import {
   MOOD_LABEL,
   RANGE_OPTIONS,
@@ -14,7 +14,7 @@ import {
   type RangeKey,
   type TrendsResult,
 } from "../lib/analysis";
-import { formatMinutes } from "../lib/date";
+import { formatMinutes } from "../../shared/lib/date";
 import { labels, quietLinkClass } from "@/shared/content/ui";
 
 const RANGE_LABEL: Record<RangeKey, string> = {

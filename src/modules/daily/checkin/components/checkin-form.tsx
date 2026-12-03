@@ -3,16 +3,16 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useCheckinSession } from "./checkin-session";
-import { useVisitToday } from "./visit-clock";
-import { addDays } from "../lib/date";
+import { useCheckinSession } from "../../shared/components/checkin-session";
+import { useVisitToday } from "../../shared/components/visit-clock";
+import { addDays } from "../../shared/lib/date";
 import { validateCheckinPayload } from "../lib/validation";
 import type {
   ExerciseIntensity,
   ExerciseStatus,
   MoodTag,
   SleepFeeling,
-} from "../lib/types";
+} from "../../shared/lib/types";
 import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 
 const chip =

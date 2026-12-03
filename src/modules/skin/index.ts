@@ -1,13 +1,14 @@
+export { SkinOverview } from "./overview/skin-overview";
 export {
   OpenPreviewButton,
   PreviewProvider,
   useOpenPreview,
   useResumePreview,
-} from "./components/preview-provider";
+} from "./profile-wizard/components/preview-provider";
 export {
   RecordDraftProvider,
   useRecordDraft,
   type LocalPhoto,
   type RecordDraft,
-} from "./components/record-draft";
-export { FirstRecord } from "./components/first-record";
+} from "./first-record/components/record-draft";
+export { FirstRecord } from "./first-record/components/first-record";

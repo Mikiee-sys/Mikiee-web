@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { applyMinus, applyPlus, applyTyped, tZoneRollup, toggleUncertain } from "../src/modules/skin/lib/first-record.ts";
+import { applyMinus, applyPlus, applyTyped, tZoneRollup, toggleUncertain } from "../src/modules/skin/first-record/lib/first-record.ts";
 
 const baseUrl = process.env.WELCOME_URL ?? "http://127.0.0.1:43123";
 const outDir = process.env.SHOT_DIR ?? join(tmpdir(), "welcome-shots");
