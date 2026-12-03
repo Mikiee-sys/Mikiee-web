@@ -25,9 +25,9 @@
 - [x] `screens/home/welcome-home.{html,png}` — 欢迎首页 (`/`) · Screen ID: `7911f45af6d74b69a56eb3e8e8212ba0`
 
 ### `skin`（皮肤管理板块）
-- [ ] `screens/skin/skin-overview.{html,png}` — 皮肤管理聚合入口页 (`/skin`)
-- [ ] `screens/skin/profile-wizard.{html,png}` — 初次皮肤档案 5 步向导弹窗 (`dialog`)
-- [ ] `screens/skin/first-record.{html,png}` — 建立我的首次五分区基线记录 (`/first-record`)
+- [x] `screens/skin/skin-overview.{html,png}` — 皮肤管理聚合入口页 (`/skin`) · Screen ID: `b19cdf23502242729c7bd1a80529bbdc`
+- [x] `screens/skin/profile-wizard.{html,png}` — 初次皮肤档案 5 步向导弹窗 (`dialog`) · Screen ID: `4c4d356f9cff47ac8a3b2ef1f0612156`
+- [x] `screens/skin/first-record.{html,png}` — 建立我的首次五分区基线记录 (`/first-record`) · Screen ID: `fd7989d27826443f934c02dde7e3f1c3`
 - [x] `screens/skin/daily-log-calm.{html,png}` — 今日皮肤记录 · 静谧单列默认态 · Screen ID: `dc63bceffc5d47ba8f8203dc4f001fd5`
 - [x] `screens/skin/daily-log-drawer.{html,png}` — 今日皮肤记录 · 侧滑「记一笔」抽屉展开态 · Screen ID: `2159f31433d44ae5b99d9ee8562b545a`
 
