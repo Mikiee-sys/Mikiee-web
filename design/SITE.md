@@ -32,11 +32,11 @@
 - [x] `screens/skin/daily-log-drawer.{html,png}` — 今日皮肤记录 · 侧滑「记一笔」抽屉展开态 · Screen ID: `2159f31433d44ae5b99d9ee8562b545a`
 
 ### `daily`（日常生活板块）
-- [ ] `screens/daily/daily-checkin.{html,png}` — 日常生活睡眠/运动/感受记录 (`/checkin`)
-- [ ] `screens/daily/daily-trends.{html,png}` — 近期趋势与留白周期观察 (`/trends`)
+- [x] `screens/daily/daily-checkin.{html,png}` — 日常生活睡眠/运动/感受记录 (`/checkin`) · Screen ID: `0a94b7c749ac489faf8ef69d564cf2a6`
+- [x] `screens/daily/daily-trends.{html,png}` — 近期趋势与留白周期观察 (`/trends`) · Screen ID: `6e960dbd3d5e481494f8cd485a7748b5`
 
 ### `community`（社区分享板块）
-- [ ] `screens/community/community-feed.{html,png}` — 无焦虑同伴互助社区 (`/community`)
+- [x] `screens/community/community-feed.{html,png}` — 无焦虑同伴互助社区 (`/community`) · Screen ID: `565d576b2f834fcab872beef79a86a57`
 
 ## 5. 推进路线图 (Roadmap)
 - **Phase 1（当前）**: 归档 `Mikee Luminous Ceramic` 设计规范与已完成画板，补齐 `skin`、`daily`、`community` 剩余 6 张定稿画板。

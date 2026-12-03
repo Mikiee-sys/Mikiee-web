@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Mikee</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&amp;family=Noto+Serif+SC:wght@400;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={theme:{extend:{colors:{canvas:'#FCFBF9',surface:'#FFFFFF',mist:'#F2F6FC','brand-primary':'#2B5CE6','brand-hover':'#1F49BF','warm-accent':'#F08A65','warm-tint':'#FFF1EB','ink-primary':'#1A2230','ink-muted':'#5E6B80','hairline':'#E5ECF4'},fontFamily:{headline:['"Noto Serif SC"','serif'],body:['"Noto Sans SC"','sans-serif']},borderRadius:{twelve:'12px'}}}}</script></head><body class="bg-canvas font-body text-ink-primary min-h-screen flex flex-col antialiased selection:bg-warm-tint selection:text-ink-primary"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-md shadow-[0_1px_8px_rgba(26,34,48,0.04)]"><div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between"><div class="flex items-center gap-10"><a class="flex items-center gap-2.5 group" data-path="skin-management" href="#"><div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-brand-primary transition-transform group-hover:scale-110"></span><span class="w-2 h-2 rounded-full bg-warm-accent transition-transform group-hover:scale-110"></span></div><span class="font-headline text-xl font-bold tracking-tight text-ink-primary">Mikee</span></a><nav class="hidden md:flex items-center gap-7" data-active-classes="text-brand-primary font-semibold relative after:content-[''] after:absolute after:-bottom-1.5 after:left-1/2 after:-translate-x-1/2 after:w-4 after:h-0.5 after:bg-brand-primary after:rounded-full"><a class="text-sm text-ink-muted hover:text-ink-primary transition-colors" data-path="values" href="#">价值观</a><a class="text-sm text-ink-muted hover:text-ink-primary transition-colors" data-path="philosophy" href="#">理念</a><a class="text-sm text-ink-muted hover:text-ink-primary transition-colors" data-path="skin-management" href="#">皮肤管理</a><a class="text-sm text-ink-muted hover:text-ink-primary transition-colors" data-path="daily-life" href="#">日常生活</a><a class="text-sm text-ink-muted hover:text-ink-primary transition-colors" data-path="community" href="#">社区分享</a></nav></div><div class="flex items-center gap-5"><a class="hidden sm:inline-flex items-center text-xs font-medium text-ink-muted hover:text-brand-primary transition-colors" data-path="trends" href="#">查看近期趋势 →</a><a class="inline-flex items-center justify-center px-4 py-2 text-xs font-medium tracking-wide text-white bg-brand-primary hover:bg-brand-hover rounded-lg transition-all shadow-[0_2px_10px_rgba(43,92,230,0.18)] active:scale-[0.98]" data-path="profile-setup" href="#">开始皮肤档案</a><div class="w-8 h-8 rounded-full bg-brand-primary flex items-center justify-center cursor-pointer hover:bg-brand-hover transition-colors"><span class="material-symbols-outlined text-white text-[18px]">person</span></div></div></div></header><main class="w-full flex-1 pt-16 bg-canvas"><div class="flex flex-col w-full">
+<div class="w-full max-w-3xl mx-auto px-6 py-12 lg:py-16 flex flex-col gap-10">
+<!-- 1. Editorial Header & Date Switcher Bar -->
+<section class="flex flex-col gap-6">
+<div class="flex flex-col items-start gap-4">
+<span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-mist text-brand-primary text-xs font-medium tracking-wide">
+<span class="w-1.5 h-1.5 rounded-full bg-brand-primary"></span>
+          日常生活 · 缺失不等于 0 · 无需连续打卡
+        </span>
+<h1 class="font-headline text-3xl sm:text-4xl font-bold text-ink-primary leading-[1.32] tracking-tight">
+          记录这一天的睡眠、运动与感受
+        </h1>
+<p class="text-sm sm:text-base text-ink-muted leading-[1.8] max-w-2xl">
+          三个区块都可以留空，只记下你愿意记的那一部分就好。所有输入仅保存在本次访问内存中，不上传服务器。
+        </p>
+</div>
+<!-- Elevated Date Switcher Bar -->
+<div class="bg-surface rounded-twelve p-3 sm:px-5 sm:py-3.5 shadow-[0_2px_14px_rgba(26,34,48,0.04)] flex flex-wrap items-center justify-between gap-4">
+<button class="text-xs sm:text-sm font-medium text-ink-muted hover:text-brand-primary transition-colors px-2 py-1 rounded-lg hover:bg-mist/60" id="prev-day-btn" type="button">
+          ← 前一天
+        </button>
+<div class="flex items-center gap-2.5 flex-wrap justify-center">
+<span class="px-3.5 py-1.5 rounded-full bg-mist text-ink-primary text-xs sm:text-sm font-medium" id="active-date-label">
+            2026年12月3日 · 今天
+          </span>
+<div class="flex items-center bg-canvas p-1 rounded-full gap-1">
+<button class="date-preset-btn px-3 py-1 rounded-full text-xs font-medium transition-all bg-brand-primary text-white shadow-sm" data-date-preset="today" type="button">
+              今天
+            </button>
+<button class="date-preset-btn px-3 py-1 rounded-full text-xs font-medium transition-all text-ink-muted hover:text-ink-primary" data-date-preset="yesterday" type="button">
+              昨天
+            </button>
+</div>
+</div>
+<span class="text-xs text-ink-muted/80 font-normal px-2" id="draft-status">
+          本次访问草稿
+        </span>
+</div>
+</section>
+<!-- 2. Three Calm Modular Check-in Cards -->
+<div class="flex flex-col gap-7">
+<!-- Card 1: 昨晚睡眠 -->
+<section class="bg-surface rounded-twelve p-6 sm:p-8 shadow-[0_2px_16px_rgba(26,34,48,0.035)] flex flex-col gap-6">
+<div class="flex flex-col gap-2">
+<h2 class="font-headline text-xl font-semibold text-ink-primary leading-[1.35]">
+            1. 昨晚睡眠（可留空）
+          </h2>
+<p class="text-xs sm:text-sm text-ink-muted leading-[1.75]">
+            按入睡那一晚归属（例如 12 月 2 日晚入睡，记在昨晚睡眠）。不填代表未记录，不会被当成 0 小时。
+          </p>
+</div>
+<div class="flex flex-wrap items-center gap-4">
+<div class="flex items-center gap-2.5">
+<input class="w-20 h-11 px-3 text-center text-base font-medium text-ink-primary bg-mist/60 rounded-lg focus:outline-none focus:bg-mist focus:ring-2 focus:ring-brand-primary/20 transition-all" id="sleep-hours" max="24" min="0" placeholder="—" type="number" value="7"/>
+<label class="text-sm text-ink-muted" for="sleep-hours">小时</label>
+</div>
+<div class="flex items-center gap-2.5">
+<input class="w-20 h-11 px-3 text-center text-base font-medium text-ink-primary bg-mist/60 rounded-lg focus:outline-none focus:bg-mist focus:ring-2 focus:ring-brand-primary/20 transition-all" id="sleep-minutes" max="59" min="0" placeholder="—" type="number" value="30"/>
+<label class="text-sm text-ink-muted" for="sleep-minutes">分钟</label>
+</div>
+</div>
+<div class="flex flex-col gap-3 pt-1">
+<span class="text-xs font-medium text-ink-muted">醒来时的感受 · 可不选</span>
+<div class="flex flex-wrap gap-2.5" id="wakeup-pills">
+<button class="wakeup-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-brand-primary text-white shadow-sm" data-wakeup="有精神" type="button">
+              有精神
+            </button>
+<button class="wakeup-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-mist text-ink-muted hover:text-ink-primary" data-wakeup="一般" type="button">
+              一般
+            </button>
+<button class="wakeup-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-mist text-ink-muted hover:text-ink-primary" data-wakeup="仍疲惫" type="button">
+              仍疲惫
+            </button>
+<button class="wakeup-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-mist text-ink-muted hover:text-ink-primary" data-wakeup="说不清" type="button">
+              说不清
+            </button>
+</div>
+</div>
+</section>
+<!-- Card 2: 今日运动 -->
+<section class="bg-surface rounded-twelve p-6 sm:p-8 shadow-[0_2px_16px_rgba(26,34,48,0.035)] flex flex-col gap-6">
+<div class="flex flex-col gap-4">
+<h2 class="font-headline text-xl font-semibold text-ink-primary leading-[1.35]">
+            2. 今日运动（可留空）
+          </h2>
+<div class="flex flex-wrap gap-2.5" id="exercise-status-pills">
+<button class="ex-status-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-brand-primary text-white shadow-sm" data-ex-status="active" type="button">
+              今天有运动
+            </button>
+<button class="ex-status-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-mist text-ink-muted hover:text-ink-primary" data-ex-status="none" type="button">
+              今天没运动（明确记为 0）
+            </button>
+<button class="ex-status-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-mist text-ink-muted hover:text-ink-primary" data-ex-status="unsure" type="button">
+              说不清
+            </button>
+</div>
+</div>
+<div class="flex flex-col gap-4" id="exercise-items-wrapper">
+<div class="flex flex-col gap-4" id="exercise-list">
+<!-- Initial Exercise Item Sub-card -->
+<div class="exercise-item bg-mist/55 rounded-twelve p-5 flex flex-col gap-4 transition-all">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div class="flex flex-wrap items-center gap-3 flex-1 min-w-0">
+<input class="flex-1 min-w-[160px] h-10 px-3.5 text-sm font-medium text-ink-primary bg-surface rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20 transition-all" placeholder="运动类型（如：散步、拉伸）" type="text" value="散步 / 慢跑"/>
+<div class="flex items-center gap-2">
+<input class="w-20 h-10 px-3 text-center text-sm font-medium text-ink-primary bg-surface rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20 transition-all" max="600" min="1" placeholder="—" type="number" value="35"/>
+<span class="text-xs sm:text-sm text-ink-muted">分钟</span>
+</div>
+</div>
+<button class="remove-ex-btn text-xs text-ink-muted hover:text-warm-accent transition-colors px-2 py-1" type="button">
+                  移除
+                </button>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<span class="text-xs text-ink-muted mr-1">体感强度：</span>
+<button class="intensity-pill px-3 py-1 rounded-full text-xs font-medium transition-all bg-surface text-ink-muted hover:text-ink-primary" type="button">
+                  轻松
+                </button>
+<button class="intensity-pill px-3 py-1 rounded-full text-xs font-medium transition-all bg-brand-primary text-white shadow-sm" type="button">
+                  适中
+                </button>
+<button class="intensity-pill px-3 py-1 rounded-full text-xs font-medium transition-all bg-surface text-ink-muted hover:text-ink-primary" type="button">
+                  吃力
+                </button>
+<button class="intensity-pill px-3 py-1 rounded-full text-xs font-medium transition-all bg-surface text-ink-muted hover:text-ink-primary" type="button">
+                  说不清
+                </button>
+</div>
+</div>
+</div>
+<div class="flex items-center">
+<button class="text-xs sm:text-sm font-medium text-brand-primary hover:text-brand-hover transition-colors px-2 py-1.5 rounded-lg hover:bg-mist/60" id="add-exercise-btn" type="button">
+              + 再添加一项运动
+            </button>
+</div>
+</div>
+</section>
+<!-- Card 3: 这天你有哪些感受？ -->
+<section class="bg-surface rounded-twelve p-6 sm:p-8 shadow-[0_2px_16px_rgba(26,34,48,0.035)] flex flex-col gap-6">
+<h2 class="font-headline text-xl font-semibold text-ink-primary leading-[1.35]">
+          3. 这天你有哪些感受？（可多选或暂不回答）
+        </h2>
+<!-- Group A -->
+<div class="flex flex-wrap gap-2.5" id="feeling-group-a">
+<button class="feeling-pill-a px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-brand-primary text-white shadow-sm" data-feeling="平静" type="button">
+            平静
+          </button>
+<button class="feeling-pill-a px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-mist text-ink-muted hover:text-ink-primary" data-feeling="开心" type="button">
+            开心
+          </button>
+<button class="feeling-pill-a px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-mist text-ink-muted hover:text-ink-primary" data-feeling="紧张" type="button">
+            紧张
+          </button>
+<button class="feeling-pill-a px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-mist text-ink-muted hover:text-ink-primary" data-feeling="低落" type="button">
+            低落
+          </button>
+<button class="feeling-pill-a px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-mist text-ink-muted hover:text-ink-primary" data-feeling="烦躁" type="button">
+            烦躁
+          </button>
+<button class="feeling-pill-a px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-mist text-ink-muted hover:text-ink-primary" data-feeling="其他" type="button">
+            其他
+          </button>
+</div>
+<!-- Subtle Divider with Helper Text -->
+<div class="flex items-center gap-3 py-1">
+<div class="h-px flex-1 bg-hairline"></div>
+<span class="text-xs text-ink-muted/90">或者选择独立低负担状态（与具体感受互斥）：</span>
+<div class="h-px flex-1 bg-hairline"></div>
+</div>
+<!-- Group B -->
+<div class="flex flex-wrap gap-2.5" id="feeling-group-b">
+<button class="feeling-pill-b px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-warm-tint/70 text-ink-muted hover:text-ink-primary" data-feeling-b="说不清" type="button">
+            说不清
+          </button>
+<button class="feeling-pill-b px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-warm-tint/70 text-ink-muted hover:text-ink-primary" data-feeling-b="暂不回答" type="button">
+            暂不回答
+          </button>
+</div>
+</section>
+</div>
+<!-- 3. Bottom Action Bar -->
+<section class="bg-surface rounded-twelve p-4 sm:px-6 sm:py-4 shadow-[0_2px_16px_rgba(26,34,48,0.04)] flex flex-col sm:flex-row items-center justify-between gap-4">
+<button class="text-xs sm:text-sm font-medium text-ink-muted hover:text-ink-primary transition-colors px-3 py-2 rounded-lg hover:bg-mist/60" id="clear-all-btn" type="button">
+        清空今日输入
+      </button>
+<div class="flex flex-wrap items-center justify-center sm:justify-end gap-3 w-full sm:w-auto">
+<a class="inline-flex items-center justify-center px-4 py-2.5 text-xs sm:text-sm font-medium text-ink-primary bg-mist/70 hover:bg-mist rounded-lg transition-all" data-path="trends" href="#">
+          查看近期趋势
+        </a>
+<button class="inline-flex items-center justify-center px-5 py-2.5 text-xs sm:text-sm font-medium text-white bg-brand-primary hover:bg-brand-hover rounded-lg transition-all shadow-[0_2px_10px_rgba(43,92,230,0.18)] active:scale-[0.98]" id="save-record-btn" type="button">
+          保存这一天的记录
+        </button>
+</div>
+</section>
+<div class="hidden text-center text-xs sm:text-sm text-brand-primary bg-mist/80 rounded-full py-2 px-4 self-center transition-all" id="save-feedback">
+      已保存在本次访问内存中，你可以随时修改或补充。
+    </div>
+</div>
+</div>
+<script>
+  (function () {
+    // Date switcher
+    const dateLabel = document.getElementById('active-date-label');
+    const presetBtns = document.querySelectorAll('.date-preset-btn');
+    const prevDayBtn = document.getElementById('prev-day-btn');
+    let dayOffset = 0;
+
+    function updateDateUI() {
+      const base = new Date(2026, 11, 3);
+      base.setDate(base.getDate() + dayOffset);
+      const y = base.getFullYear();
+      const m = base.getMonth() + 1;
+      const d = base.getDate();
+      let suffix = '';
+      if (dayOffset === 0) suffix = ' · 今天';
+      else if (dayOffset === -1) suffix = ' · 昨天';
+      dateLabel.textContent = `${y}年${m}月${d}日${suffix}`;
+
+      presetBtns.forEach(btn => {
+        const isToday = btn.dataset.datePreset === 'today' && dayOffset === 0;
+        const isYesterday = btn.dataset.datePreset === 'yesterday' && dayOffset === -1;
+        if (isToday || isYesterday) {
+          btn.className = 'date-preset-btn px-3 py-1 rounded-full text-xs font-medium transition-all bg-brand-primary text-white shadow-sm';
+        } else {
+          btn.className = 'date-preset-btn px-3 py-1 rounded-full text-xs font-medium transition-all text-ink-muted hover:text-ink-primary';
+        }
+      });
+    }
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        dayOffset = btn.dataset.datePreset === 'today' ? 0 : -1;
+        updateDateUI();
+      });
+    });
+
+    prevDayBtn.addEventListener('click', () => {
+      dayOffset -= 1;
+      updateDateUI();
+    });
+
+    // Wake-up feeling single-select (toggleable)
+    const wakeupPills = document.querySelectorAll('.wakeup-pill');
+    wakeupPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        const wasActive = pill.classList.contains('bg-brand-primary');
+        wakeupPills.forEach(p => {
+          p.className = 'wakeup-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-mist text-ink-muted hover:text-ink-primary';
+        });
+        if (!wasActive) {
+          pill.className = 'wakeup-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-brand-primary text-white shadow-sm';
+        }
+      });
+    });
+
+    // Exercise status pills
+    const exStatusPills = document.querySelectorAll('.ex-status-pill');
+    const exItemsWrapper = document.getElementById('exercise-items-wrapper');
+    exStatusPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        exStatusPills.forEach(p => {
+          p.className = 'ex-status-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-mist text-ink-muted hover:text-ink-primary';
+        });
+        pill.className = 'ex-status-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-brand-primary text-white shadow-sm';
+        exItemsWrapper.style.display = pill.dataset.exStatus === 'active' ? 'flex' : 'none';
+      });
+    });
+
+    // Exercise item intensity & remove bindings
+    function bindExerciseItem(item) {
+      const intensityPills = item.querySelectorAll('.intensity-pill');
+      intensityPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          intensityPills.forEach(p => {
+            p.className = 'intensity-pill px-3 py-1 rounded-full text-xs font-medium transition-all bg-surface text-ink-muted hover:text-ink-primary';
+          });
+          pill.className = 'intensity-pill px-3 py-1 rounded-full text-xs font-medium transition-all bg-brand-primary text-white shadow-sm';
+        });
+      });
+
+      const removeBtn = item.querySelector('.remove-ex-btn');
+      removeBtn.addEventListener('click', () => {
+        item.remove();
+      });
+    }
+
+    document.querySelectorAll('.exercise-item').forEach(bindExerciseItem);
+
+    const addExBtn = document.getElementById('add-exercise-btn');
+    const exList = document.getElementById('exercise-list');
+    addExBtn.addEventListener('click', () => {
+      const newItem = document.createElement('div');
+      newItem.className = 'exercise-item bg-mist/55 rounded-twelve p-5 flex flex-col gap-4 transition-all';
+      newItem.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3 flex-1 min-w-0">
+            <input type="text" placeholder="运动类型（如：散步、拉伸）" class="flex-1 min-w-[160px] h-10 px-3.5 text-sm font-medium text-ink-primary bg-surface rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20 transition-all" />
+            <div class="flex items-center gap-2">
+              <input type="number" min="1" max="600" placeholder="—" class="w-20 h-10 px-3 text-center text-sm font-medium text-ink-primary bg-surface rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20 transition-all" />
+              <span class="text-xs sm:text-sm text-ink-muted">分钟</span>
+            </div>
+          </div>
+          <button type="button" class="remove-ex-btn text-xs text-ink-muted hover:text-warm-accent transition-colors px-2 py-1">移除</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-ink-muted mr-1">体感强度：</span>
+          <button type="button" class="intensity-pill px-3 py-1 rounded-full text-xs font-medium transition-all bg-surface text-ink-muted hover:text-ink-primary">轻松</button>
+          <button type="button" class="intensity-pill px-3 py-1 rounded-full text-xs font-medium transition-all bg-surface text-ink-muted hover:text-ink-primary">适中</button>
+          <button type="button" class="intensity-pill px-3 py-1 rounded-full text-xs font-medium transition-all bg-surface text-ink-muted hover:text-ink-primary">吃力</button>
+          <button type="button" class="intensity-pill px-3 py-1 rounded-full text-xs font-medium transition-all bg-surface text-ink-muted hover:text-ink-primary">说不清</button>
+        </div>
+      `;
+      exList.appendChild(newItem);
+      bindExerciseItem(newItem);
+    });
+
+    // Feelings Group A (multi-select) & Group B (mutually exclusive)
+    const feelingPillsA = document.querySelectorAll('.feeling-pill-a');
+    const feelingPillsB = document.querySelectorAll('.feeling-pill-b');
+
+    feelingPillsA.forEach(pill => {
+      pill.addEventListener('click', () => {
+        // Clear Group B
+        feelingPillsB.forEach(b => {
+          b.className = 'feeling-pill-b px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-warm-tint/70 text-ink-muted hover:text-ink-primary';
+        });
+        // Toggle Group A pill
+        const isActive = pill.classList.contains('bg-brand-primary');
+        if (isActive) {
+          pill.className = 'feeling-pill-a px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-mist text-ink-muted hover:text-ink-primary';
+        } else {
+          pill.className = 'feeling-pill-a px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-brand-primary text-white shadow-sm';
+        }
+      });
+    });
+
+    feelingPillsB.forEach(pill => {
+      pill.addEventListener('click', () => {
+        const wasActive = pill.classList.contains('bg-warm-accent');
+        // Clear Group A
+        feelingPillsA.forEach(a => {
+          a.className = 'feeling-pill-a px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-mist text-ink-muted hover:text-ink-primary';
+        });
+        // Clear Group B
+        feelingPillsB.forEach(b => {
+          b.className = 'feeling-pill-b px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-warm-tint/70 text-ink-muted hover:text-ink-primary';
+        });
+        if (!wasActive) {
+          pill.className = 'feeling-pill-b px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-warm-accent text-white shadow-sm';
+        }
+      });
+    });
+
+    // Clear & Save actions
+    const clearBtn = document.getElementById('clear-all-btn');
+    const saveBtn = document.getElementById('save-record-btn');
+    const saveFeedback = document.getElementById('save-feedback');
+    const draftStatus = document.getElementById('draft-status');
+
+    clearBtn.addEventListener('click', () => {
+      document.getElementById('sleep-hours').value = '';
+      document.getElementById('sleep-minutes').value = '';
+      wakeupPills.forEach(p => {
+        p.className = 'wakeup-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-mist text-ink-muted hover:text-ink-primary';
+      });
+      feelingPillsA.forEach(a => {
+        a.className = 'feeling-pill-a px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-mist text-ink-muted hover:text-ink-primary';
+      });
+      feelingPillsB.forEach(b => {
+        b.className = 'feeling-pill-b px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-warm-tint/70 text-ink-muted hover:text-ink-primary';
+      });
+      saveFeedback.classList.add('hidden');
+      draftStatus.textContent = '已清空';
+    });
+
+    saveBtn.addEventListener('click', () => {
+      saveFeedback.classList.remove('hidden');
+      draftStatus.textContent = '已暂存';
+    });
+  })();
+</script></main><footer class="w-full bg-surface/60 border-t border-hairline py-8"><div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs"><p class="text-ink-muted font-light tracking-wide">Mikee · 真正的改变始于理解，而不是焦虑。</p><a class="text-ink-muted hover:text-brand-primary transition-colors flex items-center gap-1" href="#">返回顶部 ↑</a></div></footer></body></html>

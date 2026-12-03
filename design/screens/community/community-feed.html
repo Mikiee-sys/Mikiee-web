@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Mikee - 皮肤与痤疮健康日志</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&amp;family=Noto+Serif+SC:wght@400;600;700&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={theme:{extend:{colors:{"surface":"#FCFBF9","surface-card":"#FFFFFF","surface-tint":"#F2F6FC","primary":"#2B5CE6","primary-hover":"#1F49BF","accent":"#F08A65","accent-soft":"#FFF1EB","on-surface":"#1A2230","on-surface-variant":"#5E6B80","on-primary":"#FFFFFF","on-accent":"#FFFFFF","divider":"#E5ECF4"},fontFamily:{"serif":["\"Noto Serif SC\"","serif"],"sans":["\"Noto Sans SC\"","sans-serif"]},boxShadow:{"soft":"0 1px 8px rgba(26, 34, 48, 0.04)","card":"0 4px 20px -2px rgba(26, 34, 48, 0.03)"},borderRadius:{"card":"12px","button":"8px"}}}}</script></head><body class="bg-surface font-sans text-on-surface antialiased"><header class="fixed top-0 left-0 w-full z-50 bg-surface/80 backdrop-blur-xl border-b border-divider shadow-soft"><div class="h-20 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between"><a class="flex items-center gap-2.5 group" data-path="价值观" href="#"><div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-primary transition-transform duration-300 group-hover:scale-110"></span><span class="w-2.5 h-2.5 rounded-full bg-accent transition-transform duration-300 group-hover:scale-110"></span></div><span class="font-serif text-2xl font-bold tracking-tight text-on-surface ml-1">Mikee</span></a><nav class="hidden md:flex items-center gap-10" data-active-classes="text-primary font-medium border-b-2 border-primary pb-1"><a class="text-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="价值观" href="#">价值观</a><a class="text-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="理念" href="#">理念</a><a class="text-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="皮肤管理" href="#">皮肤管理</a><a class="text-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="日常生活" href="#">日常生活</a><a class="text-sm text-primary font-medium border-b-2 border-primary pb-1 transition-colors" data-path="社区分享" href="#">社区分享</a></nav><div class="flex items-center gap-5"><a class="inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-on-primary bg-primary hover:bg-primary-hover rounded-button transition-all duration-200 shadow-soft" data-path="皮肤档案" href="#">开始皮肤档案</a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-20 bg-surface min-h-[calc(100vh-80px)]"><div class="flex flex-col w-full">
+<div class="max-w-6xl mx-auto w-full px-6 py-10">
+<!-- 1. Editorial Community Header & Comfort Mode Bar -->
+<section class="mb-10">
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-tint text-primary text-xs font-medium tracking-wide mb-5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span>同伴互助 · 不设热榜 · 不做皮肤比较</span>
+</div>
+<h1 class="font-serif text-3xl md:text-4xl font-bold text-on-surface tracking-tight leading-tight mb-4">
+        无焦虑互助社区
+      </h1>
+<p class="text-base md:text-lg text-on-surface-variant leading-relaxed max-w-3xl mb-8">
+        按时间平静呈现每一段真实经历。无论是反复停滞期、踩坑试错，还是慢节奏恢复，一个人不需要先变得完美，才值得被倾听。
+      </p>
+<!-- Elevated Comfort Control Strip -->
+<div class="bg-surface-card rounded-card shadow-card p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 mb-7">
+<div class="flex items-start gap-4">
+<button aria-checked="false" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full bg-surface-tint transition-colors duration-200 ease-in-out focus:outline-none mt-0.5" id="comfort-toggle" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 translate-x-1 translate-y-1 rounded-full bg-on-surface-variant/50 shadow-sm transition-transform duration-200 ease-in-out" id="comfort-toggle-knob"></span>
+</button>
+<div>
+<div class="flex items-center gap-2.5 mb-1">
+<span class="font-medium text-on-surface text-sm md:text-base">安心浏览模式</span>
+<span class="text-xs px-2 py-0.5 rounded-full bg-surface-tint text-on-surface-variant" id="comfort-status-badge">已关闭</span>
+</div>
+<p class="text-xs md:text-sm text-on-surface-variant leading-relaxed">
+              开启后将暂时隐藏「慢节奏恢复」类进展分享，在你状态脆弱时只保留停滞期陪伴与日常接纳。
+            </p>
+</div>
+</div>
+<button class="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium text-on-primary bg-primary hover:bg-primary-hover rounded-button transition-all duration-200 shadow-soft shrink-0 cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+<span>+ 写下我的真实经历</span>
+</button>
+</div>
+<!-- Horizontal Topic Filter Pills -->
+<div class="flex flex-wrap items-center gap-2.5" id="topic-filters">
+<button class="topic-pill px-4 py-2 rounded-full text-xs md:text-sm font-medium bg-primary text-on-primary shadow-soft transition-all cursor-pointer" data-topic="all" type="button">
+          全部经历
+        </button>
+<button class="topic-pill px-4 py-2 rounded-full text-xs md:text-sm font-medium bg-surface-card text-on-surface-variant hover:text-on-surface hover:bg-surface-tint shadow-soft transition-all cursor-pointer" data-topic="stagnation" type="button">
+          反复与停滞期
+        </button>
+<button class="topic-pill px-4 py-2 rounded-full text-xs md:text-sm font-medium bg-surface-card text-on-surface-variant hover:text-on-surface hover:bg-surface-tint shadow-soft transition-all cursor-pointer" data-topic="trial" type="button">
+          踩坑与试错
+        </button>
+<button class="topic-pill px-4 py-2 rounded-full text-xs md:text-sm font-medium bg-surface-card text-on-surface-variant hover:text-on-surface hover:bg-surface-tint shadow-soft transition-all cursor-pointer" data-topic="medical" type="button">
+          就医与科学探索
+        </button>
+<button class="topic-pill px-4 py-2 rounded-full text-xs md:text-sm font-medium bg-surface-card text-on-surface-variant hover:text-on-surface hover:bg-surface-tint shadow-soft transition-all cursor-pointer" data-topic="acceptance" type="button">
+          日常接纳与相处
+        </button>
+<button class="topic-pill px-4 py-2 rounded-full text-xs md:text-sm font-medium bg-surface-card text-on-surface-variant hover:text-on-surface hover:bg-surface-tint shadow-soft transition-all cursor-pointer" data-topic="recovery" type="button">
+          慢节奏恢复
+        </button>
+</div>
+</section>
+<!-- 2. Main Two-Column Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left Chronological Story Stream -->
+<div class="lg:col-span-8 space-y-6" id="story-stream">
+<!-- Story Card 1 -->
+<article class="story-card bg-surface-card rounded-card shadow-card p-6 md:p-8 transition-all" data-topic="stagnation">
+<!-- Meta Row -->
+<div class="flex flex-wrap items-center gap-2.5 text-xs text-on-surface-variant mb-4">
+<span class="px-2.5 py-1 rounded-full bg-surface-tint text-primary font-medium">反复与停滞期</span>
+<span class="px-2.5 py-1 rounded-full bg-accent-soft text-on-surface font-medium">个人生活记录</span>
+<span class="text-on-surface-variant/60">·</span>
+<span class="font-medium text-on-surface">匿名同行者</span>
+<span class="text-on-surface-variant/60">·</span>
+<span>40 分钟前</span>
+</div>
+<!-- Title -->
+<h2 class="font-serif text-xl md:text-2xl font-bold text-on-surface leading-snug mb-4">
+            下巴反复冒红肿痘的第四周，练习把放大镜收进抽屉
+          </h2>
+<!-- Context Tags + Daily Note Pill -->
+<div class="flex flex-wrap items-center gap-2 mb-6">
+<span class="px-2.5 py-1 rounded-md bg-surface text-xs text-on-surface-variant">红肿痘期</span>
+<span class="px-2.5 py-1 rounded-md bg-surface text-xs text-on-surface-variant">少照镜子练习</span>
+<span class="px-2.5 py-1 rounded-md bg-surface text-xs text-on-surface-variant">作息调整中</span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-tint text-xs text-primary">
+<span class="material-symbols-outlined text-[14px]">bedtime</span>
+<span>附当日生活记录：睡眠 7h30m · 心情 平静</span>
+</span>
+</div>
+<!-- Body Copy -->
+<div class="space-y-4 text-sm md:text-base text-on-surface leading-relaxed mb-7">
+<p>
+              这周下巴又冒了两颗硬硬的红肿痘，按照以前的习惯，我大概每隔一小时就会凑到浴室镜子前检查一次，越看越觉得整张脸都在失控，甚至忍不住想用清洁力更强的洗面奶或者去挤它。
+            </p>
+<p>
+              昨晚洗完脸后，我把那面十倍放大镜收进了抽屉最底层，只留了一盏暖黄色的柔光小夜灯。没有反复审视之后，心里反而安静了很多。皮肤有它自己的代谢和修复节奏，我能做的就是温和清洁、按时睡觉，不再因为反复而责怪自己。
+            </p>
+</div>
+<!-- Non-judgmental Resonance Action Row -->
+<div class="flex flex-wrap items-center gap-2.5 mb-6">
+<button class="resonance-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-surface-tint text-primary transition-all cursor-pointer" data-count="19" data-selected="true" type="button">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span>感同身受 · <span class="count-val">19</span></span>
+</button>
+<button class="resonance-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-surface text-on-surface-variant hover:bg-surface-tint hover:text-primary transition-all cursor-pointer" data-count="12" data-selected="false" type="button">
+<span class="material-symbols-outlined text-[15px]">spa</span>
+<span>谢谢真实分享 · <span class="count-val">12</span></span>
+</button>
+<button class="resonance-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-surface text-on-surface-variant hover:bg-surface-tint hover:text-primary transition-all cursor-pointer" data-count="8" data-selected="false" type="button">
+<span class="material-symbols-outlined text-[15px]">schedule</span>
+<span>按各自节奏就好 · <span class="count-val">8</span></span>
+</button>
+</div>
+<!-- Gentle Peer Replies Box -->
+<div class="bg-surface rounded-card p-4 md:p-5 space-y-4">
+<div class="space-y-3" id="replies-list-1">
+<div class="flex items-start gap-3">
+<div class="w-6 h-6 rounded-full bg-accent-soft text-accent flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[14px]">person</span>
+</div>
+<p class="text-xs md:text-sm text-on-surface leading-relaxed">
+                  抱抱你，我也是把浴室射灯关掉只留柔光灯之后，焦虑少了一大半。
+                </p>
+</div>
+</div>
+<!-- Quick Gentle Reply Chips -->
+<div class="flex flex-wrap items-center gap-2">
+<button class="quick-reply-chip px-3 py-1 rounded-full bg-surface-card text-xs text-on-surface-variant hover:text-primary hover:bg-surface-tint transition-colors cursor-pointer shadow-soft" type="button">
+                抱抱你，不用急着立刻好起来
+              </button>
+<button class="quick-reply-chip px-3 py-1 rounded-full bg-surface-card text-xs text-on-surface-variant hover:text-primary hover:bg-surface-tint transition-colors cursor-pointer shadow-soft" type="button">
+                谢谢你把真实的过程写下来
+              </button>
+</div>
+<!-- Compact Reply Input -->
+<div class="flex items-center gap-2.5 pt-1">
+<input class="flex-1 min-w-0 bg-surface-card text-xs md:text-sm text-on-surface placeholder:text-on-surface-variant/60 px-3.5 py-2.5 rounded-button focus:outline-none shadow-soft" id="reply-input-1" placeholder="写一句温和的回应..." type="text"/>
+<button class="px-4 py-2.5 rounded-button bg-primary hover:bg-primary-hover text-on-primary text-xs font-medium transition-colors shrink-0 cursor-pointer" id="reply-send-1" type="button">
+                发送
+              </button>
+</div>
+</div>
+</article>
+<!-- Story Card 2 -->
+<article class="story-card bg-surface-card rounded-card shadow-card p-6 md:p-8 transition-all" data-topic="medical">
+<!-- Meta Row -->
+<div class="flex flex-wrap items-center gap-2.5 text-xs text-on-surface-variant mb-4">
+<span class="px-2.5 py-1 rounded-full bg-surface-tint text-primary font-medium">就医与科学探索</span>
+<span class="px-2.5 py-1 rounded-full bg-surface text-on-surface-variant font-medium">护肤使用感受 · 非种草推荐</span>
+<span class="text-on-surface-variant/60">·</span>
+<span class="font-medium text-on-surface">昵称：阿禾</span>
+<span class="text-on-surface-variant/60">·</span>
+<span>昨天</span>
+</div>
+<!-- Highlighted Scientific Boundary Notice Strip -->
+<div class="bg-surface-tint rounded-button px-4 py-3 flex items-start gap-2.5 mb-5">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">info</span>
+<p class="text-xs text-on-surface leading-relaxed">
+              科学边界提示：此处仅为个人使用主观感受或就诊经过，肤质与耐受度因人而异，不构成产品推荐或专业医疗建议。
+            </p>
+</div>
+<!-- Title -->
+<h2 class="font-serif text-xl md:text-2xl font-bold text-on-surface leading-snug mb-4">
+            遵医嘱建立外用维A酸耐受的第一个月：记下真实的干燥与脱皮过程
+          </h2>
+<!-- Context Tags -->
+<div class="flex flex-wrap items-center gap-2 mb-6">
+<span class="px-2.5 py-1 rounded-md bg-surface text-xs text-on-surface-variant">规律就医中</span>
+<span class="px-2.5 py-1 rounded-md bg-surface text-xs text-on-surface-variant">屏障修护</span>
+</div>
+<!-- Body Copy -->
+<div class="space-y-4 text-sm md:text-base text-on-surface leading-relaxed mb-7">
+<p>
+              去皮肤科复诊后，医生建议我从低频率开始建立耐受。前两周并没有出现想象中“立刻变好”的奇迹，相反，鼻翼和嘴角出现了轻微的干燥和起皮，洗脸时也会有一点点紧绷感。
+            </p>
+<p>
+              这次我没有像以前那样硬扛，而是按照医嘱在干燥明显时暂停两天，只做基础保湿，让皮肤屏障有喘息的空间。记录下这些不那么光鲜的过渡期，也是提醒自己：科学护理需要的是耐心观察，而不是追求速效。
+            </p>
+</div>
+<!-- Non-judgmental Resonance Action Row -->
+<div class="flex flex-wrap items-center gap-2.5">
+<button class="resonance-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-surface text-on-surface-variant hover:bg-surface-tint hover:text-primary transition-all cursor-pointer" data-count="24" data-selected="false" type="button">
+<span class="material-symbols-outlined text-[15px]">favorite</span>
+<span>感同身受 · <span class="count-val">24</span></span>
+</button>
+<button class="resonance-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-surface text-on-surface-variant hover:bg-surface-tint hover:text-primary transition-all cursor-pointer" data-count="31" data-selected="false" type="button">
+<span class="material-symbols-outlined text-[15px]">spa</span>
+<span>谢谢真实分享 · <span class="count-val">31</span></span>
+</button>
+<button class="resonance-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-surface text-on-surface-variant hover:bg-surface-tint hover:text-primary transition-all cursor-pointer" data-count="15" data-selected="false" type="button">
+<span class="material-symbols-outlined text-[15px]">schedule</span>
+<span>按各自节奏就好 · <span class="count-val">15</span></span>
+</button>
+</div>
+</article>
+</div>
+<!-- Right Sticky Sidebar -->
+<aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
+<!-- Card A: 社区温和公约 -->
+<div class="bg-surface-card rounded-card shadow-card p-6">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-primary text-[20px]">verified_user</span>
+<h3 class="font-serif text-lg font-bold text-on-surface">社区温和公约</h3>
+</div>
+<ol class="space-y-3.5 text-xs md:text-sm text-on-surface-variant leading-relaxed">
+<li class="flex items-start gap-2.5">
+<span class="font-serif font-bold text-primary shrink-0">01.</span>
+<span>不设热榜、不按点赞数排序，每条真实倾诉都平等呈现。</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="font-serif font-bold text-primary shrink-0">02.</span>
+<span>不做虚假种草与速效承诺，护肤与看诊内容自动附带科学边界说明。</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="font-serif font-bold text-primary shrink-0">03.</span>
+<span>尊重不同的改善速度，一个人的进步不应成为另一个人的压力。</span>
+</li>
+</ol>
+</div>
+<!-- Card B: 写下真实经历 · 轻量入口预览 -->
+<div class="bg-surface-card rounded-card shadow-card p-6">
+<h3 class="font-serif text-lg font-bold text-on-surface mb-4">写下真实经历 · 轻量入口预览</h3>
+<!-- Identity Mode Pills -->
+<div class="mb-4">
+<p class="text-xs text-on-surface-variant mb-2">发布身份</p>
+<div class="flex flex-wrap gap-2" id="identity-pills">
+<button class="identity-pill px-3 py-1.5 rounded-full text-xs font-medium bg-surface-tint text-primary transition-colors cursor-pointer" data-active="true" type="button">
+                匿名同行者
+              </button>
+<button class="identity-pill px-3 py-1.5 rounded-full text-xs font-medium bg-surface text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer" data-active="false" type="button">
+                自定义昵称
+              </button>
+</div>
+</div>
+<!-- Post Nature Selector -->
+<div class="mb-5">
+<p class="text-xs text-on-surface-variant mb-2">内容性质</p>
+<div class="flex flex-col gap-2" id="nature-pills">
+<button class="nature-pill text-left px-3 py-2 rounded-button text-xs font-medium bg-surface-tint text-primary transition-colors cursor-pointer" data-active="true" type="button">
+                个人生活记录
+              </button>
+<button class="nature-pill text-left px-3 py-2 rounded-button text-xs font-medium bg-surface text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer" data-active="false" type="button">
+                护肤使用感受 · 非种草
+              </button>
+<button class="nature-pill text-left px-3 py-2 rounded-button text-xs font-medium bg-surface text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer" data-active="false" type="button">
+                就医与科学观察
+              </button>
+</div>
+</div>
+<!-- Gentle Writing Prompt Suggestions -->
+<div class="mb-5">
+<p class="text-xs text-on-surface-variant mb-2">温和写作灵感</p>
+<div class="space-y-2">
+<div class="px-3 py-2 rounded-button bg-surface text-xs text-on-surface-variant">
+                “最近一次学会放过自己的小事”
+              </div>
+<div class="px-3 py-2 rounded-button bg-surface text-xs text-on-surface-variant">
+                “一次弄巧成拙的试错提醒”
+              </div>
+</div>
+</div>
+<button class="w-full py-2.5 px-4 rounded-button bg-surface-tint hover:bg-primary text-primary hover:text-on-primary text-xs md:text-sm font-medium transition-colors cursor-pointer" type="button">
+            展开完整发帖面板
+          </button>
+</div>
+</aside>
+</div>
+</div>
+</div>
+<script>
+  (function () {
+    // 1. Comfort Mode Toggle
+    const comfortToggle = document.getElementById('comfort-toggle');
+    const comfortKnob = document.getElementById('comfort-toggle-knob');
+    const comfortBadge = document.getElementById('comfort-status-badge');
+
+    if (comfortToggle) {
+      comfortToggle.addEventListener('click', function () {
+        const isChecked = this.getAttribute('aria-checked') === 'true';
+        const nextState = !isChecked;
+        this.setAttribute('aria-checked', String(nextState));
+
+        if (nextState) {
+          this.classList.remove('bg-surface-tint');
+          this.classList.add('bg-primary');
+          comfortKnob.classList.remove('translate-x-1', 'bg-on-surface-variant/50');
+          comfortKnob.classList.add('translate-x-6', 'bg-on-primary');
+          comfortBadge.textContent = '已开启';
+          comfortBadge.classList.remove('bg-surface-tint', 'text-on-surface-variant');
+          comfortBadge.classList.add('bg-accent-soft', 'text-accent');
+        } else {
+          this.classList.add('bg-surface-tint');
+          this.classList.remove('bg-primary');
+          comfortKnob.classList.add('translate-x-1', 'bg-on-surface-variant/50');
+          comfortKnob.classList.remove('translate-x-6', 'bg-on-primary');
+          comfortBadge.textContent = '已关闭';
+          comfortBadge.classList.add('bg-surface-tint', 'text-on-surface-variant');
+          comfortBadge.classList.remove('bg-accent-soft', 'text-accent');
+        }
+      });
+    }
+
+    // 2. Topic Filter Pills
+    const topicPills = document.querySelectorAll('.topic-pill');
+    const storyCards = document.querySelectorAll('.story-card');
+
+    topicPills.forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        const selectedTopic = this.getAttribute('data-topic');
+
+        topicPills.forEach(function (p) {
+          p.classList.remove('bg-primary', 'text-on-primary');
+          p.classList.add('bg-surface-card', 'text-on-surface-variant');
+        });
+        this.classList.remove('bg-surface-card', 'text-on-surface-variant');
+        this.classList.add('bg-primary', 'text-on-primary');
+
+        storyCards.forEach(function (card) {
+          if (selectedTopic === 'all' || card.getAttribute('data-topic') === selectedTopic) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    // 3. Resonance Buttons
+    const resonanceBtns = document.querySelectorAll('.resonance-btn');
+    resonanceBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const isSelected = this.getAttribute('data-selected') === 'true';
+        let count = parseInt(this.getAttribute('data-count'), 10);
+        const countEl = this.querySelector('.count-val');
+        const iconEl = this.querySelector('.material-symbols-outlined');
+
+        if (isSelected) {
+          count -= 1;
+          this.setAttribute('data-selected', 'false');
+          this.classList.remove('bg-surface-tint', 'text-primary');
+          this.classList.add('bg-surface', 'text-on-surface-variant');
+          if (iconEl) iconEl.style.fontVariationSettings = "'FILL' 0";
+        } else {
+          count += 1;
+          this.setAttribute('data-selected', 'true');
+          this.classList.add('bg-surface-tint', 'text-primary');
+          this.classList.remove('bg-surface', 'text-on-surface-variant');
+          if (iconEl) iconEl.style.fontVariationSettings = "'FILL' 1";
+        }
+        this.setAttribute('data-count', String(count));
+        if (countEl) countEl.textContent = String(count);
+      });
+    });
+
+    // 4. Quick Reply Chips & Input
+    const replyInput = document.getElementById('reply-input-1');
+    const replySend = document.getElementById('reply-send-1');
+    const repliesList = document.getElementById('replies-list-1');
+    const quickChips = document.querySelectorAll('.quick-reply-chip');
+
+    quickChips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        if (replyInput) {
+          replyInput.value = this.textContent.trim();
+          replyInput.focus();
+        }
+      });
+    });
+
+    if (replySend && replyInput && repliesList) {
+      replySend.addEventListener('click', function () {
+        const text = replyInput.value.trim();
+        if (!text) return;
+
+        const replyItem = document.createElement('div');
+        replyItem.className = 'flex items-start gap-3';
+        replyItem.innerHTML =
+          '<div class="w-6 h-6 rounded-full bg-surface-tint text-primary flex items-center justify-center shrink-0 mt-0.5">' +
+          '<span class="material-symbols-outlined text-[14px]">person</span>' +
+          '</div>' +
+          '<p class="text-xs md:text-sm text-on-surface leading-relaxed"></p>';
+        replyItem.querySelector('p').textContent = text;
+        repliesList.appendChild(replyItem);
+        replyInput.value = '';
+      });
+    }
+
+    // 5. Sidebar Identity & Nature Pills
+    function setupPillGroup(selector) {
+      const pills = document.querySelectorAll(selector);
+      pills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          pills.forEach(function (p) {
+            p.classList.remove('bg-surface-tint', 'text-primary');
+            p.classList.add('bg-surface', 'text-on-surface-variant');
+          });
+          this.classList.add('bg-surface-tint', 'text-primary');
+          this.classList.remove('bg-surface', 'text-on-surface-variant');
+        });
+      });
+    }
+    setupPillGroup('.identity-pill');
+    setupPillGroup('.nature-pill');
+  })();
+</script></main><footer class="w-full bg-surface border-t border-divider mt-24"><div class="max-w-7xl mx-auto px-6 lg:px-12 py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"><div class="flex flex-col md:flex-row md:items-center gap-4 md:gap-8"><div class="flex items-center gap-2"><div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-primary"></span><span class="w-2 h-2 rounded-full bg-accent"></span></div><span class="font-serif text-lg font-bold text-on-surface">Mikee</span></div><p class="text-sm text-on-surface-variant font-serif tracking-wide">真正的改变始于理解，而不是焦虑。</p></div><div class="flex items-center gap-6"><a class="inline-flex items-center gap-1.5 text-xs text-on-surface-variant hover:text-on-surface transition-colors" href="#top"><span>返回顶部</span><span class="material-symbols-outlined text-sm">arrow_upward</span></a></div></div></footer></body></html>
