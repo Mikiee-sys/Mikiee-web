@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Mikee</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&amp;family=Noto+Serif+SC:wght@400;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={theme:{extend:{colors:{canvas:'#FCFBF9',surface:'#FFFFFF',mist:'#F2F6FC','brand-primary':'#2B5CE6','brand-hover':'#1F49BF','warm-accent':'#F08A65','warm-tint':'#FFF1EB','ink-primary':'#1A2230','ink-muted':'#5E6B80','hairline':'#E5ECF4'},fontFamily:{headline:['"Noto Serif SC"','serif'],body:['"Noto Sans SC"','sans-serif']},borderRadius:{twelve:'12px'}}}}</script></head><body class="bg-canvas font-body text-ink-primary min-h-screen flex flex-col antialiased selection:bg-warm-tint selection:text-ink-primary"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-md shadow-[0_1px_8px_rgba(26,34,48,0.04)]"><div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between"><div class="flex items-center gap-10"><a class="flex items-center gap-2.5 group" data-path="skin-management" href="#"><div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-brand-primary transition-transform group-hover:scale-110"></span><span class="w-2 h-2 rounded-full bg-warm-accent transition-transform group-hover:scale-110"></span></div><span class="font-headline text-xl font-bold tracking-tight text-ink-primary">Mikee</span></a><nav class="hidden md:flex items-center gap-7" data-active-classes="text-brand-primary font-semibold relative after:content-[''] after:absolute after:-bottom-1.5 after:left-1/2 after:-translate-x-1/2 after:w-4 after:h-0.5 after:bg-brand-primary after:rounded-full"><a class="text-sm text-ink-muted hover:text-ink-primary transition-colors" data-path="values" href="#">价值观</a><a class="text-sm text-ink-muted hover:text-ink-primary transition-colors" data-path="philosophy" href="#">理念</a><a aria-current="page" class="transition-colors text-brand-primary font-semibold relative after:content-[''] after:absolute after:-bottom-1.5 after:left-1/2 after:-translate-x-1/2 after:w-4 after:h-0.5 after:bg-brand-primary after:rounded-full" data-path="skin-management" href="#">皮肤管理</a><a class="text-sm text-ink-muted hover:text-ink-primary transition-colors" data-path="daily-life" href="#">日常生活</a><a class="text-sm text-ink-muted hover:text-ink-primary transition-colors" data-path="community" href="#">社区分享</a></nav></div><div class="flex items-center gap-5"><a class="inline-flex items-center justify-center px-4 py-2 text-xs font-medium tracking-wide text-white bg-brand-primary hover:bg-brand-hover rounded-lg transition-all shadow-[0_2px_10px_rgba(43,92,230,0.18)] active:scale-[0.98]" data-path="profile-setup" href="#">开始皮肤档案</a><div class="w-8 h-8 rounded-full bg-brand-primary flex items-center justify-center cursor-pointer hover:bg-brand-hover transition-colors"><span class="material-symbols-outlined text-white text-[18px]">person</span></div></div></div></header><main class="w-full flex-1 pt-16 bg-canvas"><div class="flex flex-col w-full text-ink-primary">
+<!-- Top Section: Breadcrumb, Main Title, and Local Privacy Reassurance -->
+<section class="mx-auto w-full px-6 lg:px-12 pt-6 pb-4 max-w-4xl">
+<!-- Breadcrumb -->
+<div class="mb-3">
+<a class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-brand-primary transition-colors group" data-path="skin-management" href="#">
+<span class="material-symbols-outlined text-[16px] transition-transform group-hover:-translate-x-0.5">arrow_back</span>
+<span>返回皮肤管理</span>
+</a>
+</div>
+<!-- Editorial Header & Privacy Banner Row -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-5">
+<div>
+<div class="flex items-center gap-2 mb-1.5">
+<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-mist text-brand-primary">日志流 · 不受拘束</span>
+<span class="text-xs text-ink-muted">· 无需连续打卡</span>
+</div>
+<h1 class="font-headline text-2xl lg:text-3xl font-semibold tracking-tight text-ink-primary">
+          今日皮肤记录
+        </h1>
+<p class="text-xs lg:text-sm text-ink-muted mt-1.5 font-light leading-relaxed">
+          一天内可随时记一笔，不限次数、不强制打卡，所有项均可跳过。
+        </p>
+</div>
+<!-- Privacy Strip -->
+<div class="flex-shrink-0 bg-surface rounded-twelve p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-w-2xl">
+<div class="flex items-start sm:items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-mist flex items-center justify-center flex-shrink-0 text-brand-primary">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</div>
+<p class="text-xs text-ink-muted leading-relaxed">
+<span class="font-medium text-ink-primary">数据仅保存在本地：</span>照片仅在本页预览、绝不上传；文本记录默认存本机浏览器。
+          </p>
+</div>
+<button class="text-[11px] text-ink-muted hover:text-warm-accent transition-colors whitespace-nowrap self-end sm:self-center font-normal px-2.5 py-1 rounded-md hover:bg-warm-tint/60" id="clear-local-btn">
+          一键清空本机数据
+        </button>
+</div>
+</div>
+<!-- Date Navigation & Action Bar -->
+<div class="bg-surface rounded-twelve px-5 py-3 shadow-sm flex flex-wrap items-center justify-between gap-4 mt-2">
+<!-- Date Switcher -->
+<div class="flex items-center gap-2">
+<button class="flex items-center justify-center w-8 h-8 rounded-lg text-ink-muted hover:text-ink-primary hover:bg-mist transition-all active:scale-95" title="前一天">
+<span class="material-symbols-outlined text-[20px]">chevron_left</span>
+</button>
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-mist text-ink-primary text-xs font-medium tracking-wide">
+<span class="w-1.5 h-1.5 rounded-full bg-brand-primary"></span>
+<span>2026年12月2日 · 今天</span>
+</div>
+<button class="flex items-center justify-center w-8 h-8 rounded-lg text-ink-muted hover:text-ink-primary hover:bg-mist transition-all active:scale-95" title="后一天">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</button>
+</div>
+<!-- Quick Action CTA -->
+<div class="flex items-center gap-3">
+<span class="text-xs text-ink-muted hidden sm:inline">今日已沉淀 2 笔记录</span>
+<button class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-brand-primary hover:bg-brand-hover rounded-lg transition-all shadow-[0_2px_10px_rgba(43,92,230,0.18)] active:scale-[0.98]" onclick="document.getElementById('composer-panel').scrollIntoView({ behavior: 'smooth' })">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>记一笔</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Main Dual-Column Content Grid -->
+<main class="mx-auto w-full px-6 lg:px-12 py-5 max-w-4xl">
+<div class="gap-8 items-start flex flex-col w-full">
+<!-- ================= Left Column: Summary & Chronological Stream (~58%) ================= -->
+<div class="flex flex-col gap-6 w-full">
+<!-- Section A: Lightweight Summary Card (今日轻量汇总) -->
+<div class="bg-surface rounded-twelve p-5 shadow-sm space-y-4">
+<div class="flex items-center justify-between pb-3">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-warm-accent"></span>
+<h2 class="text-sm font-semibold text-ink-primary tracking-tight">今日轻量汇总</h2>
+</div>
+<span class="text-[11px] text-ink-muted font-light">全天趋势扫描 · 自动提炼</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<!-- Metric 1: 皮损动态 -->
+<div class="p-3.5 rounded-lg bg-mist/60 flex flex-col justify-between">
+<span class="text-[11px] text-ink-muted font-medium mb-1.5 block">皮损动态</span>
+<div class="space-y-1.5">
+<div class="inline-flex items-center gap-1.5 text-xs text-ink-primary font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-warm-accent"></span>
+<span>额头 · 闭口粉刺 <span class="text-warm-accent font-semibold">+1</span></span>
+</div>
+<div class="inline-flex items-center gap-1.5 text-xs text-ink-primary font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-brand-primary"></span>
+<span>下巴 · 炎性红肿痘 <span class="text-brand-primary font-semibold">-1</span></span>
+</div>
+</div>
+</div>
+<!-- Metric 2: 日内状态脉络 -->
+<div class="p-3.5 rounded-lg bg-mist/60 flex flex-col justify-between">
+<span class="text-[11px] text-ink-muted font-medium mb-1.5 block">日内状态脉络</span>
+<div class="text-xs text-ink-primary leading-relaxed space-y-1">
+<div class="text-[11px] text-ink-muted">08:30 早晨 · 比较平衡</div>
+<div class="flex items-center gap-1 font-medium text-ink-primary">
+<span class="text-brand-primary">↓</span>
+<span>14:20 日间 · 轻微出油、泛红</span>
+</div>
+</div>
+</div>
+<!-- Metric 3: 护理变动提示 -->
+<div class="p-3.5 rounded-lg bg-mist/60 flex flex-col justify-between">
+<span class="text-[11px] text-ink-muted font-medium mb-1.5 block">护理变动提示</span>
+<div class="flex flex-wrap gap-1.5 pt-0.5">
+<span class="px-2 py-0.5 rounded-full text-[11px] bg-warm-tint text-warm-accent font-medium">启用新产品</span>
+<span class="px-2 py-0.5 rounded-full text-[11px] bg-surface text-ink-primary shadow-xs">痘痘贴</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Section B: Chronological Timeline Stream (日内时间流 · 共 2 笔) -->
+<div class="space-y-4">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-brand-primary">schedule</span>
+<h3 class="text-xs font-semibold tracking-wider text-ink-muted uppercase">日内时间流 · 共 2 笔</h3>
+</div>
+<span class="text-[11px] text-ink-muted font-light">按时间自早至晚排列</span>
+</div>
+<!-- Timeline Container with subtle left rail -->
+<div class="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-2 before:top-3 before:bottom-3 before:w-px before:bg-hairline">
+<!-- Timeline Entry 1: 08:30 早晨 -->
+<div class="relative group">
+<!-- Timeline node dot -->
+<span class="absolute -left-6 top-3 w-4 h-4 rounded-full bg-surface flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-brand-primary"></span>
+</span>
+<div class="bg-surface rounded-twelve p-5 shadow-sm hover:shadow-md transition-shadow">
+<!-- Header of entry -->
+<div class="flex items-center justify-between pb-3">
+<div class="flex items-center gap-2.5">
+<span class="font-headline font-semibold text-sm text-ink-primary">08:30</span>
+<span class="px-2 py-0.5 rounded-full text-[11px] bg-mist text-brand-primary font-medium">早晨</span>
+</div>
+<div class="flex items-center gap-3 text-xs text-ink-muted">
+<button class="hover:text-brand-primary transition-colors flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">edit</span>
+<span>编辑</span>
+</button>
+<span class="text-hairline">|</span>
+<button class="hover:text-warm-accent transition-colors flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">delete</span>
+<span>删除</span>
+</button>
+</div>
+</div>
+<!-- Structured details -->
+<div class="space-y-3 pt-1 text-xs">
+<!-- 皮损 -->
+<div class="flex items-baseline gap-3">
+<span class="text-ink-muted w-20 flex-shrink-0 text-[11px]">痘痘与皮损</span>
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2.5 py-0.5 rounded-full bg-mist text-brand-primary text-[11px]">暂无新变化（明确为 0）</span>
+</div>
+</div>
+<!-- 体感 -->
+<div class="flex items-baseline gap-3">
+<span class="text-ink-muted w-20 flex-shrink-0 text-[11px]">出油与体感</span>
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 rounded-md bg-mist text-ink-primary text-[11px]">比较平衡</span>
+<span class="px-2 py-0.5 rounded-md bg-mist text-ink-primary text-[11px]">舒适不紧绷</span>
+<span class="px-2 py-0.5 rounded-md bg-mist text-ink-muted text-[11px]">暂时没有敏感</span>
+</div>
+</div>
+<!-- 护肤 -->
+<div class="flex items-baseline gap-3">
+<span class="text-ink-muted w-20 flex-shrink-0 text-[11px]">护肤与处理</span>
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 rounded-md bg-mist text-ink-primary text-[11px]">照常护肤</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Timeline Entry 2: 14:20 日间 -->
+<div class="relative group">
+<!-- Timeline node dot -->
+<span class="absolute -left-6 top-3 w-4 h-4 rounded-full bg-surface flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-warm-accent"></span>
+</span>
+<div class="bg-surface rounded-twelve p-5 shadow-sm hover:shadow-md transition-shadow">
+<!-- Header of entry -->
+<div class="flex items-center justify-between pb-3">
+<div class="flex items-center gap-2.5">
+<span class="font-headline font-semibold text-sm text-ink-primary">14:20</span>
+<span class="px-2 py-0.5 rounded-full text-[11px] bg-warm-tint text-warm-accent font-medium">日间</span>
+</div>
+<div class="flex items-center gap-3 text-xs text-ink-muted">
+<button class="hover:text-brand-primary transition-colors flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">edit</span>
+<span>编辑</span>
+</button>
+<span class="text-hairline">|</span>
+<button class="hover:text-warm-accent transition-colors flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">delete</span>
+<span>删除</span>
+</button>
+</div>
+</div>
+<!-- Structured details -->
+<div class="space-y-3.5 pt-1 text-xs">
+<!-- 皮损 -->
+<div class="flex items-baseline gap-3">
+<span class="text-ink-muted w-20 flex-shrink-0 text-[11px]">痘痘与皮损</span>
+<div class="flex flex-wrap gap-1.5 items-center">
+<span class="px-2.5 py-0.5 rounded-full bg-warm-tint text-warm-accent text-[11px] font-medium">额头 · 闭口粉刺 · 新增 1</span>
+<span class="px-2.5 py-0.5 rounded-full bg-mist text-brand-primary text-[11px] font-medium">下巴 · 炎性红肿痘 · 消退 1</span>
+<span class="px-2 py-0.5 rounded-md bg-mist text-ink-muted text-[11px]">痘印/痕迹较明显</span>
+</div>
+</div>
+<!-- 体感 -->
+<div class="flex items-baseline gap-3">
+<span class="text-ink-muted w-20 flex-shrink-0 text-[11px]">出油与体感</span>
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 rounded-md bg-mist text-ink-primary text-[11px]">轻微出油（T区为主）</span>
+<span class="px-2 py-0.5 rounded-md bg-warm-tint text-warm-accent text-[11px] font-medium">泛红</span>
+</div>
+</div>
+<!-- 护肤 -->
+<div class="flex items-baseline gap-3">
+<span class="text-ink-muted w-20 flex-shrink-0 text-[11px]">护肤与处理</span>
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2.5 py-0.5 rounded-full bg-warm-tint text-warm-accent text-[11px]">启用新产品</span>
+<span class="px-2 py-0.5 rounded-md bg-mist text-ink-primary text-[11px]">痘痘贴</span>
+</div>
+</div>
+<!-- 本地照片展示 -->
+<div class="flex items-start gap-3 pt-1">
+<span class="text-ink-muted w-20 flex-shrink-0 text-[11px]">本地照片</span>
+<div class="flex items-center gap-3">
+<div class="relative w-20 h-20 rounded-lg overflow-hidden bg-mist group/img">
+<img class="w-full h-full object-cover" data-alt="Macro close-up shot of porcelain human facial skin texture near jawline with natural soft daylight, calm clinical aesthetic, clean and serene without redness or intense irritation." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA083S9EaCV1MGRh-tFgshbF1zDKY3CGIbRoPPwOBMuIyshLof6On-TXGRLH3o6EHNABJCayCuiCs1tcAPnIATWNH4Y4Gb2n5al4EAeJCnFHUECHI3GUIFObc_gSqFMAYlHVBw7udSHthfTSO814NVU06oOO5r3e8k2erbuZLhvVfuNGRcSQbYQ7XsM0WfH_z6W1C2SqDQ3AcbID3dosk5cvExQQuyHoMzrZwjBxz1t1CN0q-VFnwr-a0pMbsQZWw"/>
+<span class="absolute bottom-1 right-1 px-1.5 py-0.2 rounded text-[9px] bg-ink-primary/75 text-white backdrop-blur-xs">局部</span>
+</div>
+<div class="text-[11px] text-ink-muted space-y-0.5">
+<p class="font-medium text-ink-primary">局部 · 仅本机预览</p>
+<p class="text-ink-muted/80">未上传云端 · 纯浏览器离线渲染</p>
+</div>
+</div>
+</div>
+<!-- 自由补充引言 -->
+<div class="mt-2 p-3 rounded-lg bg-mist/50 border-l-2 border-brand-primary text-xs text-ink-primary leading-relaxed">
+                    “下午在空调房待久了，两颊稍微有点发红，下巴昨天那颗红肿痘贴完痘痘贴已经平了一点。”
+                  </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ================= Right Column: Sticky Composer Panel (~42%) ================= -->
+</div>
+</main>
+</div>
+<script>
+  // Simple interaction feedback for the local save button and privacy clearance
+  document.getElementById('save-record-btn')?.addEventListener('click', function() {
+    const originalText = this.innerHTML;
+    this.innerHTML = '<span class="material-symbols-outlined text-[14px] inline-block animate-spin mr-1">sync</span> 保存中…';
+    this.disabled = true;
+    setTimeout(() => {
+      this.innerHTML = '<span class="material-symbols-outlined text-[14px] inline-block mr-1">check</span> 已存入本地';
+      setTimeout(() => {
+        this.innerHTML = originalText;
+        this.disabled = false;
+      }, 1600);
+    }, 500);
+  });
+
+  document.getElementById('clear-local-btn')?.addEventListener('click', function() {
+    if (confirm('确认清空保存在本机浏览器的今日记录吗？')) {
+      alert('已清空本地临时存储。');
+    }
+  });
+</script></main><footer class="w-full bg-surface/60 border-t border-hairline py-8"><div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs"><p class="text-ink-muted font-light tracking-wide">Mikee · 真正的改变始于理解，而不是焦虑。</p><a class="text-ink-muted hover:text-brand-primary transition-colors flex items-center gap-1" href="#">返回顶部 ↑</a></div></footer></body></html>
