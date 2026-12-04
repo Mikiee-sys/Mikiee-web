@@ -165,7 +165,7 @@ function Counter({
           aria-label={`${areaLabel}${lesionLabel}不确定`}
           className={
             cell.kind === "uncertain"
-              ? "inline-flex min-h-12 items-center rounded-md bg-yellow px-3 font-bold text-purple"
+              ? "inline-flex min-h-12 items-center rounded-md bg-purple px-3 font-bold text-cream"
               : "inline-flex min-h-12 items-center rounded-md bg-chip px-3 font-bold text-ink"
           }
           onClick={() => onChange(toggleUncertain(cell))}

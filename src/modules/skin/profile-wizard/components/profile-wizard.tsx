@@ -189,7 +189,7 @@ export function ProfileWizardDialog({
             >
               <span
                 aria-hidden="true"
-                className="grid size-10 shrink-0 place-items-center rounded-full bg-yellow text-base font-bold text-purple"
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-purple text-base font-bold text-cream"
               >
                 {index + 1}
               </span>

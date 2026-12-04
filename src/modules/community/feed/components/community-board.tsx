@@ -478,7 +478,8 @@ export function CommunityBoard() {
             href="/"
             className="inline-flex min-h-11 items-center gap-2 font-bold text-purple"
           >
-            <span aria-hidden="true" className="size-2.5 bg-yellow" />
+            <span aria-hidden="true" className="size-2.5 rounded-full bg-purple" />
+            <span aria-hidden="true" className="size-2.5 rounded-full bg-yellow" />
             <span>返回首页</span>
           </Link>
           <nav
@@ -548,7 +549,7 @@ export function CommunityBoard() {
             >
               {pactOpen ? "收起社区温和公约" : "阅读社区温和公约"}
             </button>
-            <OpenPreviewButton className={quietLinkClass}>
+            <OpenPreviewButton variant="quiet">
               查看隐私与档案向导
             </OpenPreviewButton>
           </div>
@@ -569,7 +570,7 @@ export function CommunityBoard() {
                   key={rule.title}
                   className="rounded-md border border-line bg-cream p-4"
                 >
-                  <span className="inline-grid size-8 place-items-center rounded-full bg-yellow text-sm font-bold text-purple">
+                  <span className="inline-grid size-8 place-items-center rounded-full bg-purple text-sm font-bold text-cream">
                     0{index + 1}
                   </span>
                   <p className="mt-2.5 text-base font-bold leading-snug text-purple">

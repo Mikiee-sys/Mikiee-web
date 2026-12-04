@@ -6,15 +6,25 @@
     "WenQuanYi Micro Hei", ui-sans-serif, sans-serif;
   --font-serif: var(--font-app-serif), "Songti SC", "STSong", "SimSun",
     "Noto Serif CJK SC", "Source Han Serif SC", serif;
-  --color-ink: #2c2140;
-  --color-purple: #2a1248;
-  --color-purple-deep: #1d0b33;
-  --color-cream: #f3eee4;
-  --color-sand: #ebe4d6;
-  --color-paper: #fbfaf6;
-  --color-yellow: #f0c400;
-  --color-line: #e3d8c6;
-  --color-chip: #efe6d4;
+  --color-canvas: #fcfbf9;
+  --color-cream: #fcfbf9;
+  --color-surface: #ffffff;
+  --color-paper: #ffffff;
+  --color-mist: #f2f6fc;
+  --color-sand: #f2f6fc;
+  --color-chip: #f2f6fc;
+  --color-primary: #2b5ce6;
+  --color-purple: #2b5ce6;
+  --color-primary-hover: #1f49bf;
+  --color-purple-deep: #1f49bf;
+  --color-accent: #f08a65;
+  --color-yellow: #f08a65;
+  --color-accent-soft: #fff1eb;
+  --color-ink: #1a2230;
+  --color-muted: #5e6b80;
+  --color-line: #e5ecf4;
+  --shadow-soft: 0 1px 8px rgb(26 34 48 / 4%);
+  --shadow-card: 0 4px 20px -2px rgb(26 34 48 / 3%);
 }
 
 html {
@@ -27,8 +37,8 @@ body {
   margin: 0;
   font-size: 1.0625rem;
   line-height: 1.85;
-  background-color: #f3eee4;
-  color: #2c2140;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 h1,
@@ -37,12 +47,12 @@ h3 {
   font-family: var(--font-app-serif), "Songti SC", "STSong", "SimSun",
     "Noto Serif CJK SC", serif;
   font-weight: 700;
-  color: #2a1248;
+  color: var(--color-ink);
 }
 
 ::selection {
-  background: #f0c400;
-  color: #2a1248;
+  background: var(--color-mist);
+  color: var(--color-ink);
 }
 
 :focus {
@@ -50,12 +60,12 @@ h3 {
 }
 
 :focus-visible {
-  outline: 3px solid #2a1248;
+  outline: 3px solid var(--color-primary);
   outline-offset: 3px;
 }
 
 button:focus-visible {
-  outline-color: #f0c400;
+  outline-color: var(--color-accent);
 }
 
 @media (forced-colors: active) {
@@ -87,12 +97,12 @@ button:focus-visible {
   clip-path: none;
   white-space: normal;
   display: block;
-  background-color: #2a1248;
-  color: #fbf7f0;
+  background-color: var(--color-primary);
+  color: #ffffff;
   padding: 0.85rem 1rem;
   text-align: center;
   font-weight: 700;
-  outline: 3px solid #f0c400;
+  outline: 3px solid var(--color-accent);
   outline-offset: -6px;
 }
 
@@ -102,15 +112,15 @@ button:focus-visible {
   margin: auto;
   padding: 0;
   overflow: auto;
-  border: 1px solid #e3d8c6;
+  border: 1px solid var(--color-line);
   border-radius: 0.75rem;
-  background: #fbfaf6;
-  color: #2c2140;
-  box-shadow: 0 24px 60px rgb(42 18 72 / 18%);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-card);
 }
 
 #profile-preview::backdrop {
-  background: rgb(29 11 51 / 52%);
+  background: rgb(26 34 48 / 42%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
