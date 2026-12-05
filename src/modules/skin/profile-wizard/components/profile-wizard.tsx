@@ -13,7 +13,10 @@ import {
   type SetStateAction,
 } from "react";
 import {
+  countAnsweredQuestions,
+  extractProfileHighlights,
   toggleAnswer,
+  totalQuestionCount,
   wizardCopy,
   wizardSteps,
   type QuestionDef,
@@ -108,6 +111,7 @@ export function ProfileWizardDialog({
   dialogRef,
   isOpen,
   onClose,
+  onComplete,
   phase,
   setPhase,
   stepIndex,
@@ -118,6 +122,7 @@ export function ProfileWizardDialog({
   dialogRef: RefObject<HTMLDialogElement | null>;
   isOpen: boolean;
   onClose: () => void;
+  onComplete: () => void;
   phase: WizardPhase;
   setPhase: Dispatch<SetStateAction<WizardPhase>>;
   stepIndex: number;
@@ -222,6 +227,9 @@ export function ProfileWizardDialog({
       </>
     );
   } else if (phase === "done") {
+    const highlights = extractProfileHighlights(answers);
+    const answeredCount = countAnsweredQuestions(answers);
+    const totalCount = totalQuestionCount();
     body = (
       <>
         <h2
@@ -235,6 +243,34 @@ export function ProfileWizardDialog({
         <p id={leadId} className="mt-3 leading-relaxed">
           {wizardCopy.doneBody}
         </p>
+        <section
+          aria-label="我的皮肤画像小结"
+          className="mt-5 rounded-lg border border-line bg-cream p-4"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-lg font-bold leading-snug">我的皮肤画像小结</h3>
+            <span className="text-sm text-ink/80">
+              本次已自述 {answeredCount} / {totalCount} 项（纯自述，非诊断）
+            </span>
+          </div>
+          {highlights.length > 0 ? (
+            <dl className="mt-3 grid gap-2 text-base leading-relaxed">
+              {highlights.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
+                >
+                  <dt className="font-bold text-purple">{item.label}：</dt>
+                  <dd className="m-0 text-ink">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="mt-2 text-base leading-relaxed text-ink">
+              本次先跳过了具体选项也没关系，随时可以在「皮肤管理」里慢慢补充。
+            </p>
+          )}
+        </section>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Link
             ref={recordLinkRef}
@@ -344,6 +380,7 @@ export function ProfileWizardDialog({
             className={primaryButtonClass}
             onClick={() => {
               if (stepIndex >= totalSteps - 1) {
+                onComplete();
                 setPhase("done");
                 return;
               }

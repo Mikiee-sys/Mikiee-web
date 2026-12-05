@@ -4,7 +4,13 @@ export {
   PreviewProvider,
   useOpenPreview,
   useResumePreview,
+  useSkinProfile,
 } from "./profile-wizard/components/preview-provider";
+export type {
+  ProfileStatus,
+  ProfileSummaryGroup,
+  ProfileSummaryItem,
+} from "./profile-wizard/lib/profile-wizard";
 export {
   RecordDraftProvider,
   useRecordDraft,

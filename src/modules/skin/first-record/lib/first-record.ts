@@ -108,3 +108,36 @@ export function countGaps(cells: CellMap): { empty: number; uncertain: number } 
   }
   return { empty, uncertain };
 }
+
+export type FirstRecordStatus = "unstarted" | "in_progress" | "completed";
+
+export function countFilledCells(cells: CellMap): {
+  counted: number;
+  uncertain: number;
+  empty: number;
+} {
+  let counted = 0;
+  let uncertain = 0;
+  let empty = 0;
+  for (const area of recordAreas) {
+    for (const lesion of lesionTypes) {
+      const cell = cells[area.id][lesion.id];
+      if (cell.kind === "count") counted += 1;
+      else if (cell.kind === "uncertain") uncertain += 1;
+      else empty += 1;
+    }
+  }
+  return { counted, uncertain, empty };
+}
+
+export function deriveFirstRecordStatus(
+  cells: CellMap,
+  photoCount: number,
+  view: "edit" | "summary",
+): FirstRecordStatus {
+  if (view === "summary") return "completed";
+  const { counted, uncertain } = countFilledCells(cells);
+  return counted > 0 || uncertain > 0 || photoCount > 0
+    ? "in_progress"
+    : "unstarted";
+}
