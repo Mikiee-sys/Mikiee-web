@@ -5,6 +5,7 @@ import { useState, useSyncExternalStore } from "react";
 import { SiteFooter, SiteHeader } from "@/shared/components/site-shell";
 import { labels, primaryButtonClass } from "@/shared/content/ui";
 import { OpenPreviewButton } from "../../profile-wizard/components/preview-provider";
+import { useRecordDraft } from "../../first-record/components/record-draft";
 import {
   AREA_OPTIONS,
   CARE_OPTIONS,
@@ -142,7 +143,7 @@ export function DailyLogView() {
   );
   const [pickedDate, setPickedDate] = useState<string | null>(null);
   const selectedDate = pickedDate ?? todayStr;
-  const [entriesByDate, setEntriesByDate] = useState<Record<string, DailySkinEntry[]>>({});
+  const { entriesByDate, setEntriesByDate } = useRecordDraft();
   const [clearedSession, setClearedSession] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [draft, setDraft] = useState<DraftState>(blankDraft);

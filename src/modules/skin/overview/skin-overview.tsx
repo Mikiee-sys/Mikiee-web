@@ -1,178 +1,169 @@
+"use client";
+
 import Link from "next/link";
-import { SiteFooter, SiteHeader } from "@/shared/components/site-shell";
-import { labels, primaryButtonClass } from "@/shared/content/ui";
-import { OpenPreviewButton } from "../profile-wizard/components/preview-provider";
+import { useMemo, useSyncExternalStore } from "react";
+import { SiteFooter } from "@/shared/components/site-shell";
+import { labels } from "@/shared/content/ui";
+import { useRecordDraft } from "../first-record/components/record-draft";
+import { useWizardProfile } from "../profile-wizard/components/preview-provider";
+import {
+  buildBaselineSummary,
+  buildProfileSummary,
+} from "./lib/observation-data";
+import { SkinBaselineCard } from "./skin-baseline-card";
+import { SkinProfileSummaryCard } from "./skin-profile-summary-card";
+import { SkinTrendChartCard } from "./skin-trend-chart-card";
 
-const cardClass =
-  "flex flex-col justify-between rounded-xl border border-line bg-surface p-7 shadow-card transition-shadow hover:shadow-md";
+const noopSubscribe = () => () => {};
 
-const secondaryActionClass =
-  "inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-mist px-4 py-2.5 text-sm font-bold text-primary transition-colors hover:bg-mist/80";
+function getLocalToday(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
 
 export function SkinOverview() {
+  const today = useSyncExternalStore(
+    noopSubscribe,
+    getLocalToday,
+    () => "2026-12-06",
+  );
+  const { answers, editPreview, resetAnswers } = useWizardProfile();
+  const { draft, entriesByDate, routineEvents, addRoutineEvent } =
+    useRecordDraft();
+
+  const profileSummary = useMemo(
+    () => buildProfileSummary(answers),
+    [answers],
+  );
+  const baselineSummary = useMemo(
+    () => buildBaselineSummary(draft.cells),
+    [draft.cells],
+  );
+  const liveEntries = useMemo(
+    () => Object.values(entriesByDate).flat(),
+    [entriesByDate],
+  );
+
   return (
-    <>
+    <div className="min-h-screen bg-skin-canvas text-skin-ink">
       <a className="skip-link" href="#skin-main">
         {labels.skip}
       </a>
-      <SiteHeader
-        activeNav="skin"
-        cta={
-          <OpenPreviewButton className="rounded-lg px-5 py-2.5 text-sm">
-            {labels.start}
-          </OpenPreviewButton>
-        }
-      />
+
+      {/* 素肌观察 /skin independent top bar */}
+      <header className="sticky top-0 z-40 border-b border-skin-line bg-skin-canvas/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-6 lg:px-12">
+          <div className="flex items-center gap-4">
+            <Link
+              href="/skin"
+              className="flex items-center gap-2.5 text-base font-bold text-skin-ink"
+            >
+              <span
+                aria-hidden="true"
+                className="flex size-8 items-center justify-center rounded-xl bg-skin-primary text-xs font-bold text-skin-surface"
+              >
+                素
+              </span>
+              <span className="font-serif text-lg">素肌观察</span>
+            </Link>
+            <Link
+              href="/"
+              className="hidden text-xs font-medium text-skin-muted hover:text-skin-primary sm:inline-flex"
+            >
+              ← 返回 Mikee 首页
+            </Link>
+            <nav aria-label="其他板块" className="flex items-center gap-3">
+              <Link
+                href="/daily"
+                className="text-xs font-medium text-skin-muted hover:text-skin-primary"
+              >
+                日常生活
+              </Link>
+              <Link
+                href="/community"
+                className="text-xs font-medium text-skin-muted hover:text-skin-primary"
+              >
+                同行互助
+              </Link>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              href="/first-record"
+              className="hidden min-h-9 items-center rounded-xl border border-skin-line bg-skin-surface px-3.5 text-xs font-bold text-skin-ink hover:border-skin-primary/40 sm:inline-flex"
+            >
+              首次记录
+            </Link>
+            <Link
+              href="/daily-log"
+              className="inline-flex min-h-9 items-center rounded-xl bg-skin-primary px-4 text-xs font-bold text-skin-surface shadow-soft transition-colors hover:bg-skin-primary-hover"
+            >
+              今日皮肤记录
+            </Link>
+          </div>
+        </div>
+      </header>
+
       <main
         id="skin-main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-5xl px-6 py-12 lg:px-8 lg:py-16"
+        className="mx-auto w-full max-w-6xl space-y-6 px-6 py-8 lg:px-12"
       >
-        <section aria-labelledby="skin-heading">
-          <p className="inline-flex items-center gap-2 rounded-full bg-mist px-3.5 py-1 text-xs font-medium text-primary">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
-            皮肤管理 · 按你的节奏认识皮肤
-          </p>
-          <h1
-            id="skin-heading"
-            className="mt-4 font-serif text-[clamp(1.85rem,4vw,2.75rem)] leading-tight font-bold text-ink"
-          >
-            皮肤管理
-          </h1>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">
-            无论是第一次梳理自己的皮肤背景，还是随手记下今天的一点细微感受，这里都没有连续打卡要求，所有项均可跳过。
-          </p>
-
-          <div className="mt-6 flex items-start gap-3 rounded-xl border border-line bg-surface p-4 shadow-soft">
-            <span
-              aria-hidden="true"
-              className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-mist text-xs font-bold text-primary"
-            >
-              盾
+        {/* Title & Privacy Strip */}
+        <section className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-skin-primary-soft px-3.5 py-1 text-xs font-medium text-skin-primary">
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-skin-primary"
+              />
+              个人观察空间 · 不做诊断，只陪你记变化
             </span>
-            <p className="text-sm leading-relaxed text-muted">
-              <strong className="font-bold text-ink">隐私边界说明：</strong>
-              当前为本地前端交互原型阶段。所有皮肤档案、分区计数与照片均仅保留在本次访问内存中，绝不上传任何服务器。
-            </p>
-          </div>
-        </section>
-
-        <section
-          aria-label="皮肤管理核心功能入口"
-          className="mt-10 grid gap-6 md:grid-cols-3"
-        >
-          <article className={cardClass}>
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded-full bg-mist px-3 py-1 text-xs font-medium text-primary">
-                  约 2 分钟 · 可随时中断
-                </span>
-                <span className="font-serif text-sm font-bold text-muted">01</span>
-              </div>
-              <h2 className="mt-5 font-serif text-xl font-bold text-ink">
-                初次皮肤档案
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted">
-                通过 5 个温和步骤梳理基础肤质、反复困扰、日常护理习惯与个人隐私边界，所有问题均可跳过或记为说不清。
-              </p>
-            </div>
-            <div className="mt-6">
-              <div className="mb-5 flex flex-wrap gap-2">
-                <span className="rounded-full bg-canvas px-2.5 py-1 text-xs text-muted ring-1 ring-line">
-                  无标准答案
-                </span>
-                <span className="rounded-full bg-canvas px-2.5 py-1 text-xs text-muted ring-1 ring-line">
-                  支持随时返回修改
-                </span>
-              </div>
-              <OpenPreviewButton
-                className={`${primaryButtonClass} w-full rounded-lg py-2.5 text-sm shadow-soft`}
-              >
-                开始皮肤档案 →
-              </OpenPreviewButton>
-            </div>
-          </article>
-
-          <article className={cardClass}>
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
-                  五分区基线快照
-                </span>
-                <span className="font-serif text-sm font-bold text-muted">02</span>
-              </div>
-              <h2 className="mt-5 font-serif text-xl font-bold text-ink">
-                建立我的首次记录
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted">
-                按额头、鼻子、左脸颊、右脸颊与下巴记录当前已有的 5 类皮损数量，自动汇总 T 区，严格区分「未填 / 不确定 / 明确记为 0」。
-              </p>
-            </div>
-            <div className="mt-6">
-              <div className="mb-5 flex flex-wrap gap-2">
-                <span className="rounded-full bg-canvas px-2.5 py-1 text-xs text-muted ring-1 ring-line">
-                  缺失不等于 0
-                </span>
-                <span className="rounded-full bg-canvas px-2.5 py-1 text-xs text-muted ring-1 ring-line">
-                  自愿本地照片预览
-                </span>
-              </div>
-              <Link href="/first-record" className={secondaryActionClass}>
-                建立我的首次记录 →
-              </Link>
-            </div>
-          </article>
-
-          <article className={cardClass}>
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded-full bg-mist px-3 py-1 text-xs font-medium text-primary">
-                  日内时间流 · 不限次数
-                </span>
-                <span className="font-serif text-sm font-bold text-muted">03</span>
-              </div>
-              <h2 className="mt-5 font-serif text-xl font-bold text-ink">
-                今日皮肤记录
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted">
-                一天内可随时记一笔皮损增减、出油紧绷与泛红体感、以及启用新产品或痘痘贴等护理变动，无需连续打卡。
-              </p>
-            </div>
-            <div className="mt-6">
-              <div className="mb-5 flex flex-wrap gap-2">
-                <span className="rounded-full bg-canvas px-2.5 py-1 text-xs text-muted ring-1 ring-line">
-                  5 大模块皆可跳过
-                </span>
-                <span className="rounded-full bg-canvas px-2.5 py-1 text-xs text-muted ring-1 ring-line">
-                  自动提炼全天脉络
-                </span>
-              </div>
-              <Link href="/daily-log" className={secondaryActionClass}>
-                进入今日皮肤记录 →
-              </Link>
-            </div>
-          </article>
-        </section>
-
-        <section
-          aria-label="同伴社区引导"
-          className="mt-8 flex flex-col items-start justify-between gap-4 rounded-xl border border-line bg-surface p-6 shadow-soft sm:flex-row sm:items-center"
-        >
-          <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-accent" />
-            <p className="text-sm text-ink">
-              在暂时没有改善、反复冒痘的阶段，你也不必一个人扛着。
-            </p>
+            <h1 className="mt-3 font-serif text-[clamp(1.75rem,3.5vw,2.5rem)] leading-tight font-bold text-skin-ink">
+              皮肤管理 · 个人观察空间
+            </h1>
           </div>
           <Link
-            href="/community"
-            className="inline-flex min-h-11 shrink-0 items-center text-sm font-bold text-primary hover:underline"
+            href="/"
+            className="text-xs font-medium text-skin-muted hover:text-skin-primary sm:hidden"
           >
-            逛逛互助社区 →
+            ← 返回 Mikee 首页
           </Link>
         </section>
+
+        <div className="rounded-xl border border-skin-line bg-skin-surface px-4 py-3 text-xs leading-relaxed text-skin-muted shadow-soft">
+          <span className="font-bold text-skin-ink">隐私与记录边界：</span>
+          所有画像、基线和变化观察默认仅留在本次访问的内存里，不自动上传，也不折算成好坏评分。
+        </div>
+
+        {/* 12-col Asymmetric Top Status Row */}
+        <div className="grid items-stretch gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <SkinProfileSummaryCard
+              summary={profileSummary}
+              onEdit={editPreview}
+              onReset={resetAnswers}
+            />
+          </div>
+          <div className="lg:col-span-5">
+            <SkinBaselineCard baseline={baselineSummary} />
+          </div>
+        </div>
+
+        {/* Primary Feature Section: Trend Chart & Skincare Events */}
+        <SkinTrendChartCard
+          today={today}
+          liveEntries={liveEntries}
+          routineEvents={routineEvents}
+          onAddEvent={addRoutineEvent}
+        />
       </main>
+
       <SiteFooter />
-    </>
+    </div>
   );
 }
