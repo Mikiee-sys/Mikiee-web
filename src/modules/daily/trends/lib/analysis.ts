@@ -9,9 +9,13 @@ import {
 } from "../../shared/lib/date";
 import type {
   CheckinRecord,
+  CycleStatus,
+  DietTag,
   ExerciseStatus,
   MoodTag,
   SleepFeeling,
+  TriggerTag,
+  WaterIntakeOption,
 } from "../../shared/lib/types";
 
 /** 对照结论的最低样本门槛：低于这个数只提示「再多记几天」 */
@@ -129,6 +133,57 @@ export interface Comparison {
   insufficientNote?: string;
 }
 
+export const DIET_LABEL: Record<DietTag, string> = {
+  sugary: "含糖饮品",
+  dairy: "乳制品",
+  spicy: "辛辣重口",
+  fried: "油炸高脂",
+  late_snack: "宵夜",
+  alcohol: "酒精",
+  usual: "和平常差不多",
+};
+
+export const WATER_LABEL: Record<WaterIntakeOption, string> = {
+  none: "几乎没喝",
+  cups_1_3: "1~3 杯",
+  cups_4_6: "4~6 杯",
+  cups_7_8: "7~8 杯",
+  cups_8_plus: "8 杯以上",
+  unclear: "说不清",
+};
+
+export const TRIGGER_LABEL: Record<TriggerTag, string> = {
+  sun_exposure: "暴晒",
+  humid_hot: "湿热闷热",
+  dry_windy: "干燥大风",
+  ac_room: "空调房久待",
+  long_mask: "长时间戴口罩",
+  travel_change: "换环境/出差",
+  high_stress: "高压赶工",
+  heavy_sweat: "运动/出汗多",
+  short_sleep: "睡眠时间显著偏少",
+};
+
+export const CYCLE_LABEL: Record<CycleStatus, string> = {
+  menstruating: "经期中",
+  pms: "经前阶段",
+  ovulation: "排卵期附近",
+  follicular: "卵泡期/平稳期",
+  unclear: "说不清",
+  declined: "暂不回答",
+};
+
+export interface LifestyleSummary {
+  dietRecordedDays: number;
+  waterRecordedDays: number;
+  cycleRecordedDays: number;
+  triggerRecordedDays: number;
+  dietCounts: CountItem<DietTag>[];
+  waterCounts: CountItem<WaterIntakeOption>[];
+  triggerCounts: CountItem<TriggerTag>[];
+  latestCycle: string | null;
+}
+
 export interface TrendsResult {
   range: RangeKey;
   from: string;
@@ -138,6 +193,7 @@ export interface TrendsResult {
   sleep: SleepSummary;
   exercise: ExerciseSummary;
   mood: MoodSummary;
+  lifestyle: LifestyleSummary;
   comparisons: Comparison[];
 }
 
@@ -181,7 +237,15 @@ function toDayPoint(record: CheckinRecord | undefined, date: string): DayPoint {
     monthDay: monthDay(date),
     dayOfMonth: dayOfMonth(date),
     weekday: weekday(date),
-    recorded: Boolean(record?.sleep || record?.exercise || record?.mood),
+    recorded: Boolean(
+      record?.sleep ||
+        record?.exercise ||
+        record?.mood ||
+        record?.diet ||
+        record?.waterIntake ||
+        record?.cycle ||
+        record?.triggers,
+    ),
     sleepMinutes,
     sleepFeeling: record?.sleep?.feeling ?? null,
     exerciseStatus: status,
@@ -392,6 +456,64 @@ function compareMoodPairs(days: DayPoint[]): Comparison {
   };
 }
 
+function buildLifestyle(records: CheckinRecord[], from: string, to: string): LifestyleSummary {
+  const inRange = records.filter((r) => r.localDate >= from && r.localDate <= to);
+  const dietMap = new Map<DietTag, number>();
+  const waterMap = new Map<WaterIntakeOption, number>();
+  const triggerMap = new Map<TriggerTag, number>();
+  let dietRecordedDays = 0;
+  let waterRecordedDays = 0;
+  let cycleRecordedDays = 0;
+  let triggerRecordedDays = 0;
+  let latestCycle: string | null = null;
+
+  for (const r of inRange) {
+    if (r.diet) {
+      dietRecordedDays += 1;
+      for (const tag of r.diet.tags) {
+        dietMap.set(tag, (dietMap.get(tag) ?? 0) + 1);
+      }
+    }
+    if (r.waterIntake) {
+      waterRecordedDays += 1;
+      waterMap.set(r.waterIntake, (waterMap.get(r.waterIntake) ?? 0) + 1);
+    }
+    if (r.cycle) {
+      cycleRecordedDays += 1;
+      latestCycle = CYCLE_LABEL[r.cycle];
+    }
+    if (r.triggers) {
+      triggerRecordedDays += 1;
+      for (const tag of r.triggers.tags) {
+        triggerMap.set(tag, (triggerMap.get(tag) ?? 0) + 1);
+      }
+    }
+  }
+
+  const dietCounts: CountItem<DietTag>[] = [...dietMap.entries()]
+    .map(([key, count]) => ({ key, label: DIET_LABEL[key], count }))
+    .sort((a, b) => b.count - a.count);
+
+  const waterCounts: CountItem<WaterIntakeOption>[] = [...waterMap.entries()]
+    .map(([key, count]) => ({ key, label: WATER_LABEL[key], count }))
+    .sort((a, b) => b.count - a.count);
+
+  const triggerCounts: CountItem<TriggerTag>[] = [...triggerMap.entries()]
+    .map(([key, count]) => ({ key, label: TRIGGER_LABEL[key], count }))
+    .sort((a, b) => b.count - a.count);
+
+  return {
+    dietRecordedDays,
+    waterRecordedDays,
+    cycleRecordedDays,
+    triggerRecordedDays,
+    dietCounts,
+    waterCounts,
+    triggerCounts,
+    latestCycle,
+  };
+}
+
 export function buildTrends(
   records: CheckinRecord[],
   options: { range: RangeKey; today: string },
@@ -426,6 +548,7 @@ export function buildTrends(
     sleep: buildSleep(days),
     exercise: buildExercise(days),
     mood: buildMood(days),
+    lifestyle: buildLifestyle(records, from, to),
     comparisons: [
       compareExerciseAndSleep(days),
       compareFeelingAndDuration(days),

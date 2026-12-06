@@ -1,11 +1,15 @@
 import { addDays, daysBetween, todayInTz } from "../../shared/lib/date";
 import type {
   CheckinRecord,
+  CycleStatus,
+  DietTag,
   ExerciseIntensity,
   ExerciseItem,
   ExerciseStatus,
   MoodTag,
   SleepFeeling,
+  TriggerTag,
+  WaterIntakeOption,
 } from "../../shared/lib/types";
 
 /**
@@ -32,6 +36,42 @@ const MOOD_TAGS: MoodTag[] = [
   "low",
   "irritable",
   "other",
+];
+const DIET_TAGS: DietTag[] = [
+  "sugary",
+  "dairy",
+  "spicy",
+  "fried",
+  "late_snack",
+  "alcohol",
+  "usual",
+];
+const WATER_OPTIONS: WaterIntakeOption[] = [
+  "none",
+  "cups_1_3",
+  "cups_4_6",
+  "cups_7_8",
+  "cups_8_plus",
+  "unclear",
+];
+const CYCLE_OPTIONS: CycleStatus[] = [
+  "menstruating",
+  "pms",
+  "ovulation",
+  "follicular",
+  "unclear",
+  "declined",
+];
+const TRIGGER_TAGS: TriggerTag[] = [
+  "sun_exposure",
+  "humid_hot",
+  "dry_windy",
+  "ac_room",
+  "long_mask",
+  "travel_change",
+  "high_stress",
+  "heavy_sweat",
+  "short_sleep",
 ];
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -252,6 +292,102 @@ export function validateCheckinPayload(input: unknown): ValidationOutcome {
     }
   }
 
+  /* ---------- 饮食 ---------- */
+  let diet: CheckinRecord["diet"] = null;
+  if (input.diet != null) {
+    const raw = isObject(input.diet) ? input.diet : null;
+    if (!raw) {
+      errors.push({ field: "diet", message: "diet 需要是对象或 null" });
+    } else {
+      const tagsRaw = Array.isArray(raw.tags) ? raw.tags : [];
+      const uniqueTags = Array.from(
+        new Set(tagsRaw.filter((tag): tag is DietTag => isEnum(tag, DIET_TAGS))),
+      );
+      const unclear = raw.unclear === true;
+      const declined = raw.declined === true;
+      const note = typeof raw.note === "string" ? raw.note.trim().slice(0, 200) : "";
+
+      if (unclear && declined) {
+        errors.push({ field: "diet", message: "「说不清」和「暂不回答」只能选一个" });
+      }
+      if ((unclear || declined) && uniqueTags.length > 0) {
+        errors.push({ field: "diet", message: "这两个选项不能和饮食标签同时选" });
+      }
+
+      if (unclear || declined) {
+        diet = {
+          tags: [],
+          ...(unclear ? { unclear: true } : { declined: true }),
+          ...(note ? { note } : {}),
+        };
+      } else if (uniqueTags.length > 0 || note) {
+        diet = { tags: uniqueTags, ...(note ? { note } : {}) };
+      }
+    }
+  }
+
+  /* ---------- 饮水量 ---------- */
+  let waterIntake: CheckinRecord["waterIntake"] = null;
+  if (input.waterIntake != null) {
+    if (!isEnum(input.waterIntake, WATER_OPTIONS)) {
+      errors.push({ field: "waterIntake", message: "饮水量选项无效" });
+    } else {
+      waterIntake = input.waterIntake;
+    }
+  }
+
+  /* ---------- 生理周期（选填） ---------- */
+  let cycle: CheckinRecord["cycle"] = null;
+  if (input.cycle != null) {
+    if (!isEnum(input.cycle, CYCLE_OPTIONS)) {
+      errors.push({ field: "cycle", message: "生理周期选项无效" });
+    } else {
+      cycle = input.cycle;
+    }
+  }
+
+  /* ---------- 环境与生活触发事件（选填） ---------- */
+  let triggers: CheckinRecord["triggers"] = null;
+  if (input.triggers != null) {
+    const raw = isObject(input.triggers) ? input.triggers : null;
+    if (!raw) {
+      errors.push({ field: "triggers", message: "triggers 需要是对象或 null" });
+    } else {
+      const tagsRaw = Array.isArray(raw.tags) ? raw.tags : [];
+      const uniqueTags = Array.from(
+        new Set(
+          tagsRaw.filter((tag): tag is TriggerTag => isEnum(tag, TRIGGER_TAGS)),
+        ),
+      );
+      const noNotice = raw.noNotice === true;
+      const unclear = raw.unclear === true;
+      const note = typeof raw.note === "string" ? raw.note.trim().slice(0, 200) : "";
+
+      if (noNotice && unclear) {
+        errors.push({
+          field: "triggers",
+          message: "「没注意相关诱因」和「说不清」只能选一个",
+        });
+      }
+      if ((noNotice || unclear) && uniqueTags.length > 0) {
+        errors.push({
+          field: "triggers",
+          message: "这两个选项不能和具体触发事件同时选",
+        });
+      }
+
+      if (noNotice || unclear) {
+        triggers = {
+          tags: [],
+          ...(noNotice ? { noNotice: true } : { unclear: true }),
+          ...(note ? { note } : {}),
+        };
+      } else if (uniqueTags.length > 0 || note) {
+        triggers = { tags: uniqueTags, ...(note ? { note } : {}) };
+      }
+    }
+  }
+
   if (errors.length > 0) return { ok: false, errors };
 
   return {
@@ -261,6 +397,10 @@ export function validateCheckinPayload(input: unknown): ValidationOutcome {
       sleep,
       exercise,
       mood,
+      diet,
+      waterIntake,
+      cycle,
+      triggers,
     },
   };
 }

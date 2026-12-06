@@ -8,10 +8,14 @@ import { useVisitToday } from "../../shared/components/visit-clock";
 import { addDays } from "../../shared/lib/date";
 import { validateCheckinPayload } from "../lib/validation";
 import type {
+  CycleStatus,
+  DietTag,
   ExerciseIntensity,
   ExerciseStatus,
   MoodTag,
   SleepFeeling,
+  TriggerTag,
+  WaterIntakeOption,
 } from "../../shared/lib/types";
 import { OpenPreviewButton } from "@/modules/skin";
 import { SiteFooter, SiteHeader } from "@/shared/components/site-shell";
@@ -51,7 +55,60 @@ const MOODS: { key: MoodTag; label: string }[] = [
   { key: "other", label: "其他" },
 ];
 
+const DIET_OPTIONS: { key: DietTag; label: string }[] = [
+  { key: "sugary", label: "含糖饮品" },
+  { key: "dairy", label: "乳制品" },
+  { key: "spicy", label: "辛辣重口" },
+  { key: "fried", label: "油炸高脂" },
+  { key: "late_snack", label: "宵夜" },
+  { key: "alcohol", label: "酒精" },
+  { key: "usual", label: "和平常差不多" },
+];
+
+const WATER_OPTIONS: { key: WaterIntakeOption; label: string }[] = [
+  { key: "none", label: "几乎没喝" },
+  { key: "cups_1_3", label: "1~3 杯" },
+  { key: "cups_4_6", label: "4~6 杯" },
+  { key: "cups_7_8", label: "7~8 杯" },
+  { key: "cups_8_plus", label: "8 杯以上" },
+  { key: "unclear", label: "说不清" },
+];
+
+const CYCLE_OPTIONS: { key: CycleStatus; label: string }[] = [
+  { key: "menstruating", label: "经期中" },
+  { key: "pms", label: "经前阶段" },
+  { key: "ovulation", label: "排卵期附近" },
+  { key: "follicular", label: "卵泡期/平稳期" },
+  { key: "unclear", label: "说不清" },
+  { key: "declined", label: "暂不回答" },
+];
+
+const ENV_TRIGGERS: { key: TriggerTag; label: string }[] = [
+  { key: "sun_exposure", label: "暴晒" },
+  { key: "humid_hot", label: "湿热闷热" },
+  { key: "dry_windy", label: "干燥大风" },
+  { key: "ac_room", label: "空调房久待" },
+  { key: "long_mask", label: "长时间戴口罩" },
+  { key: "travel_change", label: "换环境/出差" },
+];
+
+const LIFESTYLE_TRIGGERS: { key: TriggerTag; label: string }[] = [
+  { key: "high_stress", label: "高压赶工" },
+  { key: "heavy_sweat", label: "运动/出汗多" },
+  { key: "short_sleep", label: "睡眠时间显著偏少" },
+];
+
+const ANCHORS = [
+  { href: "#section-sleep", label: "睡眠" },
+  { href: "#section-exercise", label: "运动" },
+  { href: "#section-mood", label: "心情" },
+  { href: "#section-diet", label: "饮食" },
+  { href: "#section-water", label: "饮水量" },
+  { href: "#section-optional", label: "按需补充" },
+];
+
 type MoodMode = "tags" | "unclear" | "declined";
+type TriggerMode = "tags" | "noNotice" | "unclear";
 
 interface ItemRow {
   id: string;
@@ -91,6 +148,16 @@ export function CheckinForm() {
   const [items, setItems] = useState<ItemRow[]>([]);
   const [moodMode, setMoodMode] = useState<MoodMode>("tags");
   const [tags, setTags] = useState<MoodTag[]>([]);
+  const [dietMode, setDietMode] = useState<MoodMode>("tags");
+  const [dietTags, setDietTags] = useState<DietTag[]>([]);
+  const [dietNote, setDietNote] = useState("");
+  const [waterIntake, setWaterIntake] = useState<WaterIntakeOption | null>(null);
+  const [cycleOpen, setCycleOpen] = useState(false);
+  const [cycle, setCycle] = useState<CycleStatus | null>(null);
+  const [triggersOpen, setTriggersOpen] = useState(false);
+  const [triggerMode, setTriggerMode] = useState<TriggerMode>("tags");
+  const [triggerTags, setTriggerTags] = useState<TriggerTag[]>([]);
+  const [triggerNote, setTriggerNote] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
 
   function loadDate(next: string) {
@@ -115,6 +182,26 @@ export function CheckinForm() {
     else if (record?.mood?.declined) setMoodMode("declined");
     else setMoodMode("tags");
     setTags(record?.mood?.unclear || record?.mood?.declined ? [] : (record?.mood?.tags ?? []));
+    if (record?.diet?.unclear) setDietMode("unclear");
+    else if (record?.diet?.declined) setDietMode("declined");
+    else setDietMode("tags");
+    setDietTags(
+      record?.diet?.unclear || record?.diet?.declined ? [] : (record?.diet?.tags ?? []),
+    );
+    setDietNote(record?.diet?.note ?? "");
+    setWaterIntake(record?.waterIntake ?? null);
+    setCycle(record?.cycle ?? null);
+    setCycleOpen(Boolean(record?.cycle));
+    if (record?.triggers?.noNotice) setTriggerMode("noNotice");
+    else if (record?.triggers?.unclear) setTriggerMode("unclear");
+    else setTriggerMode("tags");
+    setTriggerTags(
+      record?.triggers?.noNotice || record?.triggers?.unclear
+        ? []
+        : (record?.triggers?.tags ?? []),
+    );
+    setTriggerNote(record?.triggers?.note ?? "");
+    setTriggersOpen(Boolean(record?.triggers));
     setErrors([]);
   }
 
@@ -138,7 +225,49 @@ export function CheckinForm() {
     setTags([]);
   }
 
+  function toggleDietTag(key: DietTag) {
+    if (dietMode !== "tags") {
+      setDietMode("tags");
+      setDietTags([key]);
+      return;
+    }
+    setDietTags((prev) =>
+      prev.includes(key) ? prev.filter((tag) => tag !== key) : [...prev, key],
+    );
+  }
+
+  function toggleDietMode(next: Exclude<MoodMode, "tags">) {
+    if (dietMode === next) {
+      setDietMode("tags");
+      return;
+    }
+    setDietMode(next);
+    setDietTags([]);
+  }
+
+  function toggleTriggerTag(key: TriggerTag) {
+    if (triggerMode !== "tags") {
+      setTriggerMode("tags");
+      setTriggerTags([key]);
+      return;
+    }
+    setTriggerTags((prev) =>
+      prev.includes(key) ? prev.filter((tag) => tag !== key) : [...prev, key],
+    );
+  }
+
+  function toggleTriggerMode(next: Exclude<TriggerMode, "tags">) {
+    if (triggerMode === next) {
+      setTriggerMode("tags");
+      return;
+    }
+    setTriggerMode(next);
+    setTriggerTags([]);
+  }
+
   function handleSubmit() {
+    const trimmedDietNote = dietNote.trim();
+    const trimmedTriggerNote = triggerNote.trim();
     const payload = {
       localDate,
       sleep:
@@ -170,6 +299,35 @@ export function CheckinForm() {
             ? { tags: [], declined: true }
             : tags.length > 0
               ? { tags }
+              : null,
+      diet:
+        dietMode === "unclear"
+          ? { tags: [], unclear: true, ...(trimmedDietNote ? { note: trimmedDietNote } : {}) }
+          : dietMode === "declined"
+            ? { tags: [], declined: true, ...(trimmedDietNote ? { note: trimmedDietNote } : {}) }
+            : dietTags.length > 0 || trimmedDietNote
+              ? { tags: dietTags, ...(trimmedDietNote ? { note: trimmedDietNote } : {}) }
+              : null,
+      waterIntake,
+      cycle,
+      triggers:
+        triggerMode === "noNotice"
+          ? {
+              tags: [],
+              noNotice: true,
+              ...(trimmedTriggerNote ? { note: trimmedTriggerNote } : {}),
+            }
+          : triggerMode === "unclear"
+            ? {
+                tags: [],
+                unclear: true,
+                ...(trimmedTriggerNote ? { note: trimmedTriggerNote } : {}),
+              }
+            : triggerTags.length > 0 || trimmedTriggerNote
+              ? {
+                  tags: triggerTags,
+                  ...(trimmedTriggerNote ? { note: trimmedTriggerNote } : {}),
+                }
               : null,
     };
 
@@ -263,13 +421,32 @@ export function CheckinForm() {
               </button>
             </div>
           ) : null}
+          <nav aria-label="记录区块快捷跳转" className="flex flex-wrap items-center gap-1.5 sm:ml-auto">
+            {ANCHORS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="inline-flex items-center gap-1 rounded-full bg-canvas px-2.5 py-1 text-xs text-muted ring-1 ring-line transition-colors hover:border-primary/40 hover:text-primary"
+              >
+                <span aria-hidden="true" className="size-1 rounded-full bg-primary/60" />
+                {item.label}
+              </a>
+            ))}
+          </nav>
         </div>
 
         {/* Card 1: Sleep */}
-        <section className="mt-6 rounded-xl border border-line bg-surface p-6 shadow-card">
+        <section id="section-sleep" className="mt-6 rounded-xl border border-line bg-surface p-6 shadow-card">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-serif text-xl font-bold text-ink">1. 睡眠（可留空）</h2>
-            <span className="text-xs text-muted">归属 {prettyDay(night)} 夜晚</span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted">归属 {prettyDay(night)} 夜晚</span>
+              <span className="rounded-full bg-mist px-3 py-0.5 text-xs font-medium text-primary">
+                {hours !== "" || minutes !== ""
+                  ? `已记 ${hours === "" ? 0 : hours} 小时 ${minutes === "" ? 0 : minutes} 分钟`
+                  : "可留空"}
+              </span>
+            </div>
           </div>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             这一觉是 {prettyDay(night)} 晚上睡的。只算实际睡着的时间，两个都留空表示这天没有记睡眠。
@@ -323,11 +500,17 @@ export function CheckinForm() {
         </section>
 
         {/* Card 2: Exercise */}
-        <section className="mt-6 rounded-xl border border-line bg-surface p-6 shadow-card">
+        <section id="section-exercise" className="mt-6 rounded-xl border border-line bg-surface p-6 shadow-card">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-serif text-xl font-bold text-ink">2. 运动（可留空）</h2>
-            <span className="text-xs font-medium text-primary">
-              {totalMinutes > 0 ? `合计 ${totalMinutes} 分钟` : "未填不等于 0"}
+            <span className="rounded-full bg-mist px-3 py-0.5 text-xs font-medium text-primary">
+              {status === "yes" && totalMinutes > 0
+                ? `已记 ${totalMinutes} 分钟`
+                : status === "no"
+                  ? "没有运动"
+                  : status === "unclear"
+                    ? "记不清"
+                    : "未填不等于 0"}
             </span>
           </div>
           <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="当天是否运动">
@@ -429,8 +612,19 @@ export function CheckinForm() {
         </section>
 
         {/* Card 3: Mood */}
-        <section className="mt-6 rounded-xl border border-line bg-surface p-6 shadow-card">
-          <h2 className="font-serif text-xl font-bold text-ink">3. 心情</h2>
+        <section id="section-mood" className="mt-6 rounded-xl border border-line bg-surface p-6 shadow-card">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-serif text-xl font-bold text-ink">3. 心情</h2>
+            <span className="rounded-full bg-mist px-3 py-0.5 text-xs font-medium text-primary">
+              {moodMode === "unclear"
+                ? "说不清"
+                : moodMode === "declined"
+                  ? "暂不回答"
+                  : tags.length > 0
+                    ? `已选 ${tags.length} 项`
+                    : "可留空"}
+            </span>
+          </div>
           <p className="mt-2 font-bold text-ink">这天你有哪些感受？</p>
           <p className="mt-1 text-sm leading-relaxed text-muted">
             可多选，也可以一个都不选。这不是心理测评，也不会给心情排好坏。
@@ -473,6 +667,245 @@ export function CheckinForm() {
                 暂不回答
               </button>
             </div>
+          </div>
+        </section>
+
+        {/* Card 4: Diet */}
+        <section id="section-diet" className="mt-6 rounded-xl border border-line bg-surface p-6 shadow-card">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-serif text-xl font-bold text-ink">4. 饮食</h2>
+            <span className="rounded-full bg-mist px-3 py-0.5 text-xs font-medium text-primary">
+              {dietMode === "unclear"
+                ? "说不清"
+                : dietMode === "declined"
+                  ? "暂不回答"
+                  : dietTags.length > 0
+                    ? `已选 ${dietTags.length} 项`
+                    : "可留空"}
+            </span>
+          </div>
+          <p className="mt-1 text-sm leading-relaxed text-muted">
+            可只记大概，不算卡路里，也不评判好坏。
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="饮食标签">
+            {DIET_OPTIONS.map((option) => {
+              const selected = dietMode === "tags" && dietTags.includes(option.key);
+              return (
+                <button
+                  key={option.key}
+                  type="button"
+                  className={selected ? chipOn : chip}
+                  aria-pressed={selected}
+                  onClick={() => toggleDietTag(option.key)}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-4 border-t border-line pt-4">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="饮食回答方式">
+              <button
+                type="button"
+                className={dietMode === "unclear" ? chipOn : chip}
+                aria-pressed={dietMode === "unclear"}
+                onClick={() => toggleDietMode("unclear")}
+              >
+                说不清
+              </button>
+              <button
+                type="button"
+                className={dietMode === "declined" ? chipOn : chip}
+                aria-pressed={dietMode === "declined"}
+                onClick={() => toggleDietMode("declined")}
+              >
+                暂不回答
+              </button>
+            </div>
+            <label className="mt-4 block">
+              <span className="text-xs font-medium text-muted">饮食备注（选填）</span>
+              <input
+                type="text"
+                className="mt-1.5 min-h-11 w-full rounded-lg border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-muted/70"
+                placeholder="例：下午喝了一杯奶茶，晚上聚餐偏辣"
+                value={dietNote}
+                maxLength={200}
+                onChange={(event) => setDietNote(event.target.value)}
+              />
+            </label>
+          </div>
+        </section>
+
+        {/* Card 5: Water Intake */}
+        <section id="section-water" className="mt-6 rounded-xl border border-line bg-surface p-6 shadow-card">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-serif text-xl font-bold text-ink">5. 饮水量</h2>
+            <span className="rounded-full bg-mist px-3 py-0.5 text-xs font-medium text-primary">
+              {waterIntake
+                ? (WATER_OPTIONS.find((item) => item.key === waterIntake)?.label ?? "已选")
+                : "可留空"}
+            </span>
+          </div>
+          <p className="mt-1 text-sm leading-relaxed text-muted">
+            大约 250ml 为 1 杯，按大概习惯估算即可。留空表示没记，不会算成没喝水。
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="饮水量选项">
+            {WATER_OPTIONS.map((option) => {
+              const selected = waterIntake === option.key;
+              return (
+                <button
+                  key={option.key}
+                  type="button"
+                  className={selected ? chipOn : chip}
+                  aria-pressed={selected}
+                  onClick={() => setWaterIntake((prev) => (prev === option.key ? null : option.key))}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Section 6: Optional Supplements */}
+        <section id="section-optional" className="mt-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-serif text-lg font-bold text-ink">按需补充</h2>
+            <span className="text-xs text-muted">默认收起 · 需要时点开即可</span>
+          </div>
+
+          {/* 生理周期 */}
+          <div className="mt-3 rounded-xl border border-line bg-surface p-5 shadow-soft">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="font-serif text-base font-bold text-ink">生理周期</h3>
+                <p className="text-xs text-muted">生理期/经期相关变化（不适用或不想记可跳过）</p>
+              </div>
+              <button
+                type="button"
+                className="min-h-9 cursor-pointer rounded-lg border border-line bg-canvas px-3 text-xs font-medium text-ink hover:border-primary/40"
+                aria-expanded={cycleOpen}
+                onClick={() => setCycleOpen((prev) => !prev)}
+              >
+                {cycleOpen ? "收起" : "展开"}
+              </button>
+            </div>
+            {cycleOpen ? (
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4" role="group" aria-label="生理周期状态">
+                {CYCLE_OPTIONS.map((option) => {
+                  const selected = cycle === option.key;
+                  return (
+                    <button
+                      key={option.key}
+                      type="button"
+                      className={selected ? chipOn : chip}
+                      aria-pressed={selected}
+                      onClick={() => setCycle((prev) => (prev === option.key ? null : option.key))}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
+
+          {/* 环境与生活触发事件 */}
+          <div className="mt-3 rounded-xl border border-line bg-surface p-5 shadow-soft">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="font-serif text-base font-bold text-ink">环境与生活触发事件</h3>
+                {triggerTags.length > 0 ? (
+                  <span className="rounded-full bg-mist px-2.5 py-0.5 text-xs font-medium text-primary">
+                    已选 {triggerTags.length} 项
+                  </span>
+                ) : null}
+              </div>
+              <button
+                type="button"
+                className="min-h-9 cursor-pointer rounded-lg border border-line bg-canvas px-3 text-xs font-medium text-ink hover:border-primary/40"
+                aria-expanded={triggersOpen}
+                onClick={() => setTriggersOpen((prev) => !prev)}
+              >
+                {triggersOpen ? "收起" : "展开"}
+              </button>
+            </div>
+            {triggersOpen ? (
+              <div className="mt-4 space-y-4 border-t border-line pt-4">
+                <p className="text-xs text-muted">
+                  只核对今天发生了什么，不评价，也不会据此做医疗推断。
+                </p>
+                <div>
+                  <p className="text-xs font-bold text-muted">环境与换季</p>
+                  <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="环境与换季触发事件">
+                    {ENV_TRIGGERS.map((option) => {
+                      const selected =
+                        triggerMode === "tags" && triggerTags.includes(option.key);
+                      return (
+                        <button
+                          key={option.key}
+                          type="button"
+                          className={selected ? chipOn : chip}
+                          aria-pressed={selected}
+                          onClick={() => toggleTriggerTag(option.key)}
+                        >
+                          {option.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-muted">生活节奏</p>
+                  <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="生活节奏触发事件">
+                    {LIFESTYLE_TRIGGERS.map((option) => {
+                      const selected =
+                        triggerMode === "tags" && triggerTags.includes(option.key);
+                      return (
+                        <button
+                          key={option.key}
+                          type="button"
+                          className={selected ? chipOn : chip}
+                          aria-pressed={selected}
+                          onClick={() => toggleTriggerTag(option.key)}
+                        >
+                          {option.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2 border-t border-line pt-3" role="group" aria-label="触发事件回答方式">
+                  <button
+                    type="button"
+                    className={triggerMode === "noNotice" ? chipOn : chip}
+                    aria-pressed={triggerMode === "noNotice"}
+                    onClick={() => toggleTriggerMode("noNotice")}
+                  >
+                    没注意相关诱因
+                  </button>
+                  <button
+                    type="button"
+                    className={triggerMode === "unclear" ? chipOn : chip}
+                    aria-pressed={triggerMode === "unclear"}
+                    onClick={() => toggleTriggerMode("unclear")}
+                  >
+                    说不清
+                  </button>
+                </div>
+                <label className="block">
+                  <span className="text-xs font-medium text-muted">补充备注（选填）</span>
+                  <input
+                    type="text"
+                    className="mt-1.5 min-h-11 w-full rounded-lg border border-line bg-canvas px-3.5 text-sm text-ink placeholder:text-muted/70"
+                    placeholder="例：户外暴晒两小时、换了新枕套"
+                    value={triggerNote}
+                    maxLength={200}
+                    onChange={(event) => setTriggerNote(event.target.value)}
+                  />
+                </label>
+              </div>
+            ) : null}
           </div>
         </section>
 

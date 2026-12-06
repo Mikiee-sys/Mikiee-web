@@ -205,6 +205,81 @@ export function TrendsView() {
                     ))}
                   </div>
                 </section>
+
+                {/* Diet, Water & Triggers Observation Summary */}
+                <section className="rounded-xl border border-line bg-surface p-6 shadow-card">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 className="font-serif text-xl font-bold text-ink">
+                      饮食、饮水与触发因素观察
+                    </h2>
+                    <span className="text-xs text-muted">仅陈述同步记录，不做因果定性</span>
+                  </div>
+                  <div className="mt-4 grid gap-4 md:grid-cols-3">
+                    <div className="rounded-xl bg-canvas p-4 ring-1 ring-line">
+                      <p className="text-xs font-bold text-muted">
+                        饮食记录（{data.lifestyle.dietRecordedDays} 天）
+                      </p>
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {data.lifestyle.dietCounts.length > 0 ? (
+                          data.lifestyle.dietCounts.map((item) => (
+                            <span
+                              key={item.key}
+                              className="rounded-full bg-mist px-2.5 py-0.5 text-xs font-medium text-primary"
+                            >
+                              {item.label} · {item.count} 天
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-xs text-muted">暂未标记具体饮食标签</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-canvas p-4 ring-1 ring-line">
+                      <p className="text-xs font-bold text-muted">
+                        饮水量（{data.lifestyle.waterRecordedDays} 天）
+                      </p>
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {data.lifestyle.waterCounts.length > 0 ? (
+                          data.lifestyle.waterCounts.map((item) => (
+                            <span
+                              key={item.key}
+                              className="rounded-full bg-mist px-2.5 py-0.5 text-xs font-medium text-primary"
+                            >
+                              {item.label} · {item.count} 天
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-xs text-muted">留空天数不会算作没喝水</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-canvas p-4 ring-1 ring-line">
+                      <p className="text-xs font-bold text-muted">
+                        按需补充（触发 {data.lifestyle.triggerRecordedDays} 天 · 周期{" "}
+                        {data.lifestyle.cycleRecordedDays} 天）
+                      </p>
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {data.lifestyle.triggerCounts.length > 0 ? (
+                          data.lifestyle.triggerCounts.map((item) => (
+                            <span
+                              key={item.key}
+                              className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent"
+                            >
+                              {item.label} · {item.count} 天
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-xs text-muted">暂未展开记录触发事件</span>
+                        )}
+                        {data.lifestyle.latestCycle ? (
+                          <span className="rounded-full bg-mist px-2.5 py-0.5 text-xs font-medium text-primary">
+                            最近周期：{data.lifestyle.latestCycle}
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+                </section>
               </div>
             )}
           </>
