@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { PlaceFrame } from "@/shared/components/place-frame";
-import { primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
+import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 import { useRecordDraft } from "../first-record/components/record-draft";
 import {
   countFilledCells,
   deriveFirstRecordStatus,
+  lesionTypes,
+  recordAreas,
+  tZoneRollup,
 } from "../first-record/lib/first-record";
+import { SkinTrendPanel } from "../routine-timeline/components/skin-trend-panel";
 import { ProfileSummaryCard } from "./profile-summary-card";
 
 export function SkinOverview() {
@@ -20,99 +23,191 @@ export function SkinOverview() {
     [draft.cells, draft.photos.length, draft.view],
   );
 
+  const tZoneSummaryLine = useMemo(() => {
+    const parts: string[] = [];
+    for (const lesion of lesionTypes) {
+      const rollup = tZoneRollup(
+        draft.cells.forehead[lesion.id],
+        draft.cells.nose[lesion.id],
+      );
+      if (rollup.kind === "sum") {
+        parts.push(`${lesion.label} 合计 ${rollup.value}`);
+      }
+    }
+    if (parts.length > 0) {
+      return `T 区（额头 + 鼻子）：${parts.join(" · ")}（其余未填或不确定项不按 0 相加）`;
+    }
+    return "T 区（额头 + 鼻子）：待额头与鼻子均记明确数值后自动汇总，未填与不确定绝不按 0 相加。";
+  }, [draft.cells]);
+
   return (
-    <PlaceFrame title="皮肤管理" kicker="皮肤管理">
-      <p className="mt-5 rounded-md bg-chip px-4 py-3 text-base font-bold leading-relaxed text-ink">
-        当前为前端交互原型阶段：皮肤档案与分区记录仅保存在本次访问内存中，刷新或关闭页面后会清除，不会上传服务器。
-      </p>
-
-      <div className="mt-6 grid gap-6">
-        <ProfileSummaryCard />
-
-        <section
-          aria-labelledby="skin-baseline-heading"
-          data-baseline-status={recordStatus}
-          className="rounded-lg border border-line bg-paper p-5 sm:p-6"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="skin-baseline-heading" className="text-2xl leading-snug">
-              {recordStatus === "completed"
-                ? "首次分区基线已整理"
-                : "首次分区记录"}
-            </h2>
-            <span className="rounded-full bg-chip px-3 py-1 text-sm font-bold text-purple">
-              {recordStatus === "completed"
-                ? "已归档为本次起点基线"
-                : recordStatus === "in_progress"
-                  ? "草稿进行中"
-                  : "5 区域 × 5 类皮损"}
+    <>
+      <a className="skip-link" href="#skin-main">
+        {labels.skip}
+      </a>
+      <header className="sticky top-0 z-30 border-b border-line bg-cream">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 sm:px-8">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center gap-2 font-bold text-purple"
+          >
+            <span aria-hidden="true" className="size-2.5 bg-yellow" />
+            <span>返回首页</span>
+          </Link>
+          <nav
+            aria-label="站内页面导航"
+            className="flex flex-wrap items-center gap-1 sm:gap-2"
+          >
+            <span
+              aria-current="page"
+              className="inline-flex min-h-11 items-center rounded-full bg-chip px-3 font-bold text-purple"
+            >
+              皮肤管理
             </span>
+            <Link
+              href="/checkin"
+              className="inline-flex min-h-11 items-center rounded-full px-3 font-bold text-ink hover:bg-chip"
+            >
+              日常生活
+            </Link>
+            <Link
+              href="/community"
+              className="inline-flex min-h-11 items-center rounded-full px-3 font-bold text-ink hover:bg-chip"
+            >
+              社区分享
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main
+        id="skin-main"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-5xl px-5 py-10 sm:px-8 sm:py-12"
+      >
+        <section aria-labelledby="skin-page-heading">
+          <p className="text-sm font-bold text-purple">皮肤管理 · 个人观察空间</p>
+          <h1
+            id="skin-page-heading"
+            className="mt-2 text-[clamp(1.85rem,4vw,2.75rem)] leading-snug"
+          >
+            皮肤管理
+          </h1>
+          <p className="mt-3 max-w-3xl text-lg leading-relaxed text-ink">
+            看清自己的变化，而不是给自己打分。所有记录仅用于个人观察，不是诊断。
+          </p>
+          <p className="mt-4 rounded-md border border-line bg-chip px-4 py-3 text-sm font-bold leading-relaxed text-ink sm:text-base">
+            前端交互原型：皮肤档案、基线与趋势仅保存在本次访问内存中，刷新或关闭页面后会清除，不会上传服务器。
+          </p>
+        </section>
+
+        {/* 60 / 40 Asymmetric Top Status Row */}
+        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+          <ProfileSummaryCard />
+
+          <section
+            aria-labelledby="skin-baseline-heading"
+            data-baseline-status={recordStatus}
+            className="flex flex-col justify-between rounded-lg border border-line bg-paper p-5 sm:p-6"
+          >
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="skin-baseline-heading" className="text-2xl leading-snug">
+                  {recordStatus === "completed"
+                    ? "首次分区基线"
+                    : "首次分区记录"}
+                </h2>
+                <span className="rounded-full bg-chip px-3 py-1 text-sm font-bold text-purple">
+                  {recordStatus === "completed"
+                    ? "已归档为起点基线"
+                    : recordStatus === "in_progress"
+                      ? "草稿进行中"
+                      : "5 区域 × 5 皮损"}
+                </span>
+              </div>
+
+              <ul
+                aria-label="面部五个记录区域"
+                className="mt-4 flex flex-wrap gap-1.5 p-0 list-none"
+              >
+                {recordAreas.map((area) => (
+                  <li
+                    key={area.id}
+                    className="rounded-full border border-line bg-cream px-2.5 py-0.5 text-sm font-bold text-ink"
+                  >
+                    {area.label}
+                  </li>
+                ))}
+              </ul>
+
+              <p className="mt-4 rounded-md bg-cream px-3.5 py-2.5 text-sm leading-relaxed text-ink">
+                {tZoneSummaryLine}
+              </p>
+
+              <div className="mt-4 border-t border-line pt-3">
+                <p className="text-xs font-bold text-purple">基线完整度分布</p>
+                <p className="mt-1 text-sm font-bold leading-relaxed text-ink">
+                  明确数值 {recordStats.counted} 格 · 不确定{" "}
+                  {recordStats.uncertain} 格 · 未填 {recordStats.empty} 格
+                  {draft.photos.length > 0
+                    ? ` · 本地照片 ${draft.photos.length} 张`
+                    : ""}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link
+                href="/first-record"
+                className={
+                  recordStatus === "completed"
+                    ? quietLinkClass
+                    : primaryButtonClass
+                }
+              >
+                {recordStatus === "completed"
+                  ? "查看或微调基线记录"
+                  : recordStatus === "in_progress"
+                    ? "继续本次分区记录"
+                    : "建立我的首次记录"}
+              </Link>
+            </div>
+          </section>
+        </div>
+
+        {/* Full-Width Single-Dimension Trends + Skincare Routine Event Overlays */}
+        <div className="mt-8">
+          <SkinTrendPanel />
+        </div>
+      </main>
+
+      <footer className="mt-10 border-t border-line px-5 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-5">
+            <Link
+              href="/"
+              className="inline-flex min-h-11 items-center font-bold text-purple"
+            >
+              返回首页
+            </Link>
+            <Link
+              href="/community"
+              className="inline-flex min-h-11 items-center font-bold text-purple"
+            >
+              逛逛互助社区
+            </Link>
+            <Link
+              href="/checkin"
+              className="inline-flex min-h-11 items-center font-bold text-purple"
+            >
+              去记录今日生活
+            </Link>
           </div>
-
-          {recordStatus === "unstarted" ? (
-            <>
-              <p className="mt-3 text-base leading-relaxed text-ink">
-                按额头、鼻子、左脸颊、右脸颊、下巴记录当下状态并自动汇总 T 区。开始时不会替你默认填 0，未填、明确为 0 与不确定都会分开保留。
-              </p>
-              <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link href="/first-record" className={primaryButtonClass}>
-                  建立我的首次记录
-                </Link>
-              </div>
-            </>
-          ) : null}
-
-          {recordStatus === "in_progress" ? (
-            <>
-              <p className="mt-3 text-base leading-relaxed text-ink">
-                本次访问已保留你的分区记录进度：已记明确数值{" "}
-                <strong className="text-purple">{recordStats.counted}</strong> 格、标为不确定{" "}
-                <strong className="text-purple">{recordStats.uncertain}</strong> 格、尚有未填{" "}
-                <strong className="text-purple">{recordStats.empty}</strong> 格
-                {draft.photos.length > 0
-                  ? `，另含 ${draft.photos.length} 张本地预览照片`
-                  : ""}
-                。
-              </p>
-              <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link href="/first-record" className={primaryButtonClass}>
-                  继续本次分区记录
-                </Link>
-              </div>
-            </>
-          ) : null}
-
-          {recordStatus === "completed" ? (
-            <>
-              <p className="mt-3 text-base leading-relaxed text-ink">
-                本次基线已整理完成（明确数值 {recordStats.counted} 格 · 不确定{" "}
-                {recordStats.uncertain} 格 · 未填 {recordStats.empty} 格
-                {draft.photos.length > 0
-                  ? ` · 本地照片 ${draft.photos.length} 张`
-                  : ""}
-                ）。后续日常轻记录与周期对比将以此为起点参考。
-              </p>
-              <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link href="/first-record" className={quietLinkClass}>
-                  查看或微调基线记录
-                </Link>
-              </div>
-            </>
-          ) : null}
-        </section>
-
-        <section
-          aria-label="其他站内板块入口"
-          className="flex flex-col gap-3 sm:flex-row sm:flex-wrap"
-        >
-          <Link href="/community" className={quietLinkClass}>
-            逛逛互助社区
-          </Link>
-          <Link href="/checkin" className={quietLinkClass}>
-            记录今日生活
-          </Link>
-        </section>
-      </div>
-    </PlaceFrame>
+          <p className="text-sm font-bold text-ink">
+            真正的改变始于理解，而不是焦虑。
+          </p>
+        </div>
+      </footer>
+    </>
   );
 }
