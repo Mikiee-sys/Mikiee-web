@@ -3,7 +3,11 @@ import localFont from "next/font/local";
 import { mission, slogan } from "@/shared/content/original";
 import { CheckinSessionProvider } from "@/modules/daily";
 import { CommunitySessionProvider } from "@/modules/community";
-import { PreviewProvider, RecordDraftProvider } from "@/modules/skin";
+import {
+  DailySkinLogProvider,
+  PreviewProvider,
+  RecordDraftProvider,
+} from "@/modules/skin";
 import "./globals.css";
 
 const sans = localFont({
@@ -49,11 +53,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="zh-Hans" className={`${sans.variable} ${serif.variable} h-full`}>
       <body className="min-h-full bg-cream font-sans text-ink antialiased">
         <RecordDraftProvider>
-          <CheckinSessionProvider>
-            <CommunitySessionProvider>
-              <PreviewProvider>{children}</PreviewProvider>
-            </CommunitySessionProvider>
-          </CheckinSessionProvider>
+          <DailySkinLogProvider>
+            <CheckinSessionProvider>
+              <CommunitySessionProvider>
+                <PreviewProvider>{children}</PreviewProvider>
+              </CommunitySessionProvider>
+            </CheckinSessionProvider>
+          </DailySkinLogProvider>
         </RecordDraftProvider>
       </body>
     </html>
