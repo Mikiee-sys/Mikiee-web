@@ -9,9 +9,14 @@ import {
 } from "../../shared/lib/date";
 import type {
   CheckinRecord,
+  CyclePhase,
+  CycleSymptom,
+  DietTag,
   ExerciseStatus,
+  HydrationLevel,
   MoodTag,
   SleepFeeling,
+  TriggerTag,
 } from "../../shared/lib/types";
 
 /** 对照结论的最低样本门槛：低于这个数只提示「再多记几天」 */
@@ -51,7 +56,119 @@ export const FEELING_LABEL: Record<SleepFeeling, string> = {
   unclear: "说不清",
 };
 
+export const DIET_ORDER: DietTag[] = [
+  "sweet_drink",
+  "dessert",
+  "refined_carb",
+  "caffeine",
+  "alcohol",
+  "milk",
+  "fermented_dairy",
+  "fried_bbq",
+  "spicy",
+  "heavy_oil_salt",
+  "whey_protein",
+  "late_eating",
+  "irregular_meals",
+  "overfull_meal",
+  "eating_out",
+];
+
+export const DIET_LABEL: Record<DietTag, string> = {
+  sweet_drink: "奶茶 / 含糖饮料",
+  dessert: "甜点 / 糕点 / 糖果",
+  refined_carb: "精制碳水偏多",
+  caffeine: "咖啡 / 浓茶",
+  alcohol: "酒精饮品",
+  milk: "牛奶（纯奶/低脂/脱脂）",
+  fermented_dairy: "酸奶 / 芝士 / 奶油",
+  fried_bbq: "油炸 / 烧烤",
+  spicy: "辛辣 / 麻辣",
+  heavy_oil_salt: "重油 / 高盐",
+  whey_protein: "乳清蛋白粉",
+  late_eating: "睡前 2 小时内进食",
+  irregular_meals: "进餐不规律 / 漏餐",
+  overfull_meal: "单餐明显偏饱",
+  eating_out: "外食 / 聚餐偏多",
+};
+
+export const HYDRATION_ORDER: HydrationLevel[] = [
+  "almost_none",
+  "cups_1_3",
+  "cups_4_6",
+  "cups_7_8",
+  "cups_over_8",
+  "unclear",
+];
+
+export const HYDRATION_LABEL: Record<HydrationLevel, string> = {
+  almost_none: "几乎没喝",
+  cups_1_3: "1–3 杯",
+  cups_4_6: "4–6 杯",
+  cups_7_8: "7–8 杯",
+  cups_over_8: "8 杯以上",
+  unclear: "记不清",
+};
+
+export const CYCLE_PHASE_ORDER: CyclePhase[] = [
+  "menstruating",
+  "premenstrual",
+  "just_ended",
+  "non_menstrual",
+  "unclear",
+  "declined",
+];
+
+export const CYCLE_PHASE_LABEL: Record<CyclePhase, string> = {
+  menstruating: "经期中",
+  premenstrual: "经前几天",
+  just_ended: "刚结束",
+  non_menstrual: "平时（非经期）",
+  unclear: "说不清",
+  declined: "暂不回答",
+};
+
+export const CYCLE_SYMPTOM_ORDER: CycleSymptom[] = [
+  "cramps",
+  "bloating",
+  "oily_skin",
+  "fatigue",
+];
+
+export const CYCLE_SYMPTOM_LABEL: Record<CycleSymptom, string> = {
+  cramps: "小腹不适",
+  bloating: "易浮肿",
+  oily_skin: "体感偏油",
+  fatigue: "易疲惫",
+};
+
+export const TRIGGER_ORDER: TriggerTag[] = [
+  "sun_exposure",
+  "humid_heat",
+  "dry_wind",
+  "season_change",
+  "long_mask",
+  "long_makeup",
+  "high_stress",
+  "travel",
+  "dust_fumes",
+];
+
+export const TRIGGER_LABEL: Record<TriggerTag, string> = {
+  sun_exposure: "暴晒",
+  humid_heat: "湿热/闷热",
+  dry_wind: "干燥/大风",
+  season_change: "温差大/换季",
+  long_mask: "长时间戴口罩",
+  long_makeup: "长时间带妆",
+  high_stress: "高压/赶工",
+  travel: "出差/换水土",
+  dust_fumes: "环境灰尘/油烟多",
+};
+
 export type MoodState = "answered" | "unclear" | "declined" | "missing";
+export type DietState = "answered" | "usual" | "unclear" | "declined" | "missing";
+export type TriggerState = "answered" | "none" | "unclear" | "missing";
 
 export interface DayPoint {
   date: string;
@@ -66,6 +183,15 @@ export interface DayPoint {
   exerciseSessions: number;
   moodTags: MoodTag[];
   moodState: MoodState;
+  dietTags: DietTag[];
+  dietState: DietState;
+  dietNote: string | null;
+  hydrationLevel: HydrationLevel | null;
+  cyclePhase: CyclePhase | null;
+  cycleSymptoms: CycleSymptom[];
+  triggerTags: TriggerTag[];
+  triggerState: TriggerState;
+  triggerNote: string | null;
 }
 
 export interface Coverage {
@@ -108,6 +234,41 @@ export interface MoodSummary {
   counts: CountItem<MoodTag>[];
 }
 
+export interface DietSummary {
+  answeredDays: number;
+  usualDays: number;
+  unclearDays: number;
+  declinedDays: number;
+  missingDays: number;
+  counts: CountItem<DietTag>[];
+}
+
+export interface HydrationSummary {
+  recordedDays: number;
+  unclearDays: number;
+  missingDays: number;
+  counts: CountItem<HydrationLevel>[];
+}
+
+export interface CycleSummary {
+  totalDays: number;
+  answeredDays: number;
+  unclearDays: number;
+  declinedDays: number;
+  missingDays: number;
+  phaseCounts: CountItem<CyclePhase>[];
+  symptomCounts: CountItem<CycleSymptom>[];
+}
+
+export interface TriggerSummary {
+  totalDays: number;
+  answeredDays: number;
+  noneDays: number;
+  unclearDays: number;
+  missingDays: number;
+  counts: CountItem<TriggerTag>[];
+}
+
 export type ComparisonStatus = "ok" | "insufficient";
 
 export interface ComparisonGroup {
@@ -138,6 +299,10 @@ export interface TrendsResult {
   sleep: SleepSummary;
   exercise: ExerciseSummary;
   mood: MoodSummary;
+  diet: DietSummary;
+  hydration: HydrationSummary;
+  cycle: CycleSummary;
+  triggers: TriggerSummary;
   comparisons: Comparison[];
 }
 
@@ -176,12 +341,56 @@ function toDayPoint(record: CheckinRecord | undefined, date: string): DayPoint {
           ? "answered"
           : "missing";
 
+  const diet = record?.diet;
+  const dietTags = diet?.tags ?? [];
+  const dietNote = diet?.note?.trim() ? diet.note.trim() : null;
+  const dietState: DietState = !diet
+    ? "missing"
+    : diet.usual
+      ? "usual"
+      : diet.declined
+        ? "declined"
+        : diet.unclear
+          ? "unclear"
+          : dietTags.length > 0 || dietNote != null
+            ? "answered"
+            : "missing";
+
+  const hydrationLevel = record?.hydration?.level ?? null;
+
+  const cyclePhase = record?.cycle?.phase ?? null;
+  const cycleSymptoms =
+    cyclePhase && cyclePhase !== "unclear" && cyclePhase !== "declined"
+      ? (record?.cycle?.symptoms ?? [])
+      : [];
+
+  const triggers = record?.triggers;
+  const triggerTags = triggers?.tags ?? [];
+  const triggerNote = triggers?.note?.trim() ? triggers.note.trim() : null;
+  const triggerState: TriggerState = !triggers
+    ? "missing"
+    : triggers.none
+      ? "none"
+      : triggers.unclear
+        ? "unclear"
+        : triggerTags.length > 0 || triggerNote != null
+          ? "answered"
+          : "missing";
+
   return {
     date,
     monthDay: monthDay(date),
     dayOfMonth: dayOfMonth(date),
     weekday: weekday(date),
-    recorded: Boolean(record?.sleep || record?.exercise || record?.mood),
+    recorded: Boolean(
+      record?.sleep ||
+        record?.exercise ||
+        record?.mood ||
+        record?.diet ||
+        record?.hydration ||
+        record?.cycle ||
+        record?.triggers,
+    ),
     sleepMinutes,
     sleepFeeling: record?.sleep?.feeling ?? null,
     exerciseStatus: status,
@@ -190,6 +399,15 @@ function toDayPoint(record: CheckinRecord | undefined, date: string): DayPoint {
       record?.exercise?.status === "yes" ? record.exercise.items.length : 0,
     moodTags,
     moodState,
+    dietTags,
+    dietState,
+    dietNote,
+    hydrationLevel,
+    cyclePhase,
+    cycleSymptoms,
+    triggerTags,
+    triggerState,
+    triggerNote,
   };
 }
 
@@ -241,6 +459,83 @@ function buildMood(days: DayPoint[]): MoodSummary {
       key,
       label: MOOD_LABEL[key],
       count: days.filter((d) => d.moodTags.includes(key)).length,
+    })).filter((item) => item.count > 0),
+  };
+}
+
+function buildDiet(days: DayPoint[]): DietSummary {
+  return {
+    answeredDays: days.filter((d) => d.dietState === "answered").length,
+    usualDays: days.filter((d) => d.dietState === "usual").length,
+    unclearDays: days.filter((d) => d.dietState === "unclear").length,
+    declinedDays: days.filter((d) => d.dietState === "declined").length,
+    missingDays: days.filter((d) => d.dietState === "missing").length,
+    counts: DIET_ORDER.map((key) => ({
+      key,
+      label: DIET_LABEL[key],
+      count: days.filter((d) => d.dietTags.includes(key)).length,
+    })).filter((item) => item.count > 0),
+  };
+}
+
+function buildHydration(days: DayPoint[]): HydrationSummary {
+  const concreteLevels = HYDRATION_ORDER.filter((level) => level !== "unclear");
+  return {
+    recordedDays: days.filter(
+      (d) => d.hydrationLevel != null && d.hydrationLevel !== "unclear",
+    ).length,
+    unclearDays: days.filter((d) => d.hydrationLevel === "unclear").length,
+    missingDays: days.filter((d) => d.hydrationLevel == null).length,
+    counts: concreteLevels
+      .map((key) => ({
+        key,
+        label: HYDRATION_LABEL[key],
+        count: days.filter((d) => d.hydrationLevel === key).length,
+      }))
+      .filter((item) => item.count > 0),
+  };
+}
+
+function buildCycle(days: DayPoint[]): CycleSummary {
+  const concretePhases = CYCLE_PHASE_ORDER.filter(
+    (phase) => phase !== "unclear" && phase !== "declined",
+  );
+  const totalDays = days.filter((d) => d.cyclePhase != null).length;
+  return {
+    totalDays,
+    answeredDays: days.filter(
+      (d) => d.cyclePhase != null && d.cyclePhase !== "unclear" && d.cyclePhase !== "declined",
+    ).length,
+    unclearDays: days.filter((d) => d.cyclePhase === "unclear").length,
+    declinedDays: days.filter((d) => d.cyclePhase === "declined").length,
+    missingDays: days.length - totalDays,
+    phaseCounts: concretePhases
+      .map((key) => ({
+        key,
+        label: CYCLE_PHASE_LABEL[key],
+        count: days.filter((d) => d.cyclePhase === key).length,
+      }))
+      .filter((item) => item.count > 0),
+    symptomCounts: CYCLE_SYMPTOM_ORDER.map((key) => ({
+      key,
+      label: CYCLE_SYMPTOM_LABEL[key],
+      count: days.filter((d) => d.cycleSymptoms.includes(key)).length,
+    })).filter((item) => item.count > 0),
+  };
+}
+
+function buildTriggers(days: DayPoint[]): TriggerSummary {
+  const totalDays = days.filter((d) => d.triggerState !== "missing").length;
+  return {
+    totalDays,
+    answeredDays: days.filter((d) => d.triggerState === "answered").length,
+    noneDays: days.filter((d) => d.triggerState === "none").length,
+    unclearDays: days.filter((d) => d.triggerState === "unclear").length,
+    missingDays: days.length - totalDays,
+    counts: TRIGGER_ORDER.map((key) => ({
+      key,
+      label: TRIGGER_LABEL[key],
+      count: days.filter((d) => d.triggerTags.includes(key)).length,
     })).filter((item) => item.count > 0),
   };
 }
@@ -413,7 +708,12 @@ export function buildTrends(
     recorded: recordedDays.length,
     missing: days.length - recordedDays.length,
     partial: recordedDays.filter(
-      (d) => d.sleepMinutes == null || d.exerciseStatus === "missing" || d.moodState === "missing",
+      (d) =>
+        d.sleepMinutes == null ||
+        d.exerciseStatus === "missing" ||
+        d.moodState === "missing" ||
+        d.dietState === "missing" ||
+        d.hydrationLevel == null,
     ).length,
   };
 
@@ -426,6 +726,10 @@ export function buildTrends(
     sleep: buildSleep(days),
     exercise: buildExercise(days),
     mood: buildMood(days),
+    diet: buildDiet(days),
+    hydration: buildHydration(days),
+    cycle: buildCycle(days),
+    triggers: buildTriggers(days),
     comparisons: [
       compareExerciseAndSleep(days),
       compareFeelingAndDuration(days),

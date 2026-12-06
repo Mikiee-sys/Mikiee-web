@@ -1,11 +1,16 @@
 import { addDays, daysBetween, todayInTz } from "../../shared/lib/date";
 import type {
   CheckinRecord,
+  CyclePhase,
+  CycleSymptom,
+  DietTag,
   ExerciseIntensity,
   ExerciseItem,
   ExerciseStatus,
+  HydrationLevel,
   MoodTag,
   SleepFeeling,
+  TriggerTag,
 } from "../../shared/lib/types";
 
 /**
@@ -33,11 +38,57 @@ const MOOD_TAGS: MoodTag[] = [
   "irritable",
   "other",
 ];
+const DIET_TAGS: DietTag[] = [
+  "sweet_drink",
+  "dessert",
+  "refined_carb",
+  "caffeine",
+  "alcohol",
+  "milk",
+  "fermented_dairy",
+  "fried_bbq",
+  "spicy",
+  "heavy_oil_salt",
+  "whey_protein",
+  "late_eating",
+  "irregular_meals",
+  "overfull_meal",
+  "eating_out",
+];
+const HYDRATION_LEVELS: HydrationLevel[] = [
+  "almost_none",
+  "cups_1_3",
+  "cups_4_6",
+  "cups_7_8",
+  "cups_over_8",
+  "unclear",
+];
+const CYCLE_PHASES: CyclePhase[] = [
+  "menstruating",
+  "premenstrual",
+  "just_ended",
+  "non_menstrual",
+  "unclear",
+  "declined",
+];
+const CYCLE_SYMPTOMS: CycleSymptom[] = ["cramps", "bloating", "oily_skin", "fatigue"];
+const TRIGGER_TAGS: TriggerTag[] = [
+  "sun_exposure",
+  "humid_heat",
+  "dry_wind",
+  "season_change",
+  "long_mask",
+  "long_makeup",
+  "high_stress",
+  "travel",
+  "dust_fumes",
+];
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_ITEMS = 12;
 const MAX_ITEM_MINUTES = 600;
 const MAX_DAY_MINUTES = 24 * 60;
+const MAX_NOTE_LENGTH = 100;
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -252,6 +303,166 @@ export function validateCheckinPayload(input: unknown): ValidationOutcome {
     }
   }
 
+  /* ---------- 饮食 ---------- */
+  let diet: CheckinRecord["diet"] = null;
+
+  if (input.diet != null) {
+    const raw = isObject(input.diet) ? input.diet : null;
+    if (!raw) {
+      errors.push({ field: "diet", message: "diet 需要是对象或 null" });
+    } else {
+      const tagsRaw = raw.tags == null ? [] : raw.tags;
+      if (!Array.isArray(tagsRaw)) {
+        errors.push({ field: "diet.tags", message: "饮食标签需要是数组" });
+      }
+      const tags = Array.isArray(tagsRaw) ? tagsRaw : [];
+      if (tags.some((tag) => !isEnum(tag, DIET_TAGS))) {
+        errors.push({ field: "diet.tags", message: "存在不认识的饮食标签" });
+      }
+      if (tags.length > DIET_TAGS.length) {
+        errors.push({ field: "diet.tags", message: "饮食标签数量超出上限" });
+      }
+
+      const uniqueTags = Array.from(new Set(tags.filter((tag) => isEnum(tag, DIET_TAGS))));
+      const usual = raw.usual === true;
+      const unclear = raw.unclear === true;
+      const declined = raw.declined === true;
+      const exclusiveCount = Number(usual) + Number(unclear) + Number(declined);
+      const noteRaw = raw.note == null ? "" : typeof raw.note === "string" ? raw.note.trim() : null;
+
+      if (noteRaw === null) {
+        errors.push({ field: "diet.note", message: "饮食备注需要是文本" });
+      } else if (noteRaw.length > MAX_NOTE_LENGTH) {
+        errors.push({ field: "diet.note", message: `饮食备注最多 ${MAX_NOTE_LENGTH} 个字` });
+      }
+
+      const note = noteRaw ?? "";
+
+      if (exclusiveCount > 1) {
+        errors.push({
+          field: "diet",
+          message: "饮食的「和平常差不多」「记不清」「暂不回答」只能选一个",
+        });
+      }
+      if (exclusiveCount > 0 && (uniqueTags.length > 0 || note.length > 0)) {
+        errors.push({
+          field: "diet",
+          message: "饮食选了快捷状态时不能同时填具体标签或备注",
+        });
+      }
+
+      if (exclusiveCount === 0 && (uniqueTags.length > 0 || note.length > 0)) {
+        diet = { tags: uniqueTags, ...(note.length > 0 ? { note } : {}) };
+      } else if (exclusiveCount === 1) {
+        diet = {
+          tags: [],
+          ...(usual ? { usual: true } : unclear ? { unclear: true } : { declined: true }),
+        };
+      }
+    }
+  }
+
+  /* ---------- 饮水量 ---------- */
+  let hydration: CheckinRecord["hydration"] = null;
+
+  if (input.hydration != null) {
+    const raw = isObject(input.hydration) ? input.hydration : null;
+    if (!raw) {
+      errors.push({ field: "hydration", message: "hydration 需要是对象或 null" });
+    } else if (!isEnum(raw.level, HYDRATION_LEVELS)) {
+      errors.push({ field: "hydration.level", message: "饮水量档位不合法" });
+    } else {
+      hydration = { level: raw.level };
+    }
+  }
+
+  /* ---------- 生理周期 ---------- */
+  let cycle: CheckinRecord["cycle"] = null;
+
+  if (input.cycle != null) {
+    const raw = isObject(input.cycle) ? input.cycle : null;
+    if (!raw) {
+      errors.push({ field: "cycle", message: "cycle 需要是对象或 null" });
+    } else if (!isEnum(raw.phase, CYCLE_PHASES)) {
+      errors.push({ field: "cycle.phase", message: "生理周期阶段取值不合法" });
+    } else {
+      const symptomsRaw = raw.symptoms == null ? [] : raw.symptoms;
+      if (!Array.isArray(symptomsRaw)) {
+        errors.push({ field: "cycle.symptoms", message: "伴随体感需要是数组" });
+      }
+      const symptomsList = Array.isArray(symptomsRaw) ? symptomsRaw : [];
+      if (symptomsList.some((item) => !isEnum(item, CYCLE_SYMPTOMS))) {
+        errors.push({ field: "cycle.symptoms", message: "存在不认识的伴随体感标签" });
+      }
+      const uniqueSymptoms = Array.from(
+        new Set(symptomsList.filter((item) => isEnum(item, CYCLE_SYMPTOMS))),
+      );
+
+      if (raw.phase === "unclear" || raw.phase === "declined") {
+        if (uniqueSymptoms.length > 0) {
+          errors.push({
+            field: "cycle.symptoms",
+            message: "选了「说不清」或「暂不回答」时不能同时选伴随体感",
+          });
+        }
+        cycle = { phase: raw.phase, symptoms: [] };
+      } else {
+        cycle = { phase: raw.phase, symptoms: uniqueSymptoms };
+      }
+    }
+  }
+
+  /* ---------- 环境与生活触发事件 ---------- */
+  let triggers: CheckinRecord["triggers"] = null;
+
+  if (input.triggers != null) {
+    const raw = isObject(input.triggers) ? input.triggers : null;
+    if (!raw) {
+      errors.push({ field: "triggers", message: "triggers 需要是对象或 null" });
+    } else {
+      const tagsRaw = raw.tags == null ? [] : raw.tags;
+      if (!Array.isArray(tagsRaw)) {
+        errors.push({ field: "triggers.tags", message: "触发事件标签需要是数组" });
+      }
+      const tags = Array.isArray(tagsRaw) ? tagsRaw : [];
+      if (tags.some((tag) => !isEnum(tag, TRIGGER_TAGS))) {
+        errors.push({ field: "triggers.tags", message: "存在不认识的触发事件标签" });
+      }
+      if (tags.length > TRIGGER_TAGS.length) {
+        errors.push({ field: "triggers.tags", message: "触发事件标签数量超出上限" });
+      }
+
+      const uniqueTags = Array.from(new Set(tags.filter((tag) => isEnum(tag, TRIGGER_TAGS))));
+      const none = raw.none === true;
+      const unclear = raw.unclear === true;
+      const noteRaw = raw.note == null ? "" : typeof raw.note === "string" ? raw.note.trim() : null;
+
+      if (noteRaw === null) {
+        errors.push({ field: "triggers.note", message: "触发事件备注需要是文本" });
+      } else if (noteRaw.length > MAX_NOTE_LENGTH) {
+        errors.push({ field: "triggers.note", message: `触发事件备注最多 ${MAX_NOTE_LENGTH} 个字` });
+      }
+
+      const note = noteRaw ?? "";
+
+      if (none && unclear) {
+        errors.push({ field: "triggers", message: "「无明显特殊情况」和「记不清」只能选一个" });
+      }
+      if ((none || unclear) && (uniqueTags.length > 0 || note.length > 0)) {
+        errors.push({
+          field: "triggers",
+          message: "选了「无明显特殊情况」或「记不清」时不能同时填标签或备注",
+        });
+      }
+
+      if (!none && !unclear && (uniqueTags.length > 0 || note.length > 0)) {
+        triggers = { tags: uniqueTags, ...(note.length > 0 ? { note } : {}) };
+      } else if (none || unclear) {
+        triggers = { tags: [], ...(none ? { none: true } : { unclear: true }) };
+      }
+    }
+  }
+
   if (errors.length > 0) return { ok: false, errors };
 
   return {
@@ -261,6 +472,10 @@ export function validateCheckinPayload(input: unknown): ValidationOutcome {
       sleep,
       exercise,
       mood,
+      diet,
+      hydration,
+      cycle,
+      triggers,
     },
   };
 }
