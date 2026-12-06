@@ -4,7 +4,10 @@
  */
 
 import {
+  RANGE_LEVELS,
   lesionTypes,
+  rangeLevelLabel,
+  rangeLevelScore,
   recordAreas,
   tZoneRollup,
   type AreaId,
@@ -189,18 +192,25 @@ export type TrendSeries = {
   uncertainCount: number;
 };
 
+const RANGE_LEVEL_LABELS = RANGE_LEVELS.map((r) => r.label);
+const RANGE_14: (number | "u" | null)[] = [
+  2, 2, 2, 3, "u", 2, 2, 1, null, 1, 1, 1, 1, 1,
+];
+
 export function buildTrendSeries({
   dimension,
   area,
   lesion,
   rangeDays,
   draftCells,
+  dailyCellsByDate,
 }: {
   dimension: TrendDimension;
   area: TrendAreaFilter;
   lesion: LesionId;
   rangeDays: TrendRangeDays;
   draftCells?: CellMap;
+  dailyCellsByDate?: Record<string, CellMap>;
 }): TrendSeries {
   const windowDays = buildDateWindow(rangeDays);
 
@@ -239,8 +249,67 @@ export function buildTrendSeries({
 
   const areaLabel =
     TREND_AREA_OPTIONS.find((item) => item.id === area)?.label ?? "下巴";
-  const lesionLabel =
-    lesionTypes.find((item) => item.id === lesion)?.label ?? "红肿痘";
+  const lesionDef = lesionTypes.find((item) => item.id === lesion);
+  const lesionLabel = lesionDef?.label ?? "红肿痘";
+  const isRangeMode = lesionDef?.inputMode === "range";
+
+  if (isRangeMode) {
+    const rawList = expandToRange(RANGE_14, rangeDays);
+    const points: TrendDayPoint[] = windowDays.map((day, idx) => {
+      const dailyCells = dailyCellsByDate?.[day.date];
+      if (dailyCells && area !== "tZone") {
+        const cell = dailyCells[area][lesion];
+        if (cell.kind === "range") {
+          return {
+            ...day,
+            point: {
+              kind: "value",
+              value: rangeLevelScore(cell.level),
+              valueLabel: rangeLevelLabel(cell.level),
+            },
+          };
+        }
+        if (cell.kind === "uncertain") {
+          return { ...day, point: { kind: "uncertain" } };
+        }
+      }
+      return {
+        ...day,
+        point: rawToPoint(rawList[idx] ?? null, RANGE_LEVEL_LABELS),
+      };
+    });
+
+    if (draftCells && area !== "tZone" && points.length > 0) {
+      const lastIdx = points.length - 1;
+      const hasDailyToday = Boolean(dailyCellsByDate?.[points[lastIdx].date]);
+      if (!hasDailyToday) {
+        const cell = draftCells[area][lesion];
+        if (cell.kind === "range") {
+          points[lastIdx] = {
+            ...points[lastIdx],
+            point: {
+              kind: "value",
+              value: rangeLevelScore(cell.level),
+              valueLabel: rangeLevelLabel(cell.level),
+            },
+          };
+        } else if (cell.kind === "uncertain") {
+          points[lastIdx] = {
+            ...points[lastIdx],
+            point: { kind: "uncertain" },
+          };
+        }
+      }
+    }
+
+    return finalizeSeries({
+      title: `${areaLabel} · ${lesionLabel}（近 ${rangeDays} 天范围观察）`,
+      unit: "范围档位",
+      yMax: 3,
+      yTicks: RANGE_LEVELS.map((r) => ({ value: r.score, label: r.label })),
+      points,
+    });
+  }
 
   let base14: (number | "u" | null)[];
   if (area === "chin" && lesion === "red") {
@@ -253,38 +322,64 @@ export function buildTrendSeries({
   }
 
   const rawList = expandToRange(base14, rangeDays);
-  const points: TrendDayPoint[] = windowDays.map((day, idx) => ({
-    ...day,
-    point: rawToPoint(rawList[idx] ?? null),
-  }));
+  const points: TrendDayPoint[] = windowDays.map((day, idx) => {
+    const dailyCells = dailyCellsByDate?.[day.date];
+    if (dailyCells) {
+      if (area === "tZone") {
+        const rollup = tZoneRollup(
+          dailyCells.forehead[lesion],
+          dailyCells.nose[lesion],
+          "count",
+        );
+        if (rollup.kind === "sum") {
+          return { ...day, point: { kind: "value", value: rollup.value } };
+        }
+      } else {
+        const cell = dailyCells[area][lesion];
+        if (cell.kind === "count") {
+          return { ...day, point: { kind: "value", value: cell.value } };
+        }
+        if (cell.kind === "uncertain") {
+          return { ...day, point: { kind: "uncertain" } };
+        }
+      }
+    }
+    return {
+      ...day,
+      point: rawToPoint(rawList[idx] ?? null),
+    };
+  });
 
-  // If the user explicitly filled the selected area+lesion in FirstRecord during this visit,
-  // reflect that honest value on the latest day without ever defaulting empty cells to 0.
+  // Fallback to FirstRecord draft on latest day if no daily log overrides it
   if (draftCells && points.length > 0) {
     const lastIndex = points.length - 1;
-    if (area === "tZone") {
-      const rollup = tZoneRollup(
-        draftCells.forehead[lesion],
-        draftCells.nose[lesion],
-      );
-      if (rollup.kind === "sum") {
-        points[lastIndex] = {
-          ...points[lastIndex],
-          point: { kind: "value", value: rollup.value },
-        };
-      }
-    } else {
-      const cell = draftCells[area][lesion];
-      if (cell.kind === "count") {
-        points[lastIndex] = {
-          ...points[lastIndex],
-          point: { kind: "value", value: cell.value },
-        };
-      } else if (cell.kind === "uncertain") {
-        points[lastIndex] = {
-          ...points[lastIndex],
-          point: { kind: "uncertain" },
-        };
+    const hasDailyToday = Boolean(dailyCellsByDate?.[points[lastIndex].date]);
+    if (!hasDailyToday) {
+      if (area === "tZone") {
+        const rollup = tZoneRollup(
+          draftCells.forehead[lesion],
+          draftCells.nose[lesion],
+          "count",
+        );
+        if (rollup.kind === "sum") {
+          points[lastIndex] = {
+            ...points[lastIndex],
+            point: { kind: "value", value: rollup.value },
+          };
+        }
+      } else {
+        const cell = draftCells[area][lesion];
+        if (cell.kind === "count") {
+          points[lastIndex] = {
+            ...points[lastIndex],
+            point: { kind: "value", value: cell.value },
+          };
+        } else if (cell.kind === "uncertain") {
+          points[lastIndex] = {
+            ...points[lastIndex],
+            point: { kind: "uncertain" },
+          };
+        }
       }
     }
   }

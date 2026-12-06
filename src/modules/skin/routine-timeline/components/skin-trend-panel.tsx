@@ -2,8 +2,10 @@
 
 import { useId, useMemo, useState } from "react";
 import { primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
+import { useDailySkinLog } from "../../daily-log/components/daily-log-provider";
+import { extractRoutineEventsFromDaily } from "../../daily-log/lib/daily-log";
 import { useRecordDraft } from "../../first-record/components/record-draft";
-import { lesionTypes, type LesionId } from "../../first-record/lib/first-record";
+import { lesionTypes, type CellMap, type LesionId } from "../../first-record/lib/first-record";
 import {
   ROUTINE_EVENT_CATEGORIES,
   SEED_ROUTINE_EVENTS,
@@ -32,6 +34,7 @@ const dimActiveClass =
 
 export function SkinTrendPanel() {
   const { draft } = useRecordDraft();
+  const { daysByDate } = useDailySkinLog();
   const [rangeDays, setRangeDays] = useState<TrendRangeDays>(14);
   const [dimension, setDimension] = useState<TrendDimension>("lesion");
   const [area, setArea] = useState<TrendAreaFilter>("chin");
@@ -48,6 +51,19 @@ export function SkinTrendPanel() {
   const dateSelectId = useId();
   const titleInputId = useId();
 
+  const dailyCellsByDate = useMemo(() => {
+    const map: Record<string, CellMap> = {};
+    for (const [date, day] of Object.entries(daysByDate)) {
+      map[date] = day.cells;
+    }
+    return map;
+  }, [daysByDate]);
+
+  const dailyRoutineEvents = useMemo(
+    () => extractRoutineEventsFromDaily(daysByDate),
+    [daysByDate],
+  );
+
   const series = useMemo(
     () =>
       buildTrendSeries({
@@ -56,8 +72,9 @@ export function SkinTrendPanel() {
         lesion,
         rangeDays,
         draftCells: draft.cells,
+        dailyCellsByDate,
       }),
-    [dimension, area, lesion, rangeDays, draft.cells],
+    [dimension, area, lesion, rangeDays, draft.cells, dailyCellsByDate],
   );
 
   const visibleDateSet = useMemo(
@@ -67,10 +84,10 @@ export function SkinTrendPanel() {
 
   const visibleEvents = useMemo(
     () =>
-      events
+      [...events, ...dailyRoutineEvents]
         .filter((ev) => visibleDateSet.has(ev.date))
         .sort((a, b) => a.date.localeCompare(b.date)),
-    [events, visibleDateSet],
+    [events, dailyRoutineEvents, visibleDateSet],
   );
 
   const segments = useMemo(

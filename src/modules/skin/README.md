@@ -1,19 +1,19 @@
 # skin（皮肤管理板块）
 
 ## 1. 本板块负责什么
-按子功能拆分为四个独立目录：
-- `overview/`：皮肤管理聚合页（`/skin`），采用 60/40 非对称双卡与居中阅读宽度布局，按「未开始 / 进行中 / 已完成」状态动态切换皮肤档案引导卡与「我的皮肤画像小结」，并联动首次分区记录基线与 T 区汇总。
+按子功能拆分为五个独立目录：
+- `overview/`：皮肤管理聚合页（`/skin`），采用 60/40 非对称双卡与居中阅读宽度布局，按「未开始 / 进行中 / 已完成」状态动态切换皮肤档案引导卡与「我的皮肤画像小结」，联动首次分区基线与每日记录入口。
 - `profile-wizard/`：初次皮肤档案向导弹窗（了解肤质、当前困扰、隐私与分享边界，纯前端本次访问会话态；完成页自动生成个人皮肤画像小结，并支持保留既有答案按维度修改）。
-- `first-record/`：首次皮肤分区记录页（`/first-record`），按面部 5 区域 × 5 类皮损计数、自动汇总 T 区，并支持自愿本地照片预览（不上传服务器）。
-- `routine-timeline/`：单维度皮肤变化趋势曲线与护肤变动事件标记叠加（`SkinTrendPanel`），支持按皮损计数 / 出油体感 / 敏感表现切换，未填与不确定处显式断线绝不补 0，支持本次访问内添加/移除护肤变动标记，只呈现非因果同步观察。
+- `first-record/`：首次皮肤分区记录页（`/first-record`），支持 5 区域自查（闭口/黑头为 4 档范围选择，红肿/脓包/囊肿为精确计数，均带 `?` 形态说明）、T 区严谨汇总及自愿本地照片预览。
+- `daily-log/`：每日皮肤记录工作台（`/skin/daily`），左右双栏布局——左侧按日维护 5 区域自查（默认全未填，支持「一键沿用上次记录微调」与 T 区汇总），右侧支持分时段（早/日/晚/自定义）多笔追加 8 组可跳过皮肤调查与日内时间流，护肤变动自动同步到趋势图。
+- `routine-timeline/`：单维度皮肤变化趋势曲线与护肤变动事件标记叠加（`SkinTrendPanel`），支持按皮损计数/范围、出油体感、敏感表现切换，未填与不确定处显式断线绝不补 0，自动合并来自 `/skin/daily` 的护肤变动标记。
 
 ## 2. 核心数据结构
 - `WizardAnswers` & `ProfileStatus`（`"unstarted" | "in_progress" | "completed"`）& `ProfileSummaryGroup`：皮肤档案问卷的逐题选项、三态推导与 5 维度画像摘要（`profile-wizard/lib/profile-wizard.ts`）。
-- `CountCell`：`{ kind: "empty" } | { kind: "uncertain" } | { kind: "count"; value: number }` —— 显式区分未填、不确定与明确为 0，绝不默认填 0（`first-record/lib/first-record.ts`）。
-- `CellMap`、`FirstRecordStatus` & `RecordDraft`：面部五区计数表、基线进度状态、自愿本地预览照片列表及草稿视图状态。
-- `TrendSeries`、`TrendDayPoint` & `RoutineEvent`：单维度趋势数据点（含 `empty` / `uncertain` 断线状态）与护肤变动事件叠加结构（`routine-timeline/lib/skin-trends.ts`）。
+- `CountCell`：`{ kind: "empty" } | { kind: "uncertain" } | { kind: "count"; value: number } | { kind: "range"; level: RangeLevel }` —— 显式区分未填、不确定、明确为 0/没有与具体数值/范围档位（`first-record/lib/first-record.ts`）。
+- `DailySkinDay` & `DailyTimeEntry`：按本地日期索引的每日 5 区域自查表与多笔分时段 8 维度调查记录（`daily-log/lib/daily-log.ts`）。
+- `TrendSeries`、`TrendDayPoint` & `RoutineEvent`：单维度趋势数据点（含 `empty` / `uncertain` 断线状态与闭口/黑头范围档位）与护肤变动事件叠加结构（`routine-timeline/lib/skin-trends.ts`）。
 
 ## 3. 当前 MVP 故意先不做什么（待办坑位）
-- `daily-log/`：日常 10 秒快记时间流（分时段追加、体感/护肤变动/今日温和信号）与定期盘点沿用微调。
 - 照片默认毛玻璃遮罩、角度标签与本地加密持久化存储。
 - `visit-summary/`：「看诊一页纸」就医沟通摘要导出。

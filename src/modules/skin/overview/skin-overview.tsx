@@ -7,6 +7,7 @@ import { useRecordDraft } from "../first-record/components/record-draft";
 import {
   countFilledCells,
   deriveFirstRecordStatus,
+  formatZoneRollup,
   lesionTypes,
   recordAreas,
   tZoneRollup,
@@ -29,15 +30,16 @@ export function SkinOverview() {
       const rollup = tZoneRollup(
         draft.cells.forehead[lesion.id],
         draft.cells.nose[lesion.id],
+        lesion.inputMode,
       );
-      if (rollup.kind === "sum") {
-        parts.push(`${lesion.label} 合计 ${rollup.value}`);
+      if (rollup.kind === "sum" || rollup.kind === "range_pair") {
+        parts.push(`${lesion.label} ${formatZoneRollup(rollup)}`);
       }
     }
     if (parts.length > 0) {
       return `T 区（额头 + 鼻子）：${parts.join(" · ")}（其余未填或不确定项不按 0 相加）`;
     }
-    return "T 区（额头 + 鼻子）：待额头与鼻子均记明确数值后自动汇总，未填与不确定绝不按 0 相加。";
+    return "T 区（额头 + 鼻子）：待额头与鼻子均记明确状态后自动汇总，未填与不确定绝不按 0 相加。";
   }, [draft.cells]);
 
   return (
@@ -86,16 +88,23 @@ export function SkinOverview() {
         className="mx-auto w-full max-w-5xl px-5 py-10 sm:px-8 sm:py-12"
       >
         <section aria-labelledby="skin-page-heading">
-          <p className="text-sm font-bold text-purple">皮肤管理 · 个人观察空间</p>
-          <h1
-            id="skin-page-heading"
-            className="mt-2 text-[clamp(1.85rem,4vw,2.75rem)] leading-snug"
-          >
-            皮肤管理
-          </h1>
-          <p className="mt-3 max-w-3xl text-lg leading-relaxed text-ink">
-            看清自己的变化，而不是给自己打分。所有记录仅用于个人观察，不是诊断。
-          </p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-sm font-bold text-purple">皮肤管理 · 个人观察空间</p>
+              <h1
+                id="skin-page-heading"
+                className="mt-2 text-[clamp(1.85rem,4vw,2.75rem)] leading-snug"
+              >
+                皮肤管理
+              </h1>
+              <p className="mt-3 max-w-3xl text-lg leading-relaxed text-ink">
+                看清自己的变化，而不是给自己打分。所有记录仅用于个人观察，不是诊断。
+              </p>
+            </div>
+            <Link href="/skin/daily" className={primaryButtonClass}>
+              进入今日皮肤记录
+            </Link>
+          </div>
           <p className="mt-4 rounded-md border border-line bg-chip px-4 py-3 text-sm font-bold leading-relaxed text-ink sm:text-base">
             前端交互原型：皮肤档案、基线与趋势仅保存在本次访问内存中，刷新或关闭页面后会清除，不会上传服务器。
           </p>

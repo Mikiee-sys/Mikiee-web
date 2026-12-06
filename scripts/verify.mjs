@@ -454,28 +454,39 @@ try {
       value: element.getAttribute("data-value"),
     }));
 
-  await record.click('[data-record-cell="额头:黑头"] input');
+  await record.click('[data-record-cell="额头:囊肿痘"] input');
   await record.keyboard.type("0");
-  const explicitZero = await cellStatus("额头", "黑头");
+  const explicitZero = await cellStatus("额头", "囊肿痘");
   check("explicit zero is not unfilled", explicitZero.status === "count" && explicitZero.value === "0", JSON.stringify(explicitZero));
 
-  const beforeInvalid = await cellStatus("额头", "闭口");
-  await record.$eval('[data-record-cell="额头:闭口"] input', (element) => {
+  await record.$eval('[data-record-cell="额头:黑头"] button[aria-label="额头黑头没有"]', (el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await record.click('[data-record-cell="额头:黑头"] button[aria-label="额头黑头没有"]');
+  const rangeNone = await cellStatus("额头", "黑头");
+  check("range none is separate from unfilled", rangeNone.status === "range" && rangeNone.value === "none", JSON.stringify(rangeNone));
+
+  const beforeInvalid = await cellStatus("额头", "脓包痘");
+  await record.$eval('[data-record-cell="额头:脓包痘"] input', (element) => {
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
     setter?.call(element, "-2");
     element.dispatchEvent(new Event("input", { bubbles: true }));
     setter?.call(element, "1.5");
     element.dispatchEvent(new Event("input", { bubbles: true }));
   });
-  const afterInvalid = await cellStatus("额头", "闭口");
+  const afterInvalid = await cellStatus("额头", "脓包痘");
   check("invalid count is ignored", afterInvalid.status === beforeInvalid.status && afterInvalid.value === beforeInvalid.value, JSON.stringify(afterInvalid));
 
-  await record.click('[data-record-cell="额头:红肿痘"] button[aria-label="额头红肿痘不确定"]');
+  await record.$eval('[data-record-cell="额头:红肿痘"] button[aria-label="额头红肿痘不确定"]', (el) => {
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+    el.click();
+  });
   const uncertain = await cellStatus("额头", "红肿痘");
   check("uncertain is separate from zero", uncertain.status === "uncertain" && uncertain.value === "", JSON.stringify(uncertain));
 
-  await record.click('[data-record-cell="额头:脓包痘"] button[aria-label="额头脓包痘增加"]');
-  await record.click('[data-record-cell="额头:脓包痘"] button[aria-label="额头脓包痘增加"]');
+  await record.$eval('[data-record-cell="额头:脓包痘"] button[aria-label="额头脓包痘增加"]', (el) => {
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+    el.click();
+  });
+  await record.$eval('[data-record-cell="额头:脓包痘"] button[aria-label="额头脓包痘增加"]', (el) => el.click());
   const two = await cellStatus("额头", "脓包痘");
   check("plus counts from unfilled to two", two.status === "count" && two.value === "2", JSON.stringify(two));
 
@@ -488,10 +499,14 @@ try {
       )
       ?.click();
   });
-  await record.click('[data-record-cell="鼻子:闭口"] button[aria-label="鼻子闭口增加"]');
-  await record.click('[data-record-cell="鼻子:闭口"] button[aria-label="鼻子闭口增加"]');
-  await record.click('[data-record-cell="鼻子:闭口"] button[aria-label="鼻子闭口增加"]');
-  await record.click('[data-record-cell="鼻子:脓包痘"] button[aria-label="鼻子脓包痘增加"]');
+  await record.$eval('[data-record-cell="鼻子:闭口"] button[aria-label="鼻子闭口少量"]', (el) => {
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+    el.click();
+  });
+  await record.$eval('[data-record-cell="鼻子:脓包痘"] button[aria-label="鼻子脓包痘增加"]', (el) => {
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+    el.click();
+  });
 
   await record.setViewport({ width: 320, height: 700, deviceScaleFactor: 2 });
   const recordNarrow = await record.evaluate(
@@ -516,7 +531,7 @@ try {
     ),
   );
   const requestMark = recordRequests.length;
-  await record.$eval("input[type=file]", (element) => element.scrollIntoView({ block: "center" }));
+  await record.$eval("input[type=file]", (element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
   const fileInput = await record.$("input[type=file]");
   await fileInput.uploadFile(previewImagePath);
   await record.waitForSelector('img[src^="blob:"]');
@@ -524,11 +539,23 @@ try {
   const uploadRequests = recordRequests.slice(requestMark).filter((request) => request.method !== "GET");
   check("photo preview stays a local blob", previewSrc?.startsWith("blob:"), previewSrc ?? "");
   check("photo preview does not upload", uploadRequests.length === 0, uploadRequests.map((request) => request.url).join(","));
-  await record.click("text=移除这张预览");
+  await record.evaluate(() => {
+    const btn = [...document.querySelectorAll("button")].find((b) =>
+      b.textContent?.includes("移除这张预览"),
+    );
+    btn?.scrollIntoView({ block: "center", behavior: "instant" });
+    btn?.click();
+  });
   await record.waitForFunction(() => document.querySelectorAll('img[src^="blob:"]').length === 0);
   check("removed photo preview is cleared", true);
 
-  await record.click("text=完成这次记录");
+  await record.evaluate(() => {
+    const btn = [...document.querySelectorAll("button")].find((b) =>
+      b.textContent?.includes("完成这次记录"),
+    );
+    btn?.scrollIntoView({ block: "center", behavior: "instant" });
+    btn?.click();
+  });
   await record.waitForFunction(() => document.body.innerText.includes("这次记下的"));
   const summary = await record.evaluate(() => document.body.innerText);
   check("summary shows explicit zero", summary.includes("明确记为 0"));
@@ -546,7 +573,7 @@ try {
   const foreheadEdit = await record.$("article button");
   await foreheadEdit.click();
   await record.waitForFunction(() => document.body.innerText.includes("开始时不会替你填 0"));
-  const stillZero = await cellStatus("额头", "黑头");
+  const stillZero = await cellStatus("额头", "囊肿痘");
   check("edit keeps explicit zero", stillZero.value === "0", JSON.stringify(stillZero));
 
   await record.click("text=返回问卷");
@@ -586,7 +613,7 @@ try {
   );
   await record.click('dialog a[href="/first-record"]');
   await record.waitForFunction(() => location.pathname === "/first-record");
-  const keptZero = await cellStatus("额头", "黑头");
+  const keptZero = await cellStatus("额头", "囊肿痘");
   check("record count survives the round trip", keptZero.status === "count" && keptZero.value === "0", JSON.stringify(keptZero));
 
   const storageWrites = await record.evaluate(() => window.__storageWrites ?? []);
