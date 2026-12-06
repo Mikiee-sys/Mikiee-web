@@ -13,12 +13,14 @@ import type {
   MoodTag,
   SleepFeeling,
 } from "../../shared/lib/types";
+import { OpenPreviewButton } from "@/modules/skin";
+import { SiteFooter, SiteHeader } from "@/shared/components/site-shell";
 import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 
 const chip =
-  "inline-flex min-h-11 items-center rounded-md border border-line bg-paper px-3 py-2";
+  "inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-line bg-canvas px-3.5 py-2 text-sm text-ink transition-colors hover:border-primary/50";
 const chipOn =
-  "inline-flex min-h-11 items-center rounded-md border border-purple bg-chip px-3 py-2 font-bold text-purple";
+  "inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-primary bg-mist px-3.5 py-2 text-sm font-bold text-primary shadow-soft";
 
 const FEELINGS: { key: SleepFeeling; label: string }[] = [
   { key: "rested", label: "有精神" },
@@ -181,55 +183,102 @@ export function CheckinForm() {
     router.push("/trends?range=7");
   }
 
+  const yesterday = today ? addDays(today, -1) : "";
+
   return (
     <>
       <a className="skip-link" href="#checkin-main">
         {labels.skip}
       </a>
-      <header className="sticky top-0 z-30 border-b border-line bg-cream">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
-          <Link href="/" className="inline-flex min-h-11 items-center font-bold">
-            返回首页
+      <SiteHeader
+        activeNav="daily"
+        rightLink={
+          <Link
+            href="/trends"
+            className="inline-flex min-h-11 items-center text-sm font-bold text-primary hover:underline"
+          >
+            查看近期趋势 →
           </Link>
-          <Link href="/trends" className="inline-flex min-h-11 items-center font-bold text-purple">
-            趋势
-          </Link>
-        </div>
-      </header>
-      <main id="checkin-main" tabIndex={-1} className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-8">
-        <h1 className="text-[clamp(1.75rem,4vw,3rem)] leading-snug">睡眠、运动与心情</h1>
-        <p className="mt-4 text-lg leading-9">
+        }
+        cta={
+          <OpenPreviewButton className="rounded-lg px-5 py-2.5 text-sm">
+            {labels.start}
+          </OpenPreviewButton>
+        }
+      />
+      <main id="checkin-main" tabIndex={-1} className="mx-auto w-full max-w-3xl px-6 py-10 lg:py-12">
+        <p className="inline-flex items-center gap-2 rounded-full bg-mist px-3.5 py-1 text-xs font-medium text-primary">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+          日常生活 · 缺失不等于 0 · 无需连续打卡
+        </p>
+        <h1 className="mt-4 font-serif text-[clamp(1.75rem,4vw,2.75rem)] leading-tight font-bold text-ink">
+          睡眠、运动与心情
+        </h1>
+        <p className="mt-3 text-base leading-relaxed text-muted">
           先记下这一觉睡得怎么样、这天有没有动，再看看这天的感受。三块都可以只填一部分。
         </p>
-        <p className="mt-3 rounded-md bg-chip px-4 py-3 font-bold leading-relaxed">
+        <p className="mt-4 rounded-xl border border-line bg-mist/70 px-4 py-3 text-sm font-medium leading-relaxed text-ink">
           记录只存在这次访问里。刷新或关闭页面后会消失，不会上传，也不会写成档案。留空表示没填，不会当成 0。
         </p>
 
-        <label className="mt-8 block">
-          <span className="font-bold">记录日期</span>
-          <input
-            className="mt-2 block min-h-12 rounded-md border border-line bg-paper px-3"
-            type="date"
-            value={localDate}
-            max={today || undefined}
-            disabled={!today}
-            aria-label="记录日期"
-            onChange={(event) => {
-              if (event.target.value) loadDate(event.target.value);
-            }}
-          />
-        </label>
+        {/* Date Switcher Bar */}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-5 py-3.5 shadow-soft">
+          <label className="flex items-center gap-3">
+            <span className="text-sm font-bold text-ink">记录日期</span>
+            <input
+              className="min-h-10 rounded-lg border border-line bg-canvas px-3 text-sm font-medium text-ink"
+              type="date"
+              value={localDate}
+              max={today || undefined}
+              disabled={!today}
+              aria-label="记录日期"
+              onChange={(event) => {
+                if (event.target.value) loadDate(event.target.value);
+              }}
+            />
+          </label>
+          {today ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => loadDate(today)}
+                className={
+                  localDate === today
+                    ? "cursor-pointer rounded-full bg-primary px-3 py-1 text-xs font-bold text-surface"
+                    : "cursor-pointer rounded-full bg-canvas px-3 py-1 text-xs text-muted ring-1 ring-line hover:text-ink"
+                }
+              >
+                今天
+              </button>
+              <button
+                type="button"
+                onClick={() => loadDate(yesterday)}
+                className={
+                  localDate === yesterday
+                    ? "cursor-pointer rounded-full bg-primary px-3 py-1 text-xs font-bold text-surface"
+                    : "cursor-pointer rounded-full bg-canvas px-3 py-1 text-xs text-muted ring-1 ring-line hover:text-ink"
+                }
+              >
+                昨天
+              </button>
+            </div>
+          ) : null}
+        </div>
 
-        <section className="mt-8 rounded-lg border border-line bg-paper p-6">
-          <h2 className="text-2xl leading-snug">睡眠</h2>
-          <p className="mt-2 leading-relaxed">
-            这一觉是 {prettyDay(night)} 晚上睡的。只算实际睡着的时间。
+        {/* Card 1: Sleep */}
+        <section className="mt-6 rounded-xl border border-line bg-surface p-6 shadow-card">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-serif text-xl font-bold text-ink">1. 睡眠（可留空）</h2>
+            <span className="text-xs text-muted">归属 {prettyDay(night)} 夜晚</span>
+          </div>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            这一觉是 {prettyDay(night)} 晚上睡的。只算实际睡着的时间，两个都留空表示这天没有记睡眠。
           </p>
           <div className="mt-4 flex flex-wrap gap-4">
-            <label>
+            <label className="flex items-center gap-2">
               <span className="sr-only">睡眠小时</span>
               <input
-                className="min-h-12 w-24 rounded-md border border-line bg-cream px-3"
+                className="min-h-11 w-24 rounded-lg border border-line bg-canvas px-3 text-center text-base font-bold text-ink"
                 type="number"
                 inputMode="numeric"
                 min={0}
@@ -239,12 +288,12 @@ export function CheckinForm() {
                 aria-label="睡眠小时"
                 onChange={(event) => setHours(event.target.value)}
               />
-              <span className="ml-2">小时</span>
+              <span className="text-sm text-muted">小时</span>
             </label>
-            <label>
+            <label className="flex items-center gap-2">
               <span className="sr-only">睡眠分钟</span>
               <input
-                className="min-h-12 w-24 rounded-md border border-line bg-cream px-3"
+                className="min-h-11 w-24 rounded-lg border border-line bg-canvas px-3 text-center text-base font-bold text-ink"
                 type="number"
                 inputMode="numeric"
                 min={0}
@@ -254,12 +303,11 @@ export function CheckinForm() {
                 aria-label="睡眠分钟"
                 onChange={(event) => setMinutes(event.target.value)}
               />
-              <span className="ml-2">分钟</span>
+              <span className="text-sm text-muted">分钟</span>
             </label>
           </div>
-          <p className="mt-2 leading-relaxed">两个都留空，就表示这天没有记睡眠。</p>
-          <p className="mt-4 font-bold">醒来时的感受（选填）</p>
-          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="醒来时的感受">
+          <p className="mt-5 text-sm font-bold text-ink">醒来时的感受（选填）</p>
+          <div className="mt-2.5 flex flex-wrap gap-2" role="group" aria-label="醒来时的感受">
             {FEELINGS.map((option) => (
               <button
                 key={option.key}
@@ -274,11 +322,14 @@ export function CheckinForm() {
           </div>
         </section>
 
-        <section className="mt-6 rounded-lg border border-line bg-paper p-6">
-          <h2 className="text-2xl leading-snug">运动</h2>
-          <p className="mt-2 leading-relaxed">
-            {totalMinutes > 0 ? `合计 ${totalMinutes} 分钟` : "可留空"}
-          </p>
+        {/* Card 2: Exercise */}
+        <section className="mt-6 rounded-xl border border-line bg-surface p-6 shadow-card">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-serif text-xl font-bold text-ink">2. 运动（可留空）</h2>
+            <span className="text-xs font-medium text-primary">
+              {totalMinutes > 0 ? `合计 ${totalMinutes} 分钟` : "未填不等于 0"}
+            </span>
+          </div>
           <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="当天是否运动">
             {EXERCISE_OPTIONS.map((option) => (
               <button
@@ -297,15 +348,15 @@ export function CheckinForm() {
               </button>
             ))}
           </div>
-          <p className="mt-2 leading-relaxed">
+          <p className="mt-2.5 text-sm leading-relaxed text-muted">
             没有运动请选「没有运动」。留空表示没填，不会当成 0 分钟。记不清单独算，不进对照。
           </p>
           {status === "yes" ? (
-            <div className="mt-4 grid gap-3">
+            <div className="mt-4 grid gap-3 rounded-xl border border-line bg-canvas p-4">
               {items.map((item, index) => (
                 <div key={item.id} className="flex flex-wrap items-center gap-2">
                   <input
-                    className="min-h-12 min-w-36 flex-1 rounded-md border border-line bg-cream px-3"
+                    className="min-h-11 min-w-36 flex-1 rounded-lg border border-line bg-surface px-3 text-sm text-ink"
                     placeholder={index === 0 ? "如：快走" : "再记一次"}
                     value={item.type}
                     aria-label="运动名称"
@@ -318,7 +369,7 @@ export function CheckinForm() {
                     }
                   />
                   <input
-                    className="min-h-12 w-24 rounded-md border border-line bg-cream px-3"
+                    className="min-h-11 w-24 rounded-lg border border-line bg-surface px-3 text-center text-sm text-ink"
                     type="number"
                     inputMode="numeric"
                     min={1}
@@ -335,7 +386,7 @@ export function CheckinForm() {
                     }
                   />
                   <select
-                    className="min-h-12 rounded-md border border-line bg-cream px-3"
+                    className="min-h-11 rounded-lg border border-line bg-surface px-3 text-sm text-ink"
                     value={item.intensity}
                     aria-label="强度"
                     onChange={(event) =>
@@ -356,7 +407,7 @@ export function CheckinForm() {
                   </select>
                   <button
                     type="button"
-                    className={quietLinkClass}
+                    className={`${quietLinkClass} min-h-11 px-3 text-xs`}
                     aria-label="删除这条运动"
                     onClick={() => setItems((prev) => prev.filter((entry) => entry.id !== item.id))}
                   >
@@ -367,20 +418,21 @@ export function CheckinForm() {
               {items.length < 12 ? (
                 <button
                   type="button"
-                  className={quietLinkClass}
+                  className="inline-flex w-fit cursor-pointer items-center text-xs font-bold text-primary hover:underline"
                   onClick={() => setItems((prev) => [...prev, newItem()])}
                 >
-                  添加一次运动
+                  + 添加一次运动
                 </button>
               ) : null}
             </div>
           ) : null}
         </section>
 
-        <section className="mt-6 rounded-lg border border-line bg-paper p-6">
-          <h2 className="text-2xl leading-snug">心情</h2>
-          <p className="mt-3 font-bold">这天你有哪些感受？</p>
-          <p className="mt-2 leading-relaxed">
+        {/* Card 3: Mood */}
+        <section className="mt-6 rounded-xl border border-line bg-surface p-6 shadow-card">
+          <h2 className="font-serif text-xl font-bold text-ink">3. 心情</h2>
+          <p className="mt-2 font-bold text-ink">这天你有哪些感受？</p>
+          <p className="mt-1 text-sm leading-relaxed text-muted">
             可多选，也可以一个都不选。这不是心理测评，也不会给心情排好坏。
           </p>
           <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="心情标签">
@@ -399,42 +451,60 @@ export function CheckinForm() {
               );
             })}
           </div>
-          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="心情回答方式">
-            <button
-              type="button"
-              className={moodMode === "unclear" ? chipOn : chip}
-              aria-pressed={moodMode === "unclear"}
-              onClick={() => toggleMode("unclear")}
-            >
-              说不清
-            </button>
-            <button
-              type="button"
-              className={moodMode === "declined" ? chipOn : chip}
-              aria-pressed={moodMode === "declined"}
-              onClick={() => toggleMode("declined")}
-            >
-              暂不回答
-            </button>
+          <div className="mt-4 border-t border-line pt-4">
+            <p className="text-xs text-muted">
+              或者选择独立低负担状态（「说不清」和「暂不回答」与上面互斥，也不能同时选）：
+            </p>
+            <div className="mt-2.5 flex flex-wrap gap-2" role="group" aria-label="心情回答方式">
+              <button
+                type="button"
+                className={moodMode === "unclear" ? chipOn : chip}
+                aria-pressed={moodMode === "unclear"}
+                onClick={() => toggleMode("unclear")}
+              >
+                说不清
+              </button>
+              <button
+                type="button"
+                className={moodMode === "declined" ? chipOn : chip}
+                aria-pressed={moodMode === "declined"}
+                onClick={() => toggleMode("declined")}
+              >
+                暂不回答
+              </button>
+            </div>
           </div>
-          <p className="mt-2 leading-relaxed">
-            「说不清」和「暂不回答」与上面的具体感受互斥，两个也不能同时选。
-          </p>
         </section>
 
         {errors.length > 0 ? (
-          <div className="mt-6 rounded-md bg-chip px-4 py-3" role="alert">
+          <div
+            className="mt-6 rounded-xl border border-accent/40 bg-accent-soft px-4 py-3 text-sm font-medium text-accent"
+            role="alert"
+          >
             {errors.map((message) => (
               <p key={message}>{message}</p>
             ))}
           </div>
         ) : null}
 
-        <button type="button" className={`${primaryButtonClass} mt-8`} onClick={handleSubmit}>
-          记在这次访问里并查看趋势
-        </button>
-        <p className="mt-3 leading-relaxed">同一天再记会覆盖这次访问里的上一条。记录不是诊断。</p>
+        {/* Bottom Action Bar */}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-5 shadow-soft">
+          <Link href="/trends" className={`${quietLinkClass} text-sm`}>
+            查看近期趋势
+          </Link>
+          <button
+            type="button"
+            className={`${primaryButtonClass} rounded-lg px-6 py-2.5 text-sm shadow-soft`}
+            onClick={handleSubmit}
+          >
+            记在这次访问里并查看趋势
+          </button>
+        </div>
+        <p className="mt-3 text-xs leading-relaxed text-muted">
+          同一天再记会覆盖这次访问里的上一条。记录不是诊断。
+        </p>
       </main>
+      <SiteFooter />
     </>
   );
 }
