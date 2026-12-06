@@ -23,6 +23,20 @@
   --color-ink: #1a2230;
   --color-muted: #5e6b80;
   --color-line: #e5ecf4;
+  /* 素肌观察 /skin 独立配色语义变量 */
+  --color-skin-canvas: #fef8f3;
+  --color-skin-surface: #ffffff;
+  --color-skin-mist: #f8efe7;
+  --color-skin-primary: #46614e;
+  --color-skin-primary-hover: #364d3d;
+  --color-skin-primary-soft: #e8efe9;
+  --color-skin-accent: #8b4e38;
+  --color-skin-accent-soft: #f6ebe6;
+  --color-skin-ink: #242b26;
+  --color-skin-muted: #5e665f;
+  --color-skin-line: #e5ddd3;
+  --color-skin-amber: #c47f35;
+  --color-skin-amber-soft: #fdf4e7;
   --shadow-soft: 0 1px 8px rgb(26 34 48 / 4%);
   --shadow-card: 0 4px 20px -2px rgb(26 34 48 / 3%);
 }
