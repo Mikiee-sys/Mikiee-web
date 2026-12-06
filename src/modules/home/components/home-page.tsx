@@ -20,6 +20,36 @@ const stageNotes = [
 const navLinkClass =
   "inline-flex min-h-11 items-center px-2 text-sm text-muted hover:text-ink";
 
+const journeys = [
+  {
+    title: stages[0],
+    note: stageNotes[0],
+    kind: "wizard" as const,
+    action: "开始皮肤档案",
+  },
+  {
+    title: stages[1],
+    note: stageNotes[1],
+    kind: "link" as const,
+    href: "/daily-log",
+    action: "进入今日皮肤记录",
+  },
+  {
+    title: stages[2],
+    note: stageNotes[2],
+    kind: "link" as const,
+    href: "/checkin",
+    action: "记录睡眠、运动与心情",
+  },
+  {
+    title: stages[3],
+    note: stageNotes[3],
+    kind: "link" as const,
+    href: "/trends",
+    action: "查看趋势与对照",
+  },
+];
+
 export function HomePage() {
   const comma = slogan.indexOf("，");
   const sloganLines =
@@ -189,18 +219,29 @@ export function HomePage() {
             <div aria-hidden="true" className="mx-auto mt-3 h-0.5 w-8 rounded-full bg-purple/60" />
           </div>
           <ol className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {stages.map((stage, index) => (
-              <li key={stage} className="flex flex-col rounded-xl bg-paper p-6 shadow-card">
+            {journeys.map((stage, index) => (
+              <li key={stage.title} className="flex flex-col rounded-xl bg-paper p-6 shadow-card">
                 <div className="mb-5 flex items-center justify-between">
                   <span className="grid size-9 place-items-center rounded-full bg-purple font-serif text-sm font-bold text-cream">
                     {index + 1}
                   </span>
                   <span className="rounded-full bg-sand px-2.5 py-0.5 text-xs text-muted">
-                    {labels.building}
+                    可以开始
                   </span>
                 </div>
-                <h3 className="mb-2 font-serif text-lg font-bold">{stage}</h3>
-                <p className="text-sm leading-relaxed text-muted">{stageNotes[index]}</p>
+                <h3 className="mb-2 font-serif text-lg font-bold">{stage.title}</h3>
+                <p className="text-sm leading-relaxed text-muted">{stage.note}</p>
+                <div className="mt-5">
+                  {stage.kind === "wizard" ? (
+                    <OpenPreviewButton className="min-h-11 rounded-lg px-4 py-2 text-sm">
+                      {stage.action}
+                    </OpenPreviewButton>
+                  ) : (
+                    <Link href={stage.href} className={`${quietLinkClass} min-h-11 px-4 text-sm`}>
+                      {stage.action}
+                    </Link>
+                  )}
+                </div>
               </li>
             ))}
           </ol>
