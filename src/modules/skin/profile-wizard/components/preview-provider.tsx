@@ -17,6 +17,9 @@ import { ProfileWizardDialog, type WizardPhase } from "./profile-wizard";
 type PreviewContextValue = {
   openPreview: () => void;
   resumePreview: () => void;
+  editPreview: () => void;
+  resetAnswers: () => void;
+  answers: WizardAnswers;
 };
 
 const PreviewContext = createContext<PreviewContextValue | null>(null);
@@ -35,6 +38,18 @@ export function useResumePreview() {
     throw new Error("useResumePreview must render inside PreviewProvider");
   }
   return ctx.resumePreview;
+}
+
+export function useWizardProfile() {
+  const ctx = useContext(PreviewContext);
+  if (!ctx) {
+    throw new Error("useWizardProfile must render inside PreviewProvider");
+  }
+  return {
+    answers: ctx.answers,
+    editPreview: ctx.editPreview,
+    resetAnswers: ctx.resetAnswers,
+  };
 }
 
 export function OpenPreviewButton({
@@ -79,6 +94,16 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
     setIsOpen(true);
   }, []);
 
+  const editPreview = useCallback(() => {
+    setPhase("steps");
+    setStepIndex(0);
+    setIsOpen(true);
+  }, []);
+
+  const resetAnswers = useCallback(() => {
+    setAnswers(emptyAnswers());
+  }, []);
+
   const closePreview = useCallback(() => {
     setIsOpen(false);
   }, []);
@@ -97,7 +122,9 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <PreviewContext.Provider value={{ openPreview, resumePreview }}>
+    <PreviewContext.Provider
+      value={{ openPreview, resumePreview, editPreview, resetAnswers, answers }}
+    >
       {children}
       <ProfileWizardDialog
         dialogRef={dialogRef}
