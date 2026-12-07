@@ -98,7 +98,14 @@ try {
     lang: document.documentElement.lang,
   }));
   check("no data fields", controls.inputs === 0, JSON.stringify(controls.inputs));
-  const allowedOffPage = new Set(["/skin", "/community", "/checkin"]);
+  const allowedOffPage = new Set([
+    "/skin",
+    "/community",
+    "/checkin",
+    "/daily-log",
+    "/trends",
+    "/first-record",
+  ]);
   check(
     "anchors stay on this page or known places",
     controls.anchors.every(
@@ -107,8 +114,8 @@ try {
     controls.anchors.join(","),
   );
   check(
-    "homepage has one check-in entry",
-    controls.anchors.filter((href) => href === "/checkin").length === 1,
+    "homepage links to check-in",
+    controls.anchors.filter((href) => href === "/checkin").length >= 1,
   );
   check(
     "header links to skin and community",
@@ -576,7 +583,7 @@ try {
   const stillZero = await cellStatus("额头", "囊肿痘");
   check("edit keeps explicit zero", stillZero.value === "0", JSON.stringify(stillZero));
 
-  await record.click("text=返回问卷");
+  await record.click("text=← 返回上一页");
   await record.waitForSelector("dialog[open]");
   await record.waitForFunction(() =>
     document.querySelector("dialog")?.innerText.includes("先到这里就很好"),

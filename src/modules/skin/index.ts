@@ -22,4 +22,7 @@ export {
   DailySkinLogProvider,
   useDailySkinLog,
 } from "./daily-log/components/daily-log-provider";
-export { DailySkinWorkbench } from "./daily-log/components/daily-skin-workbench";
+export {
+  DailySkinWorkbench,
+  DailySkinWorkbench as DailyLogView,
+} from "./daily-log/components/daily-skin-workbench";
