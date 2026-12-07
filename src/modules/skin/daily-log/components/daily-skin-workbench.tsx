@@ -40,6 +40,7 @@ import {
   type DailyTimeEntry,
 } from "../lib/daily-log";
 import { useDailySkinLog } from "./daily-log-provider";
+import { SkinBackButton } from "../../shared/skin-back-button";
 
 const chipIdleClass =
   "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-line bg-cream px-3.5 py-1.5 text-sm font-bold text-ink hover:border-purple";
@@ -286,11 +287,11 @@ export function DailySkinWorkbench() {
       <header className="sticky top-0 z-30 border-b border-line bg-cream">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 sm:px-8">
           <Link
-            href="/skin"
+            href="/"
             className="inline-flex min-h-11 items-center gap-2 font-bold text-purple"
           >
             <span aria-hidden="true" className="size-2.5 bg-yellow" />
-            <span>返回皮肤管理</span>
+            <span>返回首页</span>
           </Link>
           <nav
             aria-label="站内页面导航"
@@ -324,13 +325,18 @@ export function DailySkinWorkbench() {
         className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10"
       >
         <section aria-labelledby="daily-skin-heading">
-          <p className="text-sm font-bold text-purple">皮肤管理 · 每日记录</p>
-          <h1
-            id="daily-skin-heading"
-            className="mt-1.5 text-[clamp(1.8rem,4vw,2.6rem)] leading-snug"
-          >
-            今日皮肤记录
-          </h1>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p className="text-sm font-bold text-purple">皮肤管理 · 每日记录</p>
+              <h1
+                id="daily-skin-heading"
+                className="mt-1.5 text-[clamp(1.8rem,4vw,2.6rem)] leading-snug"
+              >
+                今日皮肤记录
+              </h1>
+            </div>
+            <SkinBackButton label="← 返回上一页" fallbackHref="/skin" />
+          </div>
           <p className="mt-3 rounded-md border border-line bg-chip px-4 py-3 text-sm font-bold leading-relaxed text-ink sm:text-base">
             仅保存在本次访问内存中，不上传服务器；所有项均可跳过，未填与不确定绝不当作 0。
           </p>
@@ -874,12 +880,13 @@ export function DailySkinWorkbench() {
 
       <footer className="mt-10 border-t border-line px-5 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-5">
+          <div className="flex flex-wrap items-center gap-4">
+            <SkinBackButton label="← 返回" fallbackHref="/skin" />
             <Link
               href="/skin"
               className="inline-flex min-h-11 items-center font-bold text-purple"
             >
-              返回皮肤管理
+              前往皮肤管理
             </Link>
             <Link
               href="/first-record"

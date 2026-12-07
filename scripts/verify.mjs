@@ -583,7 +583,7 @@ try {
   const stillZero = await cellStatus("额头", "囊肿痘");
   check("edit keeps explicit zero", stillZero.value === "0", JSON.stringify(stillZero));
 
-  await record.click("text=返回问卷");
+  await record.click("text=← 返回上一页");
   await record.waitForSelector("dialog[open]");
   await record.waitForFunction(() =>
     document.querySelector("dialog")?.innerText.includes("先到这里就很好"),

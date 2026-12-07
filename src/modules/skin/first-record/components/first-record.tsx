@@ -14,9 +14,9 @@ import {
   type CountCell,
   type LesionId,
 } from "../lib/first-record";
-import { useResumePreview } from "../../profile-wizard/components/preview-provider";
 import { AreaLesionList, FaceAreaGrid } from "./area-lesion-controls";
 import { useRecordDraft, type LocalPhoto } from "./record-draft";
+import { SkinBackButton } from "../../shared/skin-back-button";
 import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 
 const lossNote =
@@ -56,7 +56,6 @@ function PhotoPreview({
 
 export function FirstRecord() {
   const { draft, setDraft } = useRecordDraft();
-  const resumePreview = useResumePreview();
   const area = recordAreas.find((item) => item.id === draft.areaId) ?? recordAreas[0];
   const gaps = countGaps(draft.cells);
 
@@ -81,15 +80,37 @@ export function FirstRecord() {
         {labels.skip}
       </a>
       <header className="sticky top-0 z-30 border-b border-line bg-cream">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 sm:px-8">
           <Link
             href="/"
-            onClick={resumePreview}
-            className="inline-flex min-h-11 items-center font-bold"
+            className="inline-flex min-h-11 items-center gap-2 font-bold text-purple"
           >
-            返回问卷
+            <span aria-hidden="true" className="size-2.5 bg-yellow" />
+            <span>返回首页</span>
           </Link>
-          <p className="text-base font-bold text-purple">首次记录</p>
+          <nav
+            aria-label="站内页面导航"
+            className="flex flex-wrap items-center gap-1 sm:gap-2"
+          >
+            <Link
+              href="/skin"
+              className="inline-flex min-h-11 items-center rounded-full bg-chip px-3 font-bold text-purple"
+            >
+              皮肤管理
+            </Link>
+            <Link
+              href="/checkin"
+              className="inline-flex min-h-11 items-center rounded-full px-3 font-bold text-ink hover:bg-chip"
+            >
+              日常生活
+            </Link>
+            <Link
+              href="/community"
+              className="inline-flex min-h-11 items-center rounded-full px-3 font-bold text-ink hover:bg-chip"
+            >
+              社区分享
+            </Link>
+          </nav>
         </div>
       </header>
       <main
@@ -97,9 +118,12 @@ export function FirstRecord() {
         tabIndex={-1}
         className="mx-auto w-full max-w-6xl min-w-0 px-5 py-8 sm:px-8 [overflow-anchor:none]"
       >
-        <h1 className="max-w-[12em] text-[clamp(1.7rem,4.2vw,3rem)] leading-snug">
-          建立我的首次记录
-        </h1>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <h1 className="max-w-[12em] text-[clamp(1.7rem,4.2vw,3rem)] leading-snug">
+            建立我的首次记录
+          </h1>
+          <SkinBackButton label="← 返回上一页" fallbackHref="/skin" />
+        </div>
         <p className="mt-4 max-w-3xl leading-relaxed">
           只记现在已经有的，不记新长出来的。这不是诊断。看不清可以记不确定。
         </p>
@@ -197,16 +221,23 @@ export function FirstRecord() {
               />
             </section>
 
-            <button
-              type="button"
-              className={`${primaryButtonClass} mt-10 w-full sm:w-auto`}
-              onClick={() => {
-                setDraft((current) => ({ ...current, view: "summary" }));
-                requestAnimationFrame(() => window.scrollTo(0, 0));
-              }}
-            >
-              完成这次记录
-            </button>
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <button
+                type="button"
+                className={`${primaryButtonClass} w-full sm:w-auto`}
+                onClick={() => {
+                  setDraft((current) => ({ ...current, view: "summary" }));
+                  requestAnimationFrame(() => window.scrollTo(0, 0));
+                }}
+              >
+                完成这次记录
+              </button>
+              <SkinBackButton
+                label="← 返回"
+                fallbackHref="/skin"
+                className="w-full sm:w-auto"
+              />
+            </div>
           </>
         )}
       </main>
@@ -289,9 +320,16 @@ function Summary({
           本页有 {photoCount} 张本地预览，没有上传。
         </p>
       ) : null}
-      <button type="button" className={`${primaryButtonClass} mt-6 w-full sm:w-auto`} onClick={onBack}>
-        返回修改
-      </button>
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <button type="button" className={`${primaryButtonClass} w-full sm:w-auto`} onClick={onBack}>
+          返回修改
+        </button>
+        <SkinBackButton
+          label="← 返回"
+          fallbackHref="/skin"
+          className="w-full sm:w-auto"
+        />
+      </div>
     </section>
   );
 }
