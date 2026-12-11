@@ -69,6 +69,18 @@
   --apple-ease: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
+.dark {
+  --glass-track-bg: rgba(255, 255, 255, 0.09);
+  --glass-pill-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.12) 55%,
+    rgba(255, 255, 255, 0.2) 100%
+  );
+  --glass-text: #f5f5f7;
+  --glass-text-muted: rgba(245, 245, 247, 0.55);
+}
+
 html {
   color-scheme: light;
   overflow-x: clip;
@@ -408,6 +420,17 @@ button:focus-visible {
 .liquid-pagination__btn:disabled {
   opacity: 0.3;
   cursor: not-allowed;
+}
+
+.liquid-pagination__ellipsis {
+  position: relative;
+  z-index: 2;
+  min-width: 28px;
+  text-align: center;
+  color: var(--glass-text-muted);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  pointer-events: none;
 }
 
 /* Liquid Glass Capsule Stepper Track & Beads */

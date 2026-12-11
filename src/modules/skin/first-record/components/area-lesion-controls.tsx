@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { LiquidSegmentedTrack } from "@/shared/components/liquid-pagination";
 import { trackOpticalGlare } from "@/shared/content/ui";
 import {
   RANGE_LEVELS,
@@ -187,47 +188,39 @@ export function LesionCellCard({
       ) : null}
 
       {inputMode === "range" ? (
-        <div
-          role="group"
-          aria-labelledby={`${inputId}-name`}
-          aria-describedby={statusId}
-          className="mt-3 flex flex-wrap items-center gap-2"
-        >
-          {RANGE_LEVELS.map((opt) => {
-            const active = cell.kind === "range" && cell.level === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                aria-pressed={active}
-                aria-label={`${areaLabel}${lesionLabel}${opt.label}`}
-                title={opt.hint}
-                onPointerMove={trackOpticalGlare}
-                onClick={() => onChange(applyRange(cell, opt.id))}
-                className={
-                  active
-                    ? "inline-flex min-h-10 cursor-pointer items-center rounded-full bg-mist px-4 py-1.5 text-[0.9375rem] font-semibold text-primary ring-1 ring-primary/35 shadow-[0_2px_8px_rgba(0,102,204,0.12),inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 active:scale-[0.96]"
-                    : "optical-glass-btn inline-flex min-h-10 cursor-pointer items-center px-4 py-1.5 text-[0.9375rem] font-medium text-ink"
-                }
-              >
-                <span>{opt.label}</span>
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            aria-pressed={cell.kind === "uncertain"}
-            aria-label={`${areaLabel}${lesionLabel}不确定`}
-            onPointerMove={trackOpticalGlare}
-            className={
-              cell.kind === "uncertain"
-                ? "inline-flex min-h-10 cursor-pointer items-center rounded-full bg-accent-soft px-3.5 py-1.5 text-[0.9375rem] font-semibold text-ink ring-1 ring-accent/40 shadow-soft transition-all duration-200 active:scale-[0.96]"
-                : "optical-glass-btn inline-flex min-h-10 cursor-pointer items-center px-3.5 py-1.5 text-[0.9375rem] font-medium text-ink-muted"
+        <div className="mt-3">
+          <LiquidSegmentedTrack
+            ariaLabelledBy={`${inputId}-name`}
+            ariaDescribedBy={statusId}
+            activeId={
+              cell.kind === "range"
+                ? cell.level
+                : cell.kind === "uncertain"
+                  ? "uncertain"
+                  : null
             }
-            onClick={() => onChange(toggleUncertain(cell))}
-          >
-            <span>不确定</span>
-          </button>
+            options={[
+              ...RANGE_LEVELS.map((opt) => ({
+                id: opt.id,
+                label: opt.label,
+                ariaLabel: `${areaLabel}${lesionLabel}${opt.label}`,
+                title: opt.hint,
+              })),
+              {
+                id: "uncertain",
+                label: "不确定",
+                ariaLabel: `${areaLabel}${lesionLabel}不确定`,
+              },
+            ]}
+            onSelect={(id) => {
+              if (id === "uncertain") {
+                onChange(toggleUncertain(cell));
+                return;
+              }
+              const matched = RANGE_LEVELS.find((item) => item.id === id);
+              if (matched) onChange(applyRange(cell, matched.id));
+            }}
+          />
         </div>
       ) : (
         <div className="mt-3 flex flex-wrap items-center gap-2.5">
