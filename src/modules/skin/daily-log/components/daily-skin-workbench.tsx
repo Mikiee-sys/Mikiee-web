@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
+import { LiquidSegmentedTrack } from "@/shared/components/liquid-pagination";
 import { OpticalBackLink } from "@/shared/components/optical-back-link";
 import { labels, primaryButtonClass, quietLinkClass, trackOpticalGlare } from "@/shared/content/ui";
 import {
@@ -516,29 +517,20 @@ export function DailySkinWorkbench() {
                       className="min-h-10 rounded-full border border-black/[0.08] bg-canvas px-3.5 py-1 text-base font-semibold tabular-nums text-ink"
                     />
                   </div>
-                  <div
-                    role="group"
-                    aria-label="选择时段"
-                    className="liquid-pagination gap-1"
-                  >
-                    {TIME_SLOT_OPTIONS.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        aria-pressed={form.slot === item.id}
-                        onClick={() =>
-                          setForm((prev) => ({ ...prev, slot: item.id }))
-                        }
-                        className={
-                          form.slot === item.id
-                            ? "min-h-9 cursor-pointer rounded-full bg-surface px-3.5 py-1 text-sm font-semibold text-ink shadow-[0_2px_8px_rgba(0,0,0,0.1)]"
-                            : "min-h-9 cursor-pointer rounded-full px-3.5 py-1 text-sm font-medium text-ink-muted hover:text-ink"
-                        }
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                  </div>
+                  <LiquidSegmentedTrack
+                    ariaLabel="选择时段"
+                    activeId={form.slot}
+                    options={TIME_SLOT_OPTIONS.map((item) => ({
+                      id: item.id,
+                      label: item.label,
+                    }))}
+                    onSelect={(id) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        slot: id as DailySurveyDraft["slot"],
+                      }))
+                    }
+                  />
                 </div>
 
                 <div className="mt-5 grid gap-5">
