@@ -23,14 +23,14 @@ import {
 } from "../lib/skin-trends";
 
 const pillIdleClass =
-  "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-line bg-cream px-3.5 py-1.5 text-sm font-bold text-ink hover:border-purple";
+  "optical-glass-btn inline-flex min-h-9 cursor-pointer items-center justify-center px-3.5 py-1.5 text-sm font-medium text-ink";
 const pillActiveClass =
-  "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border-2 border-purple bg-chip px-3.5 py-1.5 text-sm font-bold text-purple";
+  "inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full bg-mist px-3.5 py-1.5 text-sm font-semibold text-primary ring-1 ring-primary/35 shadow-[0_2px_8px_rgba(0,102,204,0.12),inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 active:scale-[0.96]";
 
 const dimIdleClass =
-  "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-line bg-cream px-4 py-1.5 text-sm font-bold text-ink hover:border-purple";
+  "optical-glass-btn inline-flex min-h-10 cursor-pointer items-center justify-center px-4 py-1.5 text-sm font-medium text-ink";
 const dimActiveClass =
-  "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full bg-purple px-4 py-1.5 text-sm font-bold text-cream";
+  "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-surface shadow-[0_2px_10px_rgba(0,102,204,0.22)] transition-all duration-200 active:scale-[0.96]";
 
 export function SkinTrendPanel() {
   const { draft } = useRecordDraft();
@@ -152,7 +152,7 @@ export function SkinTrendPanel() {
     <section
       aria-labelledby="skin-trend-heading"
       data-skin-trends="ready"
-      className="rounded-lg border border-line bg-paper p-5 sm:p-7"
+      className="rounded-2xl bg-surface p-5 ring-1 ring-black/[0.05] shadow-[0_1px_3px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.03)] sm:p-7"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
@@ -167,7 +167,7 @@ export function SkinTrendPanel() {
         <div
           role="group"
           aria-label="趋势时间范围"
-          className="inline-flex rounded-full border border-line bg-cream p-1"
+          className="liquid-pagination"
         >
           {([14, 30] as const).map((days) => {
             const active = rangeDays === days;
@@ -179,8 +179,8 @@ export function SkinTrendPanel() {
                 onClick={() => setRangeDays(days)}
                 className={
                   active
-                    ? "min-h-9 cursor-pointer rounded-full bg-paper px-3.5 py-1 text-sm font-bold text-purple"
-                    : "min-h-9 cursor-pointer rounded-full px-3.5 py-1 text-sm font-bold text-ink hover:text-purple"
+                    ? "min-h-9 cursor-pointer rounded-full bg-surface px-4 py-1 text-sm font-semibold text-ink shadow-[0_2px_8px_rgba(0,0,0,0.1)]"
+                    : "min-h-9 cursor-pointer rounded-full px-4 py-1 text-sm font-medium text-ink-muted hover:text-ink"
                 }
               >
                 近 {days} 天
