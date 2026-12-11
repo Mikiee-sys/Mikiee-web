@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
-import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
+import { OpticalBackLink } from "@/shared/components/optical-back-link";
+import { labels, primaryButtonClass, quietLinkClass, trackOpticalGlare } from "@/shared/content/ui";
 import {
   AreaLesionList,
   FaceAreaGrid,
@@ -43,9 +44,9 @@ import { useDailySkinLog } from "./daily-log-provider";
 import { SkinBackButton } from "../../shared/skin-back-button";
 
 const chipIdleClass =
-  "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-line bg-cream px-3.5 py-1.5 text-sm font-bold text-ink hover:border-purple";
+  "optical-glass-btn inline-flex min-h-9 cursor-pointer items-center justify-center px-3.5 py-1.5 text-sm font-medium text-ink";
 const chipActiveClass =
-  "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border-2 border-purple bg-chip px-3.5 py-1.5 text-sm font-bold text-purple";
+  "inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full bg-mist px-3.5 py-1.5 text-sm font-semibold text-primary ring-1 ring-primary/35 shadow-[0_2px_8px_rgba(0,102,204,0.12),inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 active:scale-[0.96]";
 
 function MultiChipGroup({
   legend,
@@ -284,34 +285,28 @@ export function DailySkinWorkbench() {
       <a className="skip-link" href="#daily-skin-main">
         {labels.skip}
       </a>
-      <header className="sticky top-0 z-30 border-b border-line bg-cream">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 sm:px-8">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center gap-2 font-bold text-purple"
-          >
-            <span aria-hidden="true" className="size-2.5 bg-yellow" />
-            <span>返回首页</span>
-          </Link>
+      <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-canvas/75 backdrop-blur-2xl backdrop-saturate-180 shadow-[inset_0_-1px_0_rgba(255,255,255,0.6)]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-2.5 sm:px-8">
+          <OpticalBackLink href="/" label="返回首页" />
           <nav
             aria-label="站内页面导航"
-            className="flex flex-wrap items-center gap-1 sm:gap-2"
+            className="flex flex-wrap items-center gap-1.5"
           >
             <Link
               href="/skin"
-              className="inline-flex min-h-11 items-center rounded-full bg-chip px-3 font-bold text-purple"
+              className="inline-flex min-h-9 items-center rounded-full bg-mist px-3.5 text-sm font-semibold text-primary ring-1 ring-primary/15"
             >
               皮肤管理
             </Link>
             <Link
               href="/checkin"
-              className="inline-flex min-h-11 items-center rounded-full px-3 font-bold text-ink hover:bg-chip"
+              className="inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium text-ink-muted transition-colors hover:bg-black/[0.045] hover:text-ink"
             >
               日常生活
             </Link>
             <Link
               href="/community"
-              className="inline-flex min-h-11 items-center rounded-full px-3 font-bold text-ink hover:bg-chip"
+              className="inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium text-ink-muted transition-colors hover:bg-black/[0.045] hover:text-ink"
             >
               社区分享
             </Link>
@@ -322,7 +317,7 @@ export function DailySkinWorkbench() {
       <main
         id="daily-skin-main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10"
+        className="apple-enter mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10"
       >
         <section aria-labelledby="daily-skin-heading">
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -343,20 +338,20 @@ export function DailySkinWorkbench() {
 
           {/* Date switcher bar */}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-line bg-paper p-1.5">
+            <div className="liquid-pagination gap-1.5">
               <button
                 type="button"
                 onClick={() => {
                   setSelectedDate((prev) => shiftIsoDate(prev, -1));
                   setCarryNotice(null);
                 }}
-                className="min-h-10 cursor-pointer rounded-full px-3 text-sm font-bold text-ink hover:bg-chip hover:text-purple"
+                className="min-h-9 cursor-pointer rounded-full px-3 text-sm font-medium text-ink-muted transition-colors hover:text-ink"
               >
                 &lt; 前一天
               </button>
               <span
                 data-selected-date={selectedDate}
-                className="inline-flex min-h-10 items-center rounded-full bg-purple px-4 text-sm font-bold text-cream"
+                className="inline-flex min-h-9 items-center rounded-full bg-surface px-4 text-sm font-semibold tabular-nums text-ink shadow-[0_2px_8px_rgba(0,0,0,0.1)]"
               >
                 {formatChineseDate(selectedDate)}
                 {selectedDate === DEFAULT_TODAY_ISO ? " · 今天" : ""}
@@ -367,13 +362,13 @@ export function DailySkinWorkbench() {
                   setSelectedDate((prev) => shiftIsoDate(prev, 1));
                   setCarryNotice(null);
                 }}
-                className="min-h-10 cursor-pointer rounded-full px-3 text-sm font-bold text-ink hover:bg-chip hover:text-purple"
+                className="min-h-9 cursor-pointer rounded-full px-3 text-sm font-medium text-ink-muted transition-colors hover:text-ink"
               >
                 后一天 &gt;
               </button>
             </div>
 
-            <span className="rounded-full bg-chip px-3.5 py-1.5 text-sm font-bold text-purple">
+            <span className="rounded-full bg-mist px-3.5 py-1.5 text-sm font-semibold tabular-nums text-primary ring-1 ring-primary/15">
               当日已记 {day.entries.length} 笔时段调查 · 区域明确记录{" "}
               {cellStats.counted} 格
             </span>
@@ -385,7 +380,7 @@ export function DailySkinWorkbench() {
           {/* LEFT COLUMN: 5-Zone Lesion Self-Check */}
           <section
             aria-labelledby="daily-area-heading"
-            className="rounded-lg border border-line bg-paper p-5 sm:p-6"
+            className="rounded-2xl bg-surface p-5 ring-1 ring-black/[0.05] shadow-[0_1px_3px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.03)] sm:p-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 id="daily-area-heading" className="text-2xl leading-snug">
@@ -394,9 +389,10 @@ export function DailySkinWorkbench() {
               <button
                 type="button"
                 onClick={handleCarryOver}
-                className="inline-flex min-h-10 cursor-pointer items-center rounded-md border border-purple bg-cream px-3 py-1.5 text-sm font-bold text-purple hover:bg-chip"
+                onPointerMove={trackOpticalGlare}
+                className="optical-glass-btn inline-flex min-h-9 cursor-pointer items-center px-3.5 py-1.5 text-sm font-medium text-primary"
               >
-                沿用上次记录微调
+                <span>沿用上次记录微调</span>
               </button>
             </div>
 
@@ -494,14 +490,14 @@ export function DailySkinWorkbench() {
             {formOpen ? (
               <div
                 aria-label="分时段皮肤调查表单"
-                className="rounded-lg border-2 border-purple bg-paper p-5 sm:p-6"
+                className="rounded-2xl bg-surface p-5 ring-1 ring-primary/25 shadow-[0_2px_6px_rgba(0,0,0,0.04),0_12px_28px_rgba(0,102,204,0.06)] sm:p-6"
               >
                 {/* Time & Period Selector */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] pb-4">
                   <div className="flex items-center gap-2">
                     <label
                       htmlFor={timeInputId}
-                      className="text-sm font-bold text-purple"
+                      className="text-sm font-semibold text-primary"
                     >
                       时间
                     </label>
@@ -517,13 +513,13 @@ export function DailySkinWorkbench() {
                           slot: inferTimeSlot(nextTime),
                         }));
                       }}
-                      className="min-h-10 rounded-md border border-line bg-cream px-3 py-1 text-base font-bold text-ink"
+                      className="min-h-10 rounded-full border border-black/[0.08] bg-canvas px-3.5 py-1 text-base font-semibold tabular-nums text-ink"
                     />
                   </div>
                   <div
                     role="group"
                     aria-label="选择时段"
-                    className="flex flex-wrap gap-1.5"
+                    className="liquid-pagination gap-1"
                   >
                     {TIME_SLOT_OPTIONS.map((item) => (
                       <button
@@ -535,8 +531,8 @@ export function DailySkinWorkbench() {
                         }
                         className={
                           form.slot === item.id
-                            ? "min-h-9 cursor-pointer rounded-full bg-purple px-3.5 py-1 text-sm font-bold text-cream"
-                            : "min-h-9 cursor-pointer rounded-full border border-line bg-cream px-3.5 py-1 text-sm font-bold text-ink hover:border-purple"
+                            ? "min-h-9 cursor-pointer rounded-full bg-surface px-3.5 py-1 text-sm font-semibold text-ink shadow-[0_2px_8px_rgba(0,0,0,0.1)]"
+                            : "min-h-9 cursor-pointer rounded-full px-3.5 py-1 text-sm font-medium text-ink-muted hover:text-ink"
                         }
                       >
                         {item.label}

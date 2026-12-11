@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { trackOpticalGlare } from "@/shared/content/ui";
 import {
   RANGE_LEVELS,
   applyMinus,
@@ -23,7 +24,7 @@ export function LesionMark({ id }: { id: LesionId }) {
   if (id === "closed") {
     return (
       <svg aria-hidden="true" viewBox="0 0 24 24" className={common}>
-        <circle cx="12" cy="12" r="5" fill="none" stroke="var(--color-purple)" strokeWidth="2" />
+        <circle cx="12" cy="12" r="5" fill="none" stroke="var(--color-primary)" strokeWidth="2" />
       </svg>
     );
   }
@@ -37,23 +38,23 @@ export function LesionMark({ id }: { id: LesionId }) {
   if (id === "red") {
     return (
       <svg aria-hidden="true" viewBox="0 0 24 24" className={common}>
-        <circle cx="12" cy="12" r="6" fill="none" stroke="var(--color-purple)" strokeWidth="2" />
-        <circle cx="12" cy="12" r="2" fill="var(--color-yellow)" />
+        <circle cx="12" cy="12" r="6" fill="none" stroke="var(--color-primary)" strokeWidth="2" />
+        <circle cx="12" cy="12" r="2" fill="var(--color-accent)" />
       </svg>
     );
   }
   if (id === "pustule") {
     return (
       <svg aria-hidden="true" viewBox="0 0 24 24" className={common}>
-        <circle cx="12" cy="12" r="6" fill="var(--color-chip)" stroke="var(--color-purple)" strokeWidth="2" />
-        <circle cx="12" cy="12" r="2" fill="var(--color-paper)" stroke="var(--color-purple)" />
+        <circle cx="12" cy="12" r="6" fill="var(--color-mist)" stroke="var(--color-primary)" strokeWidth="2" />
+        <circle cx="12" cy="12" r="2" fill="var(--color-surface)" stroke="var(--color-primary)" />
       </svg>
     );
   }
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className={common}>
-      <circle cx="12" cy="12" r="7" fill="none" stroke="var(--color-purple)" strokeWidth="2" />
-      <circle cx="12" cy="12" r="4" fill="none" stroke="var(--color-purple)" strokeWidth="2" />
+      <circle cx="12" cy="12" r="7" fill="none" stroke="var(--color-primary)" strokeWidth="2" />
+      <circle cx="12" cy="12" r="4" fill="none" stroke="var(--color-primary)" strokeWidth="2" />
     </svg>
   );
 }
@@ -74,16 +75,20 @@ export function AreaButton({
     <button
       type="button"
       aria-pressed={selected}
+      onPointerMove={trackOpticalGlare}
       className={
         selected
-          ? "flex min-h-16 w-full min-w-0 cursor-pointer flex-col items-center justify-center rounded-md border-2 border-purple bg-chip px-2 py-2 text-purple"
-          : "flex min-h-16 w-full min-w-0 cursor-pointer flex-col items-center justify-center rounded-md border border-line bg-paper px-2 py-2 text-ink hover:border-purple"
+          ? "flex min-h-14 w-full min-w-0 cursor-pointer flex-col items-center justify-center rounded-2xl bg-primary px-2.5 py-2 text-surface shadow-[0_2px_10px_rgba(0,102,204,0.24)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-[0.96]"
+          : "optical-glass-btn flex min-h-14 w-full min-w-0 cursor-pointer flex-col items-center justify-center rounded-2xl px-2.5 py-2 text-ink"
       }
       onClick={() => onSelect(id)}
     >
-      <span aria-hidden="true" className="mb-1 h-1 w-6 bg-yellow" />
-      <span className="text-base font-bold leading-snug">{area.label}</span>
-      {side ? <span className="text-xs leading-snug">{side}</span> : null}
+      <span className="text-[0.9375rem] font-semibold leading-snug">{area.label}</span>
+      {side ? (
+        <span className={`text-[11px] leading-snug ${selected ? "text-surface/80" : "text-ink-muted"}`}>
+          {side}
+        </span>
+      ) : null}
     </button>
   );
 }
@@ -96,7 +101,7 @@ export function FaceAreaGrid({
   onSelect: (id: AreaId) => void;
 }) {
   return (
-    <div className="mx-auto grid w-full max-w-md grid-cols-3 gap-2">
+    <div className="mx-auto grid w-full max-w-md grid-cols-3 gap-2.5">
       <span />
       <AreaButton id="forehead" selected={selectedAreaId === "forehead"} onSelect={onSelect} />
       <span />
@@ -142,7 +147,7 @@ export function LesionCellCard({
 
   return (
     <div
-      className="min-w-0 rounded-lg border border-line bg-paper p-3"
+      className="min-w-0 rounded-2xl bg-surface p-4 ring-1 ring-black/[0.05] shadow-[0_1px_3px_rgba(0,0,0,0.03),0_6px_18px_rgba(0,0,0,0.02)]"
       data-record-cell={`${areaLabel}:${lesionLabel}`}
       data-input-mode={inputMode}
       data-status={cell.kind}
@@ -150,7 +155,7 @@ export function LesionCellCard({
     >
       <div className="flex flex-wrap items-center gap-2">
         <LesionMark id={lesionId} />
-        <span className="font-bold text-ink" id={`${inputId}-name`}>
+        <span className="font-semibold text-ink" id={`${inputId}-name`}>
           {lesionLabel}
         </span>
         <button
@@ -159,11 +164,15 @@ export function LesionCellCard({
           aria-controls={hintId}
           aria-label={`查看${lesionLabel}形态说明`}
           onClick={() => setHintOpen((prev) => !prev)}
-          className="inline-grid size-7 shrink-0 cursor-pointer place-items-center rounded-full border border-line bg-cream text-sm font-bold text-purple hover:border-purple"
+          onPointerMove={trackOpticalGlare}
+          className="optical-glass-orb inline-grid size-7 shrink-0 cursor-pointer place-items-center text-xs font-semibold text-primary"
         >
-          ?
+          <span>?</span>
         </button>
-        <span id={statusId} className="ml-auto text-sm font-bold text-purple sm:text-base">
+        <span
+          id={statusId}
+          className="ml-auto rounded-full bg-mist px-2.5 py-0.5 text-xs font-semibold tabular-nums text-primary"
+        >
           {status}
         </span>
       </div>
@@ -171,7 +180,7 @@ export function LesionCellCard({
       {hintOpen ? (
         <p
           id={hintId}
-          className="mt-2 rounded-md bg-cream px-3 py-2 text-sm leading-relaxed text-ink"
+          className="mt-2.5 rounded-xl bg-canvas px-3.5 py-2.5 text-[0.875rem] leading-relaxed text-ink-muted"
         >
           {description}
         </p>
@@ -193,14 +202,15 @@ export function LesionCellCard({
                 aria-pressed={active}
                 aria-label={`${areaLabel}${lesionLabel}${opt.label}`}
                 title={opt.hint}
+                onPointerMove={trackOpticalGlare}
                 onClick={() => onChange(applyRange(cell, opt.id))}
                 className={
                   active
-                    ? "inline-flex min-h-11 cursor-pointer items-center rounded-md border-2 border-purple bg-chip px-3.5 py-1.5 text-base font-bold text-purple"
-                    : "inline-flex min-h-11 cursor-pointer items-center rounded-md border border-line bg-cream px-3.5 py-1.5 text-base font-bold text-ink hover:border-purple"
+                    ? "inline-flex min-h-10 cursor-pointer items-center rounded-full bg-mist px-4 py-1.5 text-[0.9375rem] font-semibold text-primary ring-1 ring-primary/35 shadow-[0_2px_8px_rgba(0,102,204,0.12),inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 active:scale-[0.96]"
+                    : "optical-glass-btn inline-flex min-h-10 cursor-pointer items-center px-4 py-1.5 text-[0.9375rem] font-medium text-ink"
                 }
               >
-                {opt.label}
+                <span>{opt.label}</span>
               </button>
             );
           })}
@@ -208,61 +218,65 @@ export function LesionCellCard({
             type="button"
             aria-pressed={cell.kind === "uncertain"}
             aria-label={`${areaLabel}${lesionLabel}不确定`}
+            onPointerMove={trackOpticalGlare}
             className={
               cell.kind === "uncertain"
-                ? "inline-flex min-h-11 cursor-pointer items-center rounded-md border-2 border-purple bg-yellow px-3 py-1.5 text-base font-bold text-purple"
-                : "inline-flex min-h-11 cursor-pointer items-center rounded-md bg-chip px-3 py-1.5 text-base font-bold text-ink hover:text-purple"
+                ? "inline-flex min-h-10 cursor-pointer items-center rounded-full bg-accent-soft px-3.5 py-1.5 text-[0.9375rem] font-semibold text-ink ring-1 ring-accent/40 shadow-soft transition-all duration-200 active:scale-[0.96]"
+                : "optical-glass-btn inline-flex min-h-10 cursor-pointer items-center px-3.5 py-1.5 text-[0.9375rem] font-medium text-ink-muted"
             }
             onClick={() => onChange(toggleUncertain(cell))}
           >
-            不确定
+            <span>不确定</span>
           </button>
         </div>
       ) : (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-md bg-purple text-2xl font-bold text-cream hover:bg-purple-deep"
-            aria-label={`${areaLabel}${lesionLabel}减少`}
-            onClick={() => onChange(applyMinus(cell))}
-          >
-            −
-          </button>
-          <input
-            id={inputId}
-            aria-labelledby={`${inputId}-name`}
-            aria-describedby={statusId}
-            inputMode="numeric"
-            autoComplete="off"
-            enterKeyHint="done"
-            placeholder={cell.kind === "uncertain" ? "不确定" : "未填"}
-            value={cellInputValue(cell)}
-            onChange={(event) => {
-              const next = applyTyped(event.target.value);
-              if (next) onChange(next);
-            }}
-            className="h-12 w-20 min-w-0 rounded-md border border-line bg-cream text-center text-2xl font-bold text-ink"
-          />
-          <button
-            type="button"
-            className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-md bg-purple text-2xl font-bold text-cream hover:bg-purple-deep"
-            aria-label={`${areaLabel}${lesionLabel}增加`}
-            onClick={() => onChange(applyPlus(cell))}
-          >
-            +
-          </button>
+        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+          <div className="liquid-stepper-track gap-1">
+            <button
+              type="button"
+              className="liquid-glass-bead grid size-10 shrink-0 cursor-pointer place-items-center text-xl font-medium text-ink"
+              aria-label={`${areaLabel}${lesionLabel}减少`}
+              onClick={() => onChange(applyMinus(cell))}
+            >
+              <span>−</span>
+            </button>
+            <input
+              id={inputId}
+              aria-labelledby={`${inputId}-name`}
+              aria-describedby={statusId}
+              inputMode="numeric"
+              autoComplete="off"
+              enterKeyHint="done"
+              placeholder={cell.kind === "uncertain" ? "不确定" : "未填"}
+              value={cellInputValue(cell)}
+              onChange={(event) => {
+                const next = applyTyped(event.target.value);
+                if (next) onChange(next);
+              }}
+              className="h-10 w-16 min-w-0 bg-transparent text-center text-lg font-semibold tabular-nums text-ink placeholder:text-xs placeholder:font-normal placeholder:text-ink-muted"
+            />
+            <button
+              type="button"
+              className="liquid-glass-bead grid size-10 shrink-0 cursor-pointer place-items-center text-xl font-medium text-primary"
+              aria-label={`${areaLabel}${lesionLabel}增加`}
+              onClick={() => onChange(applyPlus(cell))}
+            >
+              <span>+</span>
+            </button>
+          </div>
           <button
             type="button"
             aria-pressed={cell.kind === "uncertain"}
             aria-label={`${areaLabel}${lesionLabel}不确定`}
+            onPointerMove={trackOpticalGlare}
             className={
               cell.kind === "uncertain"
-                ? "inline-flex min-h-12 cursor-pointer items-center rounded-md border-2 border-purple bg-yellow px-3 font-bold text-purple"
-                : "inline-flex min-h-12 cursor-pointer items-center rounded-md bg-chip px-3 font-bold text-ink hover:text-purple"
+                ? "inline-flex min-h-10 cursor-pointer items-center rounded-full bg-accent-soft px-3.5 text-[0.9375rem] font-semibold text-ink ring-1 ring-accent/40 shadow-soft transition-all duration-200 active:scale-[0.96]"
+                : "optical-glass-btn inline-flex min-h-10 cursor-pointer items-center px-3.5 text-[0.9375rem] font-medium text-ink-muted"
             }
             onClick={() => onChange(toggleUncertain(cell))}
           >
-            不确定
+            <span>不确定</span>
           </button>
         </div>
       )}

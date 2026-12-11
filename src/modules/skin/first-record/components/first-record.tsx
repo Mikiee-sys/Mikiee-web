@@ -17,6 +17,7 @@ import {
 import { AreaLesionList, FaceAreaGrid } from "./area-lesion-controls";
 import { useRecordDraft, type LocalPhoto } from "./record-draft";
 import { SkinBackButton } from "../../shared/skin-back-button";
+import { OpticalBackLink } from "@/shared/components/optical-back-link";
 import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 
 const lossNote =
@@ -79,34 +80,28 @@ export function FirstRecord() {
       <a className="skip-link" href="#record-main">
         {labels.skip}
       </a>
-      <header className="sticky top-0 z-30 border-b border-line bg-cream">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 sm:px-8">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center gap-2 font-bold text-purple"
-          >
-            <span aria-hidden="true" className="size-2.5 bg-yellow" />
-            <span>返回首页</span>
-          </Link>
+      <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-canvas/75 backdrop-blur-2xl backdrop-saturate-180 shadow-[inset_0_-1px_0_rgba(255,255,255,0.6)]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-2.5 sm:px-8">
+          <OpticalBackLink href="/" label="返回首页" />
           <nav
             aria-label="站内页面导航"
-            className="flex flex-wrap items-center gap-1 sm:gap-2"
+            className="flex flex-wrap items-center gap-1.5"
           >
             <Link
               href="/skin"
-              className="inline-flex min-h-11 items-center rounded-full bg-chip px-3 font-bold text-purple"
+              className="inline-flex min-h-9 items-center rounded-full bg-mist px-3.5 text-sm font-semibold text-primary ring-1 ring-primary/15"
             >
               皮肤管理
             </Link>
             <Link
               href="/checkin"
-              className="inline-flex min-h-11 items-center rounded-full px-3 font-bold text-ink hover:bg-chip"
+              className="inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium text-ink-muted transition-colors hover:bg-black/[0.045] hover:text-ink"
             >
               日常生活
             </Link>
             <Link
               href="/community"
-              className="inline-flex min-h-11 items-center rounded-full px-3 font-bold text-ink hover:bg-chip"
+              className="inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium text-ink-muted transition-colors hover:bg-black/[0.045] hover:text-ink"
             >
               社区分享
             </Link>
@@ -116,7 +111,7 @@ export function FirstRecord() {
       <main
         id="record-main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-6xl min-w-0 px-5 py-8 sm:px-8 [overflow-anchor:none]"
+        className="apple-enter mx-auto w-full max-w-6xl min-w-0 px-5 py-8 sm:px-8 [overflow-anchor:none]"
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <h1 className="max-w-[12em] text-[clamp(1.7rem,4.2vw,3rem)] leading-snug">
