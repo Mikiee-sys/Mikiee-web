@@ -260,51 +260,51 @@ function LiquidCountTrack({
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
-  const countGroupRef = useRef<HTMLDivElement>(null);
-  const uncertainRef = useRef<HTMLButtonElement>(null);
   const hadActiveRef = useRef(false);
 
-  const activeKind =
+  const currentVal = cell.kind === "count" ? cell.value : null;
+  const quickNumbers =
+    currentVal != null && currentVal > 5
+      ? [0, 1, 2, 3, 4, currentVal]
+      : [0, 1, 2, 3, 4, 5];
+
+  const activeKey =
     cell.kind === "count"
-      ? "count"
+      ? `num-${cell.value}`
       : cell.kind === "uncertain"
         ? "uncertain"
         : null;
 
-  const syncPill = useCallback(
-    (instant: boolean) => {
-      const pill = pillRef.current;
-      if (!pill) return;
-      const targetEl =
-        activeKind === "count"
-          ? countGroupRef.current
-          : activeKind === "uncertain"
-            ? uncertainRef.current
-            : null;
+  const syncPill = useCallback((instant: boolean) => {
+    const track = trackRef.current;
+    const pill = pillRef.current;
+    if (!track || !pill) return;
 
-      if (!targetEl) {
-        pill.style.opacity = "0";
-        hadActiveRef.current = false;
-        return;
-      }
+    const activeBtn = track.querySelector<HTMLButtonElement>(
+      ".liquid-pagination__btn.is-active",
+    );
 
-      const shouldSnap = instant || !hadActiveRef.current;
-      if (shouldSnap) pill.style.transition = "none";
-      pill.style.width = `${targetEl.offsetWidth}px`;
-      pill.style.transform = `translateX(${targetEl.offsetLeft}px)`;
-      pill.style.opacity = "1";
-      if (shouldSnap) {
-        pill.getBoundingClientRect();
-        pill.style.transition = "";
-      }
-      hadActiveRef.current = true;
-    },
-    [activeKind],
-  );
+    if (!activeBtn) {
+      pill.style.opacity = "0";
+      hadActiveRef.current = false;
+      return;
+    }
+
+    const shouldSnap = instant || !hadActiveRef.current;
+    if (shouldSnap) pill.style.transition = "none";
+    pill.style.width = `${activeBtn.offsetWidth}px`;
+    pill.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+    pill.style.opacity = "1";
+    if (shouldSnap) {
+      pill.getBoundingClientRect();
+      pill.style.transition = "";
+    }
+    hadActiveRef.current = true;
+  }, []);
 
   useLayoutEffect(() => {
     syncPill(false);
-  }, [syncPill]);
+  }, [activeKey, syncPill]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -323,8 +323,8 @@ function LiquidCountTrack({
   }, [syncPill]);
 
   return (
-    <div className="mt-3">
-      <div ref={trackRef} className="liquid-pagination max-w-full gap-1">
+    <div className="mt-3 flex flex-wrap items-center gap-2.5">
+      <div ref={trackRef} className="liquid-pagination max-w-full flex-wrap">
         <span
           ref={pillRef}
           aria-hidden="true"
@@ -332,54 +332,75 @@ function LiquidCountTrack({
           style={{ opacity: 0 }}
         />
 
-        <div
-          ref={countGroupRef}
-          className="relative z-2 inline-flex items-center"
+        <button
+          type="button"
+          className="liquid-pagination__btn"
+          aria-label={`${areaLabel}${lesionLabel}减少`}
+          onClick={() => onChange(applyMinus(cell))}
         >
-          <button
-            type="button"
-            className="liquid-pagination__btn px-2.5 text-lg"
-            aria-label={`${areaLabel}${lesionLabel}减少`}
-            onClick={() => onChange(applyMinus(cell))}
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           >
-            −
-          </button>
-          <input
-            id={inputId}
-            aria-labelledby={`${inputId}-name`}
-            aria-describedby={statusId}
-            inputMode="numeric"
-            autoComplete="off"
-            enterKeyHint="done"
-            placeholder={cell.kind === "uncertain" ? "—" : "未填"}
-            value={cellInputValue(cell)}
-            onChange={(event) => {
-              const next = applyTyped(event.target.value);
-              if (next) onChange(next);
-            }}
-            className="h-9 w-14 min-w-0 bg-transparent text-center text-base font-semibold tabular-nums text-ink placeholder:text-xs placeholder:font-normal placeholder:text-ink-muted"
-          />
-          <button
-            type="button"
-            className="liquid-pagination__btn px-2.5 text-lg"
-            aria-label={`${areaLabel}${lesionLabel}增加`}
-            onClick={() => onChange(applyPlus(cell))}
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+
+        {quickNumbers.map((num) => {
+          const active = currentVal === num;
+          return (
+            <button
+              key={num}
+              type="button"
+              aria-pressed={active}
+              className={`liquid-pagination__btn ${
+                active ? "is-active" : ""
+              }`.trim()}
+              onClick={() => onChange({ kind: "count", value: num })}
+            >
+              {num}
+            </button>
+          );
+        })}
+
+        <button
+          type="button"
+          className="liquid-pagination__btn"
+          aria-label={`${areaLabel}${lesionLabel}增加`}
+          onClick={() => onChange(applyPlus(cell))}
+        >
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           >
-            +
-          </button>
-        </div>
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
 
         <span
           aria-hidden="true"
-          className="relative z-2 mx-0.5 h-5 w-px bg-black/[0.08]"
+          className="relative z-2 mx-0.5 h-4 w-px bg-black/[0.12]"
         />
 
         <button
-          ref={uncertainRef}
           type="button"
           aria-pressed={cell.kind === "uncertain"}
           aria-label={`${areaLabel}${lesionLabel}不确定`}
-          className={`liquid-pagination__btn px-3.5 ${
+          className={`liquid-pagination__btn px-3 ${
             cell.kind === "uncertain" ? "is-active" : ""
           }`.trim()}
           onClick={() => onChange(toggleUncertain(cell))}
@@ -387,6 +408,22 @@ function LiquidCountTrack({
           不确定
         </button>
       </div>
+
+      <input
+        id={inputId}
+        aria-labelledby={`${inputId}-name`}
+        aria-describedby={statusId}
+        inputMode="numeric"
+        autoComplete="off"
+        enterKeyHint="done"
+        placeholder="手输"
+        value={cellInputValue(cell)}
+        onChange={(event) => {
+          const next = applyTyped(event.target.value);
+          if (next) onChange(next);
+        }}
+        className="h-10 w-16 min-w-0 rounded-full border border-black/[0.08] bg-canvas/90 text-center text-sm font-semibold tabular-nums text-ink shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] placeholder:text-xs placeholder:font-normal placeholder:text-ink-muted focus:border-primary focus:bg-surface"
+      />
     </div>
   );
 }
