@@ -1,5 +1,7 @@
 /** Anti-anxiety peer community copy, seed stories, and pure helpers. */
 
+import { MOOD_LABEL, type CheckinRecord } from "@/modules/daily";
+
 export type CommunityTopic =
   | "plateau"
   | "pitfall"
@@ -33,8 +35,33 @@ export interface CommunityReply {
   timeLabel: string;
 }
 
+export interface CommunityAuthorProfile {
+  id: string;
+  displayName: string;
+  initial: string;
+  initialFollowers: number;
+}
+
+/** Reserved media attachment schema for future image + frosted blur support. */
+export interface CommunityPostMedia {
+  id: string;
+  alt: string;
+  previewUrl?: string;
+  blurredByDefault: boolean;
+}
+
+export interface CheckinCardSnapshot {
+  totalDays: number;
+  dateLabel: string;
+  sleepText: string;
+  exerciseText: string;
+  moodText: string;
+}
+
 export interface CommunityPost {
   id: string;
+  /** Present for named peer authors eligible for follow/follower sync; omitted for pure anonymous or self posts. */
+  authorId?: string;
   author: string;
   identityMode: IdentityMode;
   isMine?: boolean;
@@ -44,10 +71,42 @@ export interface CommunityPost {
   body: string[];
   contextTags: SkinContextTag[];
   checkinSummary?: string;
+  /** Reserved for future photo attachments with default frosted-glass blur. */
+  media?: CommunityPostMedia[];
   timeLabel: string;
   reactions: Record<ReactionKey, number>;
   myReactions: ReactionKey[];
   replies: CommunityReply[];
+}
+
+export const COMMUNITY_AUTHORS: CommunityAuthorProfile[] = [
+  {
+    id: "pear",
+    displayName: "匿名同行者 · 梨子",
+    initial: "梨",
+    initialFollowers: 24,
+  },
+  {
+    id: "zhou",
+    displayName: "记录中的小周",
+    initial: "周",
+    initialFollowers: 31,
+  },
+  {
+    id: "ashu",
+    displayName: "阿树",
+    initial: "树",
+    initialFollowers: 19,
+  },
+];
+
+export const INITIAL_FOLLOWED_AUTHOR_IDS: string[] = ["pear", "zhou"];
+
+export function findCommunityAuthor(
+  authorId: string | null | undefined,
+): CommunityAuthorProfile | undefined {
+  if (!authorId) return undefined;
+  return COMMUNITY_AUTHORS.find((author) => author.id === authorId);
 }
 
 export const TOPIC_ITEMS: {
@@ -197,6 +256,7 @@ export const COMMUNITY_PACT = [
 export const SEED_POSTS: CommunityPost[] = [
   {
     id: "seed-plateau-1",
+    authorId: "pear",
     author: "匿名同行者 · 梨子",
     identityMode: "nickname",
     topic: "plateau",
@@ -254,6 +314,7 @@ export const SEED_POSTS: CommunityPost[] = [
   },
   {
     id: "seed-medical-3",
+    authorId: "zhou",
     author: "记录中的小周",
     identityMode: "nickname",
     topic: "medical",
@@ -297,6 +358,7 @@ export const SEED_POSTS: CommunityPost[] = [
   },
   {
     id: "seed-progress-5",
+    authorId: "ashu",
     author: "阿树",
     identityMode: "nickname",
     topic: "gentle_progress",
@@ -327,8 +389,12 @@ export function filterPosts(
   posts: CommunityPost[],
   topic: TopicFilter,
   comfortOnly: boolean,
+  authorId: string | null = null,
 ): CommunityPost[] {
   return posts.filter((post) => {
+    if (authorId && post.authorId !== authorId) {
+      return false;
+    }
     if (comfortOnly && post.topic === "gentle_progress") {
       return false;
     }
@@ -337,4 +403,80 @@ export function filterPosts(
     }
     return true;
   });
+}
+
+function formatMonthDay(localDate: string): string {
+  const [, month, day] = localDate.split("-");
+  const m = Number(month);
+  const d = Number(day);
+  if (!Number.isFinite(m) || !Number.isFinite(d)) return localDate;
+  return `${m} 月 ${d} 日`;
+}
+
+/** Formats the latest session check-in into explicit three-state rows (missing !== 0). */
+export function buildLatestCheckinSnapshot(
+  records: CheckinRecord[],
+): CheckinCardSnapshot | null {
+  const latest = records[records.length - 1];
+  if (!latest) return null;
+
+  let sleepText = "本次未填";
+  if (latest.sleep) {
+    const mins =
+      latest.sleep.minutes > 0 ? ` ${latest.sleep.minutes} 分` : "";
+    sleepText = `${latest.sleep.hours} 小时${mins}`;
+  }
+
+  let exerciseText = "本次未填";
+  if (latest.exercise) {
+    if (latest.exercise.status === "yes") {
+      const total = latest.exercise.items.reduce(
+        (sum, item) => sum + item.minutes,
+        0,
+      );
+      exerciseText = total > 0 ? `有运动（${total} 分钟）` : "有运动";
+    } else if (latest.exercise.status === "no") {
+      exerciseText = "当天未运动";
+    } else if (latest.exercise.status === "unclear") {
+      exerciseText = "说不清";
+    }
+  }
+
+  let moodText = "本次未填";
+  if (latest.mood) {
+    if (latest.mood.tags.length > 0) {
+      moodText = latest.mood.tags.map((tag) => MOOD_LABEL[tag]).join("、");
+    } else if (latest.mood.unclear) {
+      moodText = "暂时说不清";
+    } else if (latest.mood.declined) {
+      moodText = "暂不回答";
+    }
+  }
+
+  return {
+    totalDays: records.length,
+    dateLabel: formatMonthDay(latest.localDate),
+    sleepText,
+    exerciseText,
+    moodText,
+  };
+}
+
+/** Formats the latest session check-in into an optional single-line note for a new post. */
+export function formatCheckinInlineSummary(
+  records: CheckinRecord[],
+): string | null {
+  const snapshot = buildLatestCheckinSnapshot(records);
+  if (!snapshot) return null;
+  const parts: string[] = [snapshot.dateLabel];
+  if (snapshot.sleepText !== "本次未填") {
+    parts.push(`睡眠 ${snapshot.sleepText}`);
+  }
+  if (snapshot.exerciseText !== "本次未填") {
+    parts.push(`运动：${snapshot.exerciseText}`);
+  }
+  if (snapshot.moodText !== "本次未填") {
+    parts.push(`心情：${snapshot.moodText}`);
+  }
+  return `来自本次访问自选打卡：${parts.join(" · ")}`;
 }

@@ -11,74 +11,36 @@ import { OpenPreviewButton } from "@/modules/skin";
 import { SiteFooter, SiteHeader } from "@/shared/components/site-shell";
 import { useCommunitySession } from "./community-session";
 import {
+  CommunityFloatingDock,
+  type CommunityDrawerTab,
+} from "./community-floating-dock";
+import { CommunityDrawer } from "./community-drawer";
+import {
   COMMUNITY_PACT,
-  CONTEXT_TAG_OPTIONS,
   NATURE_META,
   QUICK_REPLIES,
   REACTION_META,
   TOPIC_ITEMS,
-  WRITING_PROMPTS,
   filterPosts,
+  findCommunityAuthor,
   type CommunityPost,
-  type CommunityTopic,
-  type IdentityMode,
-  type PostNature,
-  type SkinContextTag,
 } from "../lib/community";
-import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 
 const chipClass =
   "inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line bg-surface px-4 py-2 text-left text-sm leading-snug text-ink shadow-soft transition-colors hover:border-primary/50";
 const chipSelectedClass =
   "inline-flex min-h-11 cursor-pointer items-center rounded-full border border-primary bg-mist px-4 py-2 text-left text-sm font-bold leading-snug text-primary shadow-soft";
 
-const COMPOSE_TOPICS = TOPIC_ITEMS.filter(
-  (item): item is { id: CommunityTopic; label: string; description: string } =>
-    item.id !== "all",
-);
-
-const NATURE_OPTIONS: { id: PostNature; label: string }[] = [
-  { id: "life_note", label: "个人生活记录" },
-  { id: "skincare_feel", label: "护肤使用感受（非推荐）" },
-  { id: "medical_visit", label: "就医过程记录（非处方建议）" },
-];
-
-function summarizeLatestCheckin(records: CheckinRecord[]): string | null {
-  const latest = records[records.length - 1];
-  if (!latest) return null;
-  const [, month, day] = latest.localDate.split("-");
-  const parts: string[] = [`${Number(month)} 月 ${Number(day)} 日`];
-  if (latest.sleep) {
-    const mins =
-      latest.sleep.minutes > 0 ? ` ${latest.sleep.minutes} 分` : "";
-    parts.push(`睡眠 ${latest.sleep.hours} 小时${mins}`);
-  }
-  if (latest.exercise) {
-    if (latest.exercise.status === "yes") {
-      const total = latest.exercise.items.reduce(
-        (sum, item) => sum + item.minutes,
-        0,
-      );
-      parts.push(`有运动（${total} 分钟）`);
-    } else if (latest.exercise.status === "no") {
-      parts.push("当天未运动");
-    }
-  }
-  if (latest.mood) {
-    if (latest.mood.tags.length > 0) {
-      parts.push(
-        `心情：${latest.mood.tags.map((tag) => MOOD_LABEL[tag]).join("、")}`,
-      );
-    } else if (latest.mood.unclear) {
-      parts.push("心情：暂时说不清");
-    }
-  }
-  return `来自本次访问自选打卡：${parts.join(" · ")}`;
-}
-
 function StoryCard({ post }: { post: CommunityPost }) {
-  const { toggleReaction, deleteMyPost, addReply, deleteMyReply } =
-    useCommunitySession();
+  const {
+    followedAuthorIds,
+    followerCounts,
+    toggleFollow,
+    toggleReaction,
+    deleteMyPost,
+    addReply,
+    deleteMyReply,
+  } = useCommunitySession();
   const [replyOpen, setReplyOpen] = useState(false);
   const [replyAuthor, setReplyAuthor] = useState("");
   const [replyBody, setReplyBody] = useState("");
@@ -89,6 +51,15 @@ function StoryCard({ post }: { post: CommunityPost }) {
   const topicLabel =
     TOPIC_ITEMS.find((item) => item.id === post.topic)?.label ?? "真实经历";
   const natureInfo = NATURE_META[post.nature];
+  const authorProfile = !post.isMine
+    ? findCommunityAuthor(post.authorId)
+    : undefined;
+  const isFollowing = authorProfile
+    ? followedAuthorIds.includes(authorProfile.id)
+    : false;
+  const followerCount = authorProfile
+    ? (followerCounts[authorProfile.id] ?? authorProfile.initialFollowers)
+    : null;
 
   function submitReply() {
     if (!replyBody.trim()) {
@@ -118,11 +89,63 @@ function StoryCard({ post }: { post: CommunityPost }) {
         <span className="text-sm font-bold text-ink">{post.timeLabel}</span>
       </div>
 
-      <h3 className="mt-4 break-words text-[clamp(1.25rem,2.4vw,1.55rem)] leading-snug">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+          {authorProfile ? (
+            <>
+              <span
+                aria-hidden="true"
+                className="grid size-8 shrink-0 place-items-center rounded-full bg-chip text-sm font-bold text-purple"
+              >
+                {authorProfile.initial}
+              </span>
+              <p className="text-sm font-bold text-purple">
+                {post.author}
+                <span className="ml-2 font-normal text-ink">
+                  · 粉丝 {followerCount}
+                </span>
+              </p>
+            </>
+          ) : post.isMine ? (
+            <>
+              <p className="text-sm font-bold text-purple">
+                分享者：{post.author}
+              </p>
+              <span className="rounded-full bg-chip px-2.5 py-0.5 text-xs font-bold text-purple">
+                我的本次分享
+              </span>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-bold text-purple">
+                分享者：{post.author}
+              </p>
+              <span className="rounded-full border border-line bg-cream px-2.5 py-0.5 text-xs font-bold text-ink">
+                匿名分享
+              </span>
+            </>
+          )}
+        </div>
+
+        {authorProfile ? (
+          <button
+            type="button"
+            aria-pressed={isFollowing}
+            onClick={() => toggleFollow(authorProfile.id)}
+            className={
+              isFollowing
+                ? "inline-flex min-h-9 cursor-pointer items-center rounded-md border border-line bg-cream px-3 text-sm font-bold text-ink hover:border-purple hover:text-purple"
+                : "inline-flex min-h-9 cursor-pointer items-center rounded-md border border-purple bg-paper px-3 text-sm font-bold text-purple hover:bg-chip"
+            }
+          >
+            {isFollowing ? "已关注" : "+ 关注"}
+          </button>
+        ) : null}
+      </div>
+
+      <h3 className="mt-3 break-words text-[clamp(1.25rem,2.4vw,1.55rem)] leading-snug">
         {post.title}
       </h3>
-
-      <p className="mt-2 text-sm font-bold text-purple">分享者：{post.author}</p>
 
       {post.contextTags.length > 0 ? (
         <ul
@@ -360,109 +383,43 @@ export function CommunityBoard() {
     posts,
     topicFilter,
     comfortOnly,
+    authorFilter,
     setTopicFilter,
     setComfortOnly,
-    addPost,
+    selectAuthorFilter,
   } = useCommunitySession();
-  const { records } = useCheckinSession();
 
   const [pactOpen, setPactOpen] = useState(false);
-  const [composerOpen, setComposerOpen] = useState(false);
-  const [identityMode, setIdentityMode] = useState<IdentityMode>("anonymous");
-  const [nickname, setNickname] = useState("");
-  const [topic, setTopic] = useState<CommunityTopic>("plateau");
-  const [nature, setNature] = useState<PostNature>("life_note");
-  const [title, setTitle] = useState("");
-  const [bodyText, setBodyText] = useState("");
-  const [selectedTags, setSelectedTags] = useState<SkinContextTag[]>([]);
-  const [attachCheckin, setAttachCheckin] = useState(false);
-  const [formErrors, setFormErrors] = useState<string[]>([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerTab, setDrawerTab] = useState<CommunityDrawerTab>("compose");
   const [publishedNotice, setPublishedNotice] = useState<string | null>(null);
+  const openPreview = useOpenPreview();
 
   const feedHeadingRef = useRef<HTMLHeadingElement>(null);
-  const nickInputId = useId();
-  const titleInputId = useId();
-  const bodyInputId = useId();
-
-  const latestCheckinSummary = useMemo(
-    () => summarizeLatestCheckin(records),
-    [records],
-  );
 
   const visiblePosts = useMemo(
-    () => filterPosts(posts, topicFilter, comfortOnly),
-    [posts, topicFilter, comfortOnly],
+    () => filterPosts(posts, topicFilter, comfortOnly, authorFilter),
+    [posts, topicFilter, comfortOnly, authorFilter],
   );
 
   const activeTopicInfo =
     TOPIC_ITEMS.find((item) => item.id === topicFilter) ?? TOPIC_ITEMS[0];
+  const activeAuthorProfile = findCommunityAuthor(authorFilter);
 
-  function toggleTag(tag: SkinContextTag) {
-    setSelectedTags((prev) =>
-      prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag],
-    );
-  }
-
-  function applyPrompt(index: number) {
-    const prompt = WRITING_PROMPTS[index];
-    if (!prompt) return;
-    setTopic(prompt.topic);
-    setNature(prompt.nature);
-    if (!title.trim()) {
-      setTitle(prompt.titlePlaceholder.replace(/^例如：/, ""));
-    }
-    if (!bodyText.trim()) {
-      setBodyText(prompt.starter);
-    }
-    setFormErrors([]);
-  }
-
-  function handlePublish() {
-    const nextErrors: string[] = [];
-    if (!title.trim()) {
-      nextErrors.push("请填写一个简短的标题，方便同路人了解你的阶段。");
-    }
-    if (!bodyText.trim()) {
-      nextErrors.push("请写下你想分享的真实经历或此刻的感受。");
-    }
-    if (identityMode === "nickname" && !nickname.trim()) {
-      nextErrors.push("选择了使用社区昵称时，请填写一个临时昵称，或改选匿名参与。");
-    }
-    if (nextErrors.length > 0) {
-      setFormErrors(nextErrors);
+  function handleSelectDockTab(tab: CommunityDrawerTab) {
+    if (drawerOpen && drawerTab === tab) {
+      setDrawerOpen(false);
       return;
     }
-
-    addPost({
-      identityMode,
-      nickname,
-      topic,
-      nature,
-      title,
-      bodyText,
-      contextTags: selectedTags,
-      checkinSummary:
-        attachCheckin && latestCheckinSummary
-          ? latestCheckinSummary
-          : undefined,
-    });
-
-    if (topicFilter !== "all" && topicFilter !== topic) {
-      setTopicFilter("all");
+    setDrawerTab(tab);
+    setDrawerOpen(true);
+    if (tab === "compose") {
+      setPublishedNotice(null);
     }
-    if (comfortOnly && topic === "gentle_progress") {
-      setComfortOnly(false);
-    }
+  }
 
-    setTitle("");
-    setBodyText("");
-    setSelectedTags([]);
-    setAttachCheckin(false);
-    setFormErrors([]);
-    setComposerOpen(false);
-    setPublishedNotice(
-      "你的经历已出现在下方列表中（仅保存在本次访问内存里，刷新或关闭页面即消失）。",
-    );
+  function handlePublished(notice: string) {
+    setPublishedNotice(notice);
     requestAnimationFrame(() => {
       feedHeadingRef.current?.focus();
     });
@@ -528,7 +485,7 @@ export function CommunityBoard() {
             </button>
             <OpenPreviewButton variant="quiet">
               查看隐私与档案向导
-            </OpenPreviewButton>
+            </button>
           </div>
         </section>
 
@@ -559,266 +516,6 @@ export function CommunityBoard() {
                 </li>
               ))}
             </ol>
-          </section>
-        ) : null}
-
-        {composerOpen ? (
-          <section
-            aria-labelledby="composer-heading"
-            className="mt-8 rounded-lg border-2 border-purple bg-paper p-5 sm:p-7"
-          >
-            <div aria-hidden="true" className="mb-4 h-1 w-12 bg-yellow" />
-            <h2 id="composer-heading" className="text-2xl leading-snug">
-              分享一段真实经历
-            </h2>
-            <p className="mt-2 text-base leading-relaxed text-ink">
-              不需要文采，也不需要得出结论。回答只留在这次访问里，随时可以撤回。
-            </p>
-
-            <div className="mt-5 rounded-md bg-cream p-4">
-              <p className="text-sm font-bold text-purple">
-                不知道从哪写起？可以点选一个温和切入点：
-              </p>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {WRITING_PROMPTS.map((prompt, index) => (
-                  <button
-                    key={prompt.label}
-                    type="button"
-                    onClick={() => applyPrompt(index)}
-                    className={chipClass}
-                  >
-                    {prompt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-6 grid gap-6">
-              <fieldset className="min-w-0 border-0 p-0">
-                <legend className="text-base font-bold text-purple">
-                  1. 你希望怎样展示署名？
-                </legend>
-                <p className="mt-1 text-sm leading-relaxed text-ink">
-                  呼应隐私边界设定：你可以用匿名同行者身份，也可以起一个本次访问的临时昵称。
-                </p>
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    aria-pressed={identityMode === "anonymous"}
-                    onClick={() => setIdentityMode("anonymous")}
-                    className={
-                      identityMode === "anonymous"
-                        ? chipSelectedClass
-                        : chipClass
-                    }
-                  >
-                    用匿名方式参与
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={identityMode === "nickname"}
-                    onClick={() => setIdentityMode("nickname")}
-                    className={
-                      identityMode === "nickname"
-                        ? chipSelectedClass
-                        : chipClass
-                    }
-                  >
-                    使用临时社区昵称
-                  </button>
-                </div>
-                {identityMode === "nickname" ? (
-                  <div className="mt-3">
-                    <label
-                      htmlFor={nickInputId}
-                      className="block text-sm font-bold text-ink"
-                    >
-                      本次访问昵称
-                    </label>
-                    <input
-                      id={nickInputId}
-                      type="text"
-                      maxLength={20}
-                      value={nickname}
-                      onChange={(event) => setNickname(event.target.value)}
-                      placeholder="例如：慢一点的阿柑"
-                      className="mt-1 min-h-11 w-full max-w-sm rounded-md border border-line bg-cream px-3 py-2 text-base text-ink"
-                    />
-                  </div>
-                ) : null}
-              </fieldset>
-
-              <fieldset className="min-w-0 border-0 p-0">
-                <legend className="text-base font-bold text-purple">
-                  2. 这段经历更接近哪个阶段？
-                </legend>
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  {COMPOSE_TOPICS.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-pressed={topic === item.id}
-                      onClick={() => setTopic(item.id)}
-                      className={
-                        topic === item.id ? chipSelectedClass : chipClass
-                      }
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-
-              <fieldset className="min-w-0 border-0 p-0">
-                <legend className="text-base font-bold text-purple">
-                  3. 内容性质标注（区分个人体验与医疗建议）
-                </legend>
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  {NATURE_OPTIONS.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-pressed={nature === item.id}
-                      onClick={() => setNature(item.id)}
-                      className={
-                        nature === item.id ? chipSelectedClass : chipClass
-                      }
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-
-              <div>
-                <label
-                  htmlFor={titleInputId}
-                  className="block text-base font-bold text-purple"
-                >
-                  4. 一句话标题
-                </label>
-                <input
-                  id={titleInputId}
-                  type="text"
-                  maxLength={60}
-                  value={title}
-                  onChange={(event) => setTitle(event.target.value)}
-                  placeholder="例如：今天虽然还在爆痘，但没有再对着镜子数个数了"
-                  className="mt-2 min-h-11 w-full rounded-md border border-line bg-cream px-3 py-2 text-base text-ink"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor={bodyInputId}
-                  className="block text-base font-bold text-purple"
-                >
-                  5. 你的真实经历或感受
-                </label>
-                <textarea
-                  id={bodyInputId}
-                  rows={5}
-                  maxLength={1200}
-                  value={bodyText}
-                  onChange={(event) => setBodyText(event.target.value)}
-                  placeholder="可以写皮肤状态、试错教训、看医生的收获，或者只是今天和焦虑共处的一件小事……"
-                  className="mt-2 w-full rounded-md border border-line bg-cream px-3 py-2.5 text-base leading-relaxed text-ink"
-                />
-              </div>
-
-              <fieldset className="min-w-0 border-0 p-0">
-                <legend className="text-base font-bold text-purple">
-                  6. 附带阶段标签（选填，可多选）
-                </legend>
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  {CONTEXT_TAG_OPTIONS.map((tag) => {
-                    const active = selectedTags.includes(tag);
-                    return (
-                      <button
-                        key={tag}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => toggleTag(tag)}
-                        className={active ? chipSelectedClass : chipClass}
-                      >
-                        # {tag}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-
-              <div className="rounded-md border border-line bg-cream p-4">
-                <p className="text-base font-bold text-purple">
-                  7. 自选附加生活观察摘要（默认不附带）
-                </p>
-                {latestCheckinSummary ? (
-                  <div className="mt-2">
-                    <p className="text-sm leading-relaxed text-ink">
-                      检测到你在本次访问中记录了生活打卡，你可以自由选择是否附带摘要：
-                    </p>
-                    <p className="mt-2 rounded bg-paper px-3 py-2 text-sm font-bold text-ink">
-                      {latestCheckinSummary}
-                    </p>
-                    <button
-                      type="button"
-                      aria-pressed={attachCheckin}
-                      onClick={() => setAttachCheckin((prev) => !prev)}
-                      className={`mt-3 ${attachCheckin ? chipSelectedClass : chipClass}`}
-                    >
-                      {attachCheckin
-                        ? "已选择附带这条打卡摘要"
-                        : "附带这条自选打卡摘要"}
-                    </button>
-                  </div>
-                ) : (
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink">
-                    本次访问暂未填写日常生活打卡。如果你想结合睡眠、运动与心情观察，可先前往{" "}
-                    <Link
-                      href="/checkin"
-                      className="font-bold text-purple underline"
-                    >
-                      日常生活打卡
-                    </Link>
-                    ，也可以直接发布纯文字经历。
-                  </p>
-                )}
-              </div>
-
-              {formErrors.length > 0 ? (
-                <div
-                  role="alert"
-                  className="rounded-md border-2 border-purple bg-chip p-4"
-                >
-                  <p className="font-bold text-purple">发布前请补充以下内容：</p>
-                  <ul className="mt-2 list-disc pl-5 text-sm font-bold text-ink">
-                    {formErrors.map((err) => (
-                      <li key={err}>{err}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-
-              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <button
-                  type="button"
-                  onClick={handlePublish}
-                  className={primaryButtonClass}
-                >
-                  发布到本次访问社区
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setComposerOpen(false);
-                    setFormErrors([]);
-                  }}
-                  className={quietLinkClass}
-                >
-                  暂不发布
-                </button>
-              </div>
-            </div>
           </section>
         ) : null}
 
@@ -879,6 +576,22 @@ export function CommunityBoard() {
               );
             })}
           </div>
+
+          {activeAuthorProfile ? (
+            <div
+              role="status"
+              className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-purple bg-chip px-4 py-2.5 text-sm font-bold text-purple"
+            >
+              <span>当前仅看：{activeAuthorProfile.displayName} 的分享</span>
+              <button
+                type="button"
+                onClick={() => selectAuthorFilter(null)}
+                className="inline-flex min-h-9 cursor-pointer items-center rounded-md border border-purple bg-paper px-3 text-sm font-bold text-purple hover:bg-cream"
+              >
+                恢复全部
+              </button>
+            </div>
+          ) : null}
 
           {comfortOnly ? (
             <p className="mt-4 rounded-md bg-chip px-4 py-2.5 text-sm font-bold leading-relaxed text-purple">
