@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>趋势与对照 · Mikee</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&amp;family=Noto+Serif+SC:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#FCFBF9',
+            surface: '#FFFFFF',
+            mist: '#F2F6FC',
+            'brand-primary': '#2B5CE6',
+            'brand-hover': '#1F49BF',
+            'warm-accent': '#F08A65',
+            'warm-tint': '#FFF1EB',
+            'ink-primary': '#1A2230',
+            'ink-muted': '#5E6B80',
+            hairline: '#E5ECF4',
+          },
+          fontFamily: {
+            headline: ['"Noto Serif SC"', 'serif'],
+            body: ['"Noto Sans SC"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+<style>
+    @layer base {
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #FCFBF9;
+        color: #1A2230;
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas font-body text-ink-primary min-h-screen flex flex-col antialiased selection:bg-warm-tint selection:text-ink-primary">
+<!-- Sticky Frosted-Glass Header -->
+<header class="sticky top-0 z-50 w-full bg-[#FCFBF9]/85 backdrop-blur-md border-b border-[#E5ECF4]">
+<div class="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
+<div class="flex items-center gap-6">
+<a class="flex items-center gap-2.5 group" href="#">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-[#2B5CE6] transition-transform group-hover:scale-110"></span>
+<span class="w-2 h-2 rounded-full bg-[#F08A65] transition-transform group-hover:scale-110"></span>
+</div>
+<span class="font-headline text-xl font-bold tracking-tight text-ink-primary">Mikee</span>
+</a>
+<span class="h-4 w-px bg-[#E5ECF4]"></span>
+<a class="text-xs font-medium text-ink-muted hover:text-[#2B5CE6] transition-colors flex items-center gap-1" href="#">
+          ← 回去打卡
+        </a>
+</div>
+<div>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-[#F2F6FC] border border-[#E5ECF4] text-xs font-medium text-[#2B5CE6]">
+          趋势
+        </span>
+</div>
+</div>
+</header>
+<!-- Main Single-Column Container -->
+<main class="flex-1 w-full">
+<div class="max-w-4xl mx-auto px-6 py-10 space-y-6">
+<!-- Editorial Hero -->
+<section class="space-y-4">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F2F6FC] text-[#2B5CE6] text-xs font-medium tracking-wide">
+<span class="w-1.5 h-1.5 rounded-full bg-[#2B5CE6]"></span>
+          趋势观察 · 只看同步变化
+        </div>
+<h1 class="font-headline text-3xl sm:text-4xl font-bold text-ink-primary tracking-tight">
+          趋势与对照
+        </h1>
+<p class="text-sm sm:text-base text-ink-muted leading-relaxed max-w-2xl">
+          睡眠、运动、心情、饮食与饮水，以及按需补充的周期与环境记录。只看这次访问里记下的日子。
+        </p>
+<!-- Soft Notice Banner -->
+<div class="bg-[#F4F7FB] border border-[#E5ECF4] rounded-xl p-4 flex items-start gap-3">
+<span class="material-symbols-outlined text-[#2B5CE6] text-[19px] shrink-0 mt-0.5">info</span>
+<p class="text-xs sm:text-sm text-ink-primary/85 leading-relaxed">
+<span class="font-medium text-ink-primary">记录说明：</span>这些记录只存在这次访问里。刷新或关闭后会消失。缺记录不是 0。
+          </p>
+</div>
+<!-- Compact Toolbar Card -->
+<div class="bg-white rounded-2xl border border-[#E5ECF4] p-4 flex flex-wrap items-center justify-between gap-4">
+<div aria-label="观察周期切换" class="inline-flex items-center p-1 rounded-xl bg-[#F4F7FB]" id="range-switcher" role="tablist">
+<button class="range-btn px-4 py-1.5 rounded-lg text-xs font-medium bg-[#2B5CE6] text-white shadow-sm transition-all" data-range="7" type="button">
+              近 7 天
+            </button>
+<button class="range-btn px-4 py-1.5 rounded-lg text-xs font-medium text-ink-muted hover:text-ink-primary transition-all" data-range="14" type="button">
+              近 14 天
+            </button>
+<button class="range-btn px-4 py-1.5 rounded-lg text-xs font-medium text-ink-muted hover:text-ink-primary transition-all" data-range="30" type="button">
+              近 30 天
+            </button>
+</div>
+<p class="text-xs text-ink-muted">
+            最近 7 天 · <span class="font-medium text-ink-primary">5 天有记录</span> · 2 天缺记录 · 其中 1 天只记了一部分
+          </p>
+</div>
+</section>
+<!-- Single-Dimension Summary Cards -->
+<section class="space-y-6">
+<!-- 1. 睡眠 -->
+<article class="bg-white rounded-2xl border border-[#E5ECF4] p-6 space-y-5">
+<div class="flex items-center justify-between gap-4">
+<h2 class="font-headline text-lg font-bold text-ink-primary">睡眠</h2>
+<span class="px-2.5 py-1 rounded-full bg-[#F2F6FC] text-[#2B5CE6] text-xs font-medium">5 晚</span>
+</div>
+<p class="text-sm text-ink-muted">
+            5 晚 · 平均 <span class="font-medium text-ink-primary">7 小时 20 分钟</span> · 最短 6 小时 30 分钟 · 最长 8 小时 10 分钟
+          </p>
+<!-- Daily Vertical Bar Chart (7 columns, strictly horizontal) -->
+<div class="grid grid-cols-7 gap-3 items-end h-40 pt-6 pb-2">
+<!-- 11/30: Missing -->
+<div class="flex flex-col items-center justify-end h-full gap-2">
+<div class="w-full max-w-[38px] h-[72%] rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] flex items-center justify-center">
+<span class="text-[10px] text-ink-muted/70">未记</span>
+</div>
+<span class="text-[11px] text-ink-muted/70">11/30</span>
+</div>
+<!-- 12/01: Missing -->
+<div class="flex flex-col items-center justify-end h-full gap-2">
+<div class="w-full max-w-[38px] h-[72%] rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] flex items-center justify-center">
+<span class="text-[10px] text-ink-muted/70">未记</span>
+</div>
+<span class="text-[11px] text-ink-muted/70">12/01</span>
+</div>
+<!-- 12/02: 7.5h -->
+<div class="flex flex-col items-center justify-end h-full gap-1.5">
+<span class="text-[11px] font-medium text-[#2B5CE6]">7.5h</span>
+<div class="w-full max-w-[38px] h-[75%] rounded-lg bg-[#2B5CE6]/85"></div>
+<span class="text-[11px] text-ink-muted">12/02</span>
+</div>
+<!-- 12/03: 8.2h -->
+<div class="flex flex-col items-center justify-end h-full gap-1.5">
+<span class="text-[11px] font-medium text-[#2B5CE6]">8.2h</span>
+<div class="w-full max-w-[38px] h-[84%] rounded-lg bg-[#2B5CE6]"></div>
+<span class="text-[11px] text-ink-muted">12/03</span>
+</div>
+<!-- 12/04: 6.5h -->
+<div class="flex flex-col items-center justify-end h-full gap-1.5">
+<span class="text-[11px] font-medium text-[#2B5CE6]">6.5h</span>
+<div class="w-full max-w-[38px] h-[62%] rounded-lg bg-[#CBD9FA]"></div>
+<span class="text-[11px] text-ink-muted">12/04</span>
+</div>
+<!-- 12/05: 7.0h -->
+<div class="flex flex-col items-center justify-end h-full gap-1.5">
+<span class="text-[11px] font-medium text-[#2B5CE6]">7.0h</span>
+<div class="w-full max-w-[38px] h-[70%] rounded-lg bg-[#2B5CE6]/75"></div>
+<span class="text-[11px] text-ink-muted">12/05</span>
+</div>
+<!-- 12/06: 7.5h -->
+<div class="flex flex-col items-center justify-end h-full gap-1.5">
+<span class="text-[11px] font-medium text-[#2B5CE6]">7.5h</span>
+<div class="w-full max-w-[38px] h-[75%] rounded-lg bg-[#2B5CE6]/90"></div>
+<span class="text-[11px] font-medium text-ink-primary">12/06</span>
+</div>
+</div>
+<p class="text-xs text-ink-muted pt-1 border-t border-[#E5ECF4]">
+            虚线格子是未记录，不按 0 分钟算。
+          </p>
+</article>
+<!-- 2. 运动 -->
+<article class="bg-white rounded-2xl border border-[#E5ECF4] p-6 space-y-5">
+<div class="flex items-center justify-between gap-4">
+<h2 class="font-headline text-lg font-bold text-ink-primary">运动</h2>
+<span class="px-2.5 py-1 rounded-full bg-[#F2F6FC] text-[#2B5CE6] text-xs font-medium">5 天有记</span>
+</div>
+<p class="text-sm text-ink-muted">
+            3 天有运动 · 共 <span class="font-medium text-ink-primary">95 分钟</span> · 没有运动 2 天
+          </p>
+<!-- Daily Bar Chart (7 columns) -->
+<div class="grid grid-cols-7 gap-3 items-end h-40 pt-6 pb-2">
+<!-- 11/30: Missing -->
+<div class="flex flex-col items-center justify-end h-full gap-2">
+<div class="w-full max-w-[38px] h-[70%] rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] flex items-center justify-center">
+<span class="text-[10px] text-ink-muted/70">未记</span>
+</div>
+<span class="text-[11px] text-ink-muted/70">11/30</span>
+</div>
+<!-- 12/01: Missing -->
+<div class="flex flex-col items-center justify-end h-full gap-2">
+<div class="w-full max-w-[38px] h-[70%] rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] flex items-center justify-center">
+<span class="text-[10px] text-ink-muted/70">未记</span>
+</div>
+<span class="text-[11px] text-ink-muted/70">12/01</span>
+</div>
+<!-- 12/02: 35m -->
+<div class="flex flex-col items-center justify-end h-full gap-1.5">
+<span class="text-[11px] font-medium text-[#2B5CE6]">35m</span>
+<div class="w-full max-w-[38px] h-[76%] rounded-lg bg-[#2B5CE6]"></div>
+<span class="text-[11px] text-ink-muted">12/02</span>
+</div>
+<!-- 12/03: 0m / 休息 -->
+<div class="flex flex-col items-center justify-end h-full gap-1.5">
+<span class="text-[10px] text-ink-muted">0m / 休息</span>
+<div class="w-full max-w-[38px] h-2 rounded-full bg-[#E5ECF4]"></div>
+<span class="text-[11px] text-ink-muted">12/03</span>
+</div>
+<!-- 12/04: 30m -->
+<div class="flex flex-col items-center justify-end h-full gap-1.5">
+<span class="text-[11px] font-medium text-[#F08A65]">30m</span>
+<div class="w-full max-w-[38px] h-[65%] rounded-lg bg-[#F08A65]"></div>
+<span class="text-[11px] text-ink-muted">12/04</span>
+</div>
+<!-- 12/05: 0m / 休息 -->
+<div class="flex flex-col items-center justify-end h-full gap-1.5">
+<span class="text-[10px] text-ink-muted">0m / 休息</span>
+<div class="w-full max-w-[38px] h-2 rounded-full bg-[#E5ECF4]"></div>
+<span class="text-[11px] text-ink-muted">12/05</span>
+</div>
+<!-- 12/06: 30m -->
+<div class="flex flex-col items-center justify-end h-full gap-1.5">
+<span class="text-[11px] font-medium text-[#2B5CE6]">30m</span>
+<div class="w-full max-w-[38px] h-[65%] rounded-lg bg-[#2B5CE6]/85"></div>
+<span class="text-[11px] font-medium text-ink-primary">12/06</span>
+</div>
+</div>
+<p class="text-xs text-ink-muted pt-1 border-t border-[#E5ECF4]">
+            没有运动才是 0 分钟。记不清和未记录都不进平均。
+          </p>
+</article>
+<!-- 3. 心情 -->
+<article class="bg-white rounded-2xl border border-[#E5ECF4] p-6 space-y-4">
+<div class="flex items-center justify-between gap-4">
+<h2 class="font-headline text-lg font-bold text-ink-primary">心情</h2>
+<span class="px-2.5 py-1 rounded-full bg-[#F2F6FC] text-[#2B5CE6] text-xs font-medium">5 天有记</span>
+</div>
+<div class="flex flex-wrap gap-2">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F2F6FC] text-xs font-medium text-[#2B5CE6]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#2B5CE6]"></span>
+              平静 4 天
+            </span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF1EB] text-xs font-medium text-[#D96B43]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#F08A65]"></span>
+              开心 2 天
+            </span>
+</div>
+<div class="divide-y divide-[#E5ECF4] text-xs">
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/06</span>
+<span class="px-2.5 py-0.5 rounded-full bg-[#F2F6FC] text-[#2B5CE6] font-medium">平静</span>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/05</span>
+<div class="flex items-center gap-1.5">
+<span class="px-2.5 py-0.5 rounded-full bg-[#F2F6FC] text-[#2B5CE6] font-medium">平静</span>
+<span class="px-2.5 py-0.5 rounded-full bg-[#FFF1EB] text-[#D96B43] font-medium">开心</span>
+</div>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/04</span>
+<span class="px-2.5 py-0.5 rounded-full bg-[#FFF1EB] text-[#D96B43] font-medium">开心</span>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/03</span>
+<span class="px-2.5 py-0.5 rounded-full bg-[#F2F6FC] text-[#2B5CE6] font-medium">平静</span>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/02</span>
+<span class="px-2.5 py-0.5 rounded-full bg-[#F2F6FC] text-[#2B5CE6] font-medium">平静</span>
+</div>
+<div class="py-2.5 flex items-center justify-between text-ink-muted">
+<span>12/01 · 11/30</span>
+<span>说不清 / 暂不回答 / 未记录</span>
+</div>
+</div>
+</article>
+<!-- 4. 饮食特征 -->
+<article class="bg-white rounded-2xl border border-[#E5ECF4] p-6 space-y-4">
+<div class="flex items-center justify-between gap-4">
+<h2 class="font-headline text-lg font-bold text-ink-primary">饮食特征</h2>
+<span class="px-2.5 py-1 rounded-full bg-[#F2F6FC] text-[#2B5CE6] text-xs font-medium">5 天有记</span>
+</div>
+<p class="text-sm text-ink-muted">
+            4 天记了具体特征 · 1 天和平常差不多。仅做客观出现次数统计，不做热量与好坏评判。
+          </p>
+<div class="flex flex-wrap gap-2">
+<span class="px-3 py-1 rounded-full bg-[#F4F7FB] border border-[#E5ECF4] text-xs font-medium text-ink-primary">
+              奶茶 / 含糖饮料 2 天
+            </span>
+<span class="px-3 py-1 rounded-full bg-[#F4F7FB] border border-[#E5ECF4] text-xs font-medium text-ink-primary">
+              油炸 / 烧烤 1 天
+            </span>
+<span class="px-3 py-1 rounded-full bg-[#F4F7FB] border border-[#E5ECF4] text-xs font-medium text-ink-primary">
+              睡前 2 小时内进食 2 天
+            </span>
+</div>
+<div class="divide-y divide-[#E5ECF4] text-xs">
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/06</span>
+<span class="text-ink-muted">奶茶 / 含糖饮料 · 睡前 2 小时内进食</span>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/05</span>
+<span class="text-ink-muted">和平常差不多</span>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/04</span>
+<span class="text-ink-muted">油炸 / 烧烤</span>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/03</span>
+<span class="text-ink-muted">奶茶 / 含糖饮料</span>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/02</span>
+<span class="text-ink-muted">睡前 2 小时内进食</span>
+</div>
+</div>
+</article>
+<!-- 5. 饮水量 -->
+<article class="bg-white rounded-2xl border border-[#E5ECF4] p-6 space-y-4">
+<div class="flex items-center justify-between gap-4">
+<h2 class="font-headline text-lg font-bold text-ink-primary">饮水量</h2>
+<span class="px-2.5 py-1 rounded-full bg-[#F2F6FC] text-[#2B5CE6] text-xs font-medium">5 天有记</span>
+</div>
+<p class="text-sm text-ink-muted">
+            5 天有估算档位。未记录不会当成没喝水。
+          </p>
+<!-- Horizontal Distribution Bars -->
+<div class="space-y-3 pt-1">
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-xs">
+<span class="font-medium text-ink-primary">4–6 杯</span>
+<span class="text-ink-muted">3 天</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-[#F2F6FC] overflow-hidden">
+<div class="h-full rounded-full bg-[#2B5CE6]" style="width: 60%;"></div>
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-xs">
+<span class="font-medium text-ink-primary">7–8 杯</span>
+<span class="text-ink-muted">2 天</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-[#F2F6FC] overflow-hidden">
+<div class="h-full rounded-full bg-[#2B5CE6]/70" style="width: 40%;"></div>
+</div>
+</div>
+</div>
+<div class="divide-y divide-[#E5ECF4] text-xs pt-2">
+<div class="py-2 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/06</span>
+<span class="text-ink-muted">7–8 杯</span>
+</div>
+<div class="py-2 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/05</span>
+<span class="text-ink-muted">4–6 杯</span>
+</div>
+<div class="py-2 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/04</span>
+<span class="text-ink-muted">4–6 杯</span>
+</div>
+<div class="py-2 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/03</span>
+<span class="text-ink-muted">7–8 杯</span>
+</div>
+<div class="py-2 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/02</span>
+<span class="text-ink-muted">4–6 杯</span>
+</div>
+</div>
+</article>
+<!-- 6. 生理周期（按需记录） -->
+<article class="bg-white rounded-2xl border border-[#E5ECF4] p-6 space-y-4">
+<div class="flex items-center justify-between gap-4">
+<h2 class="font-headline text-lg font-bold text-ink-primary">生理周期（按需记录）</h2>
+<span class="px-2.5 py-1 rounded-full bg-[#F2F6FC] text-[#2B5CE6] text-xs font-medium">2 天有记</span>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<span class="px-3 py-1 rounded-full bg-[#FFF1EB] text-[#D96B43] text-xs font-medium">
+              经前几天 2 天
+            </span>
+<span class="text-xs text-ink-muted">
+              伴随体感：体感偏油 2 天 · 易疲惫 1 天
+            </span>
+</div>
+<div class="divide-y divide-[#E5ECF4] text-xs">
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/06</span>
+<span class="text-ink-muted">经前几天 · 体感偏油 · 易疲惫</span>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/05</span>
+<span class="text-ink-muted">经前几天 · 体感偏油</span>
+</div>
+</div>
+</article>
+<!-- 7. 环境与生活触发事件（按需记录） -->
+<article class="bg-white rounded-2xl border border-[#E5ECF4] p-6 space-y-4">
+<div class="flex items-center justify-between gap-4">
+<h2 class="font-headline text-lg font-bold text-ink-primary">环境与生活触发事件（按需记录）</h2>
+<span class="px-2.5 py-1 rounded-full bg-[#F2F6FC] text-[#2B5CE6] text-xs font-medium">3 天有记</span>
+</div>
+<div class="flex flex-wrap gap-2">
+<span class="px-3 py-1 rounded-full bg-[#F4F7FB] border border-[#E5ECF4] text-xs font-medium text-ink-primary">
+              暴晒 1 天
+            </span>
+<span class="px-3 py-1 rounded-full bg-[#F4F7FB] border border-[#E5ECF4] text-xs font-medium text-ink-primary">
+              高压/赶工 2 天
+            </span>
+</div>
+<div class="divide-y divide-[#E5ECF4] text-xs">
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/06</span>
+<span class="text-ink-muted">高压/赶工</span>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/04</span>
+<span class="text-ink-muted">暴晒</span>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-medium text-ink-primary">12/02</span>
+<span class="text-ink-muted">高压/赶工</span>
+</div>
+</div>
+</article>
+</section>
+<!-- Comparisons Section ("对照") -->
+<section class="space-y-4 pt-2">
+<div class="space-y-1">
+<h2 class="font-headline text-2xl font-bold text-ink-primary">对照</h2>
+<p class="text-xs sm:text-sm text-ink-muted">
+            只看一起出现的情况，不排好坏，也不推断因果，不是诊断。
+          </p>
+</div>
+<div class="space-y-4">
+<!-- Comparison 1 -->
+<div class="bg-white rounded-2xl border border-[#E5ECF4] border-l-4 border-l-[#2B5CE6] p-6 space-y-4">
+<h3 class="font-headline text-base font-bold text-ink-primary">
+              运动日 vs 没有运动的日子，睡了多久
+            </h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="p-4 rounded-xl bg-[#F4F7FB]">
+<div class="text-xs text-ink-muted mb-1">有运动的日子（3 天）</div>
+<div class="font-headline text-xl font-bold text-[#2B5CE6]">平均 7 小时 10 分钟</div>
+</div>
+<div class="p-4 rounded-xl bg-[#F4F7FB]">
+<div class="text-xs text-ink-muted mb-1">没有运动的日子（2 天）</div>
+<div class="font-headline text-xl font-bold text-ink-primary">平均 7 小时 36 分钟</div>
+</div>
+</div>
+</div>
+<!-- Comparison 2 -->
+<div class="bg-white rounded-2xl border border-[#E5ECF4] border-l-4 border-l-[#2B5CE6] p-6 space-y-4">
+<h3 class="font-headline text-base font-bold text-ink-primary">
+              醒来时不同的感受，前一晚睡了多久
+            </h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="p-4 rounded-xl bg-[#F4F7FB]">
+<div class="text-xs text-ink-muted mb-1">醒来有精神（3 晚）</div>
+<div class="font-headline text-xl font-bold text-[#2B5CE6]">平均 7 小时 44 分钟</div>
+</div>
+<div class="p-4 rounded-xl bg-[#F4F7FB]">
+<div class="text-xs text-ink-muted mb-1">醒来一般 / 仍疲惫（2 晚）</div>
+<div class="font-headline text-xl font-bold text-ink-primary">平均 6 小时 45 分钟</div>
+</div>
+</div>
+</div>
+<!-- Comparison 3 -->
+<div class="bg-white rounded-2xl border border-[#E5ECF4] border-l-4 border-l-[#2B5CE6] p-6 space-y-4">
+<h3 class="font-headline text-base font-bold text-ink-primary">
+              哪些感受经常出现在同一天
+            </h3>
+<div class="flex flex-wrap gap-2.5">
+<span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F4F7FB] text-xs text-ink-primary">
+<span class="font-medium text-[#2B5CE6]">平静</span>
+<span class="text-ink-muted">+</span>
+<span class="font-medium">睡前 2 小时内进食</span>
+<span class="text-ink-muted">· 2 天</span>
+</span>
+<span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F4F7FB] text-xs text-ink-primary">
+<span class="font-medium text-[#D96B43]">开心</span>
+<span class="text-ink-muted">+</span>
+<span class="font-medium">有运动</span>
+<span class="text-ink-muted">· 1 天</span>
+</span>
+<span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F4F7FB] text-xs text-ink-primary">
+<span class="font-medium text-[#2B5CE6]">经前几天</span>
+<span class="text-ink-muted">+</span>
+<span class="font-medium">体感偏油</span>
+<span class="text-ink-muted">· 2 天</span>
+</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Minimal Footer -->
+<footer class="w-full bg-white/70 border-t border-[#E5ECF4] py-8 mt-8">
+<div class="max-w-4xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+<p class="text-ink-muted font-light tracking-wide">
+        Mikee · 真正的改变始于理解，而不是焦虑。
+      </p>
+<a class="text-ink-muted hover:text-[#2B5CE6] transition-colors" href="#" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); return false;">
+        返回顶部 ↑
+      </a>
+</div>
+</footer>
+<script>
+    (function () {
+      const switcher = document.getElementById('range-switcher');
+      if (!switcher) return;
+      const buttons = switcher.querySelectorAll('.range-btn');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          buttons.forEach((b) => {
+            b.classList.remove('bg-[#2B5CE6]', 'text-white', 'shadow-sm');
+            b.classList.add('text-ink-muted', 'hover:text-ink-primary');
+          });
+          btn.classList.remove('text-ink-muted', 'hover:text-ink-primary');
+          btn.classList.add('bg-[#2B5CE6]', 'text-white', 'shadow-sm');
+        });
+      });
+    })();
+  </script>
+</body></html>
