@@ -22,8 +22,8 @@ export function ValueCard({
   const { title, lead, rest } = splitValue(text);
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-paper">
-      <div aria-hidden="true" className="h-1 bg-purple" />
+    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-[0_4px_20px_-2px_rgba(26,34,48,0.03)] transition-shadow duration-200 hover:shadow-[0_8px_28px_-4px_rgba(26,34,48,0.06)]">
+      <div aria-hidden="true" className="h-1 bg-primary/80" />
       <div className="flex flex-1 flex-col p-6 sm:p-7">
         <h3 className="text-2xl leading-snug">
           <BilingualTitle title={title} english={english} />

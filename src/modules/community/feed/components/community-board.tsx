@@ -472,7 +472,7 @@ export function CommunityBoard() {
       <a className="skip-link" href="#community-main">
         {labels.skip}
       </a>
-      <header className="sticky top-0 z-30 border-b border-line bg-cream">
+      <header className="sticky top-0 z-30 border-b border-line/80 bg-canvas/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 sm:px-8">
           <Link
             href="/"

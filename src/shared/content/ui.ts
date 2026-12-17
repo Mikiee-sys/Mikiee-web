@@ -20,7 +20,20 @@ export const stages = [
 ] as const;
 
 export const primaryButtonClass =
-  "inline-flex min-h-12 cursor-pointer items-center justify-center rounded-md bg-purple px-5 text-[1.0625rem] font-bold text-cream hover:bg-purple-deep";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-[0.9375rem] font-medium tracking-[-0.01em] text-surface shadow-[0_1px_2px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.08)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:bg-ink/90 active:scale-[0.96] active:duration-90";
 
 export const quietLinkClass =
-  "inline-flex min-h-12 items-center justify-center rounded-md px-5 text-[1.0625rem] font-bold text-purple ring-1 ring-purple ring-inset hover:bg-paper";
+  "optical-glass-btn inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 px-5 py-2.5 text-[0.9375rem] font-medium tracking-[-0.01em] text-ink";
+
+export const ghostButtonClass =
+  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-[0.9375rem] font-medium tracking-[-0.01em] text-ink-muted transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:bg-black/[0.05] hover:text-ink active:scale-[0.96] active:duration-90";
+
+export function trackOpticalGlare(event: {
+  currentTarget: HTMLElement;
+  clientX: number;
+  clientY: number;
+}) {
+  const rect = event.currentTarget.getBoundingClientRect();
+  event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+  event.currentTarget.style.setProperty("--my", `${event.clientY - rect.top}px`);
+}

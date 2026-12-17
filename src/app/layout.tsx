@@ -40,14 +40,14 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // Matches --color-cream in globals.css (meta theme-color requires a literal string).
-  themeColor: "#f3eee4",
+  // Matches --color-canvas in globals.css (meta theme-color requires a literal string).
+  themeColor: "#f5f5f7",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="zh-Hans" className={`${sans.variable} ${serif.variable} h-full`}>
-      <body className="min-h-full bg-cream font-sans text-ink antialiased">
+      <body className="min-h-full bg-canvas font-sans text-ink antialiased">
         <RecordDraftProvider>
           <CheckinSessionProvider>
             <CommunitySessionProvider>

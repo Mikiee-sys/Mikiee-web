@@ -25,16 +25,19 @@ export function HomePage() {
       </a>
       <header
         id="top"
-        className="sticky top-0 z-30 border-b border-line bg-cream"
+        className="sticky top-0 z-30 border-b border-line/80 bg-canvas/85 backdrop-blur-md"
       >
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-5 py-3 sm:px-8">
           <a
             href="#top"
             aria-label={labels.top}
-            className="order-1 inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full"
+            className="order-1 inline-flex min-h-11 items-center gap-2 rounded-lg pr-2 font-serif text-lg font-bold text-ink transition-opacity hover:opacity-80"
           >
-            <span aria-hidden="true" className="size-3 bg-yellow" />
-            <span aria-hidden="true" className="size-3 bg-purple" />
+            <span aria-hidden="true" className="flex items-center gap-1">
+              <span className="size-2.5 rounded-full bg-primary" />
+              <span className="size-2.5 rounded-full bg-accent" />
+            </span>
+            <span>Mikee</span>
           </a>
           <nav
             aria-label={labels.nav}
@@ -146,7 +149,7 @@ export function HomePage() {
             >
               {labels.philosophy}
             </h2>
-            <div className="mt-8 space-y-7 border-y border-r border-line border-l-4 border-l-purple bg-paper p-7 sm:p-12">
+            <div className="mt-8 space-y-7 rounded-xl border border-line border-l-4 border-l-accent bg-surface p-7 shadow-[0_4px_20px_-2px_rgba(26,34,48,0.03)] sm:p-12">
               {philosophy.map((paragraph) => (
                 <p key={paragraph} className="text-lg leading-9">
                   {paragraph}
@@ -172,12 +175,12 @@ export function HomePage() {
               {stages.map((stage, index) => (
                 <li
                   key={stage}
-                  className="rounded-lg border border-line bg-paper p-6"
+                  className="rounded-xl border border-line bg-surface p-6 shadow-[0_4px_20px_-2px_rgba(26,34,48,0.03)] transition-shadow duration-200 hover:shadow-[0_8px_28px_-4px_rgba(26,34,48,0.06)]"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span
                       aria-hidden="true"
-                      className="grid size-11 place-items-center rounded-full bg-yellow text-lg font-bold text-purple"
+                      className="grid size-11 place-items-center rounded-full bg-mist text-lg font-bold text-primary"
                     >
                       {index + 1}
                     </span>
