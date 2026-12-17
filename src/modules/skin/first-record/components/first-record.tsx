@@ -1,181 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useLayoutEffect } from "react";
+import { useLayoutEffect } from "react";
 import {
-  applyMinus,
-  applyPlus,
-  applyTyped,
-  cellInputValue,
   cellStatusLabel,
   countGaps,
+  formatZoneRollup,
   lesionTypes,
   recordAreas,
-  toggleUncertain,
   tZoneRollup,
   type AreaId,
   type CellMap,
   type CountCell,
   type LesionId,
 } from "../lib/first-record";
-import { useResumePreview } from "../../profile-wizard/components/preview-provider";
+import { AreaLesionList, FaceAreaGrid } from "./area-lesion-controls";
 import { useRecordDraft, type LocalPhoto } from "./record-draft";
+import { SkinBackButton } from "../../shared/skin-back-button";
+import { OpticalBackLink } from "@/shared/components/optical-back-link";
 import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 
 const lossNote =
   "刷新或关闭页面后，这次输入可能会丢失。这里没有保存成正式档案。";
-
-function LesionMark({ id }: { id: LesionId }) {
-  const common = "h-6 w-6 shrink-0";
-  if (id === "closed") {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" className={common}>
-        <circle cx="12" cy="12" r="5" fill="none" stroke="var(--color-purple)" strokeWidth="2" />
-      </svg>
-    );
-  }
-  if (id === "blackhead") {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" className={common}>
-        <circle cx="12" cy="12" r="3.5" fill="var(--color-ink)" />
-      </svg>
-    );
-  }
-  if (id === "red") {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" className={common}>
-        <circle cx="12" cy="12" r="6" fill="none" stroke="var(--color-purple)" strokeWidth="2" />
-        <circle cx="12" cy="12" r="2" fill="var(--color-yellow)" />
-      </svg>
-    );
-  }
-  if (id === "pustule") {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" className={common}>
-        <circle cx="12" cy="12" r="6" fill="var(--color-chip)" stroke="var(--color-purple)" strokeWidth="2" />
-        <circle cx="12" cy="12" r="2" fill="var(--color-paper)" stroke="var(--color-purple)" />
-      </svg>
-    );
-  }
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className={common}>
-      <circle cx="12" cy="12" r="7" fill="none" stroke="var(--color-purple)" strokeWidth="2" />
-      <circle cx="12" cy="12" r="4" fill="none" stroke="var(--color-purple)" strokeWidth="2" />
-    </svg>
-  );
-}
-
-function AreaButton({
-  id,
-  selected,
-  onSelect,
-}: {
-  id: AreaId;
-  selected: boolean;
-  onSelect: (id: AreaId) => void;
-}) {
-  const area = recordAreas.find((item) => item.id === id);
-  if (!area) return null;
-  const side = "side" in area ? area.side : null;
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      className={
-        selected
-          ? "flex min-h-16 w-full min-w-0 flex-col items-center justify-center rounded-md border-2 border-purple bg-chip px-2 py-2 text-purple"
-          : "flex min-h-16 w-full min-w-0 flex-col items-center justify-center rounded-md border border-line bg-paper px-2 py-2 text-ink"
-      }
-      onClick={() => onSelect(id)}
-    >
-      <span aria-hidden="true" className="mb-1 h-1 w-6 bg-yellow" />
-      <span className="text-base font-bold leading-snug">{area.label}</span>
-      {side ? <span className="text-sm leading-snug">{side}</span> : null}
-    </button>
-  );
-}
-
-function Counter({
-  areaLabel,
-  lesionId,
-  lesionLabel,
-  cell,
-  onChange,
-}: {
-  areaLabel: string;
-  lesionId: LesionId;
-  lesionLabel: string;
-  cell: CountCell;
-  onChange: (next: CountCell) => void;
-}) {
-  const inputId = useId();
-  const statusId = useId();
-  const status = cellStatusLabel(cell);
-  return (
-    <div
-      className="min-w-0 rounded-lg border border-line bg-paper p-3"
-      data-record-cell={`${areaLabel}:${lesionLabel}`}
-      data-status={cell.kind}
-      data-value={cell.kind === "count" ? String(cell.value) : ""}
-    >
-      <div className="flex items-center gap-2">
-        <LesionMark id={lesionId} />
-        <span className="font-bold" id={`${inputId}-name`}>
-          {lesionLabel}
-        </span>
-        <span id={statusId} className="ml-auto text-base font-bold text-purple">
-          {status}
-        </span>
-      </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          className="grid size-12 shrink-0 place-items-center rounded-md bg-purple text-2xl font-bold text-cream"
-          aria-label={`${areaLabel}${lesionLabel}减少`}
-          onClick={() => onChange(applyMinus(cell))}
-        >
-          −
-        </button>
-        <input
-          id={inputId}
-          aria-labelledby={`${inputId}-name`}
-          aria-describedby={statusId}
-          inputMode="numeric"
-          autoComplete="off"
-          enterKeyHint="done"
-          placeholder={cell.kind === "uncertain" ? "不确定" : "未填"}
-          value={cellInputValue(cell)}
-          onChange={(event) => {
-            const next = applyTyped(event.target.value);
-            if (next) onChange(next);
-          }}
-          className="h-12 w-20 min-w-0 rounded-md border border-line bg-cream text-center text-2xl font-bold text-ink"
-        />
-        <button
-          type="button"
-          className="grid size-12 shrink-0 place-items-center rounded-md bg-purple text-2xl font-bold text-cream"
-          aria-label={`${areaLabel}${lesionLabel}增加`}
-          onClick={() => onChange(applyPlus(cell))}
-        >
-          +
-        </button>
-        <button
-          type="button"
-          aria-pressed={cell.kind === "uncertain"}
-          aria-label={`${areaLabel}${lesionLabel}不确定`}
-          className={
-            cell.kind === "uncertain"
-              ? "inline-flex min-h-12 items-center rounded-md bg-yellow px-3 font-bold text-purple"
-              : "inline-flex min-h-12 items-center rounded-md bg-chip px-3 font-bold text-ink"
-          }
-          onClick={() => onChange(toggleUncertain(cell))}
-        >
-          不确定
-        </button>
-      </div>
-    </div>
-  );
-}
 
 function PhotoPreview({
   photos,
@@ -211,7 +57,6 @@ function PhotoPreview({
 
 export function FirstRecord() {
   const { draft, setDraft } = useRecordDraft();
-  const resumePreview = useResumePreview();
   const area = recordAreas.find((item) => item.id === draft.areaId) ?? recordAreas[0];
   const gaps = countGaps(draft.cells);
 
@@ -235,26 +80,45 @@ export function FirstRecord() {
       <a className="skip-link" href="#record-main">
         {labels.skip}
       </a>
-      <header className="sticky top-0 z-30 border-b border-line bg-cream">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8">
-          <Link
-            href="/"
-            onClick={resumePreview}
-            className="inline-flex min-h-11 items-center font-bold"
+      <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-canvas/75 backdrop-blur-2xl backdrop-saturate-180 shadow-[inset_0_-1px_0_rgba(255,255,255,0.6)]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-2.5 sm:px-8">
+          <OpticalBackLink href="/" label="返回首页" />
+          <nav
+            aria-label="站内页面导航"
+            className="flex flex-wrap items-center gap-1.5"
           >
-            返回问卷
-          </Link>
-          <p className="text-base font-bold text-purple">首次记录</p>
+            <Link
+              href="/skin"
+              className="inline-flex min-h-9 items-center rounded-full bg-mist px-3.5 text-sm font-semibold text-primary ring-1 ring-primary/15"
+            >
+              皮肤管理
+            </Link>
+            <Link
+              href="/checkin"
+              className="inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium text-ink-muted transition-colors hover:bg-black/[0.045] hover:text-ink"
+            >
+              日常生活
+            </Link>
+            <Link
+              href="/community"
+              className="inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium text-ink-muted transition-colors hover:bg-black/[0.045] hover:text-ink"
+            >
+              社区分享
+            </Link>
+          </nav>
         </div>
       </header>
       <main
         id="record-main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-6xl min-w-0 px-5 py-8 sm:px-8 [overflow-anchor:none]"
+        className="apple-enter mx-auto w-full max-w-6xl min-w-0 px-5 py-8 sm:px-8 [overflow-anchor:none]"
       >
-        <h1 className="max-w-[12em] text-[clamp(1.7rem,4.2vw,3rem)] leading-snug">
-          建立我的首次记录
-        </h1>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <h1 className="max-w-[12em] text-[clamp(1.7rem,4.2vw,3rem)] leading-snug">
+            建立我的首次记录
+          </h1>
+          <SkinBackButton label="← 返回上一页" fallbackHref="/skin" />
+        </div>
         <p className="mt-4 max-w-3xl leading-relaxed">
           只记现在已经有的，不记新长出来的。这不是诊断。看不清可以记不确定。
         </p>
@@ -284,36 +148,11 @@ export function FirstRecord() {
               <p className="mt-2 leading-relaxed">
                 T 区只汇总额头和鼻子，这里不另填。
               </p>
-              <div className="mx-auto mt-5 grid w-full max-w-md grid-cols-3 gap-2">
-                <span />
-                <AreaButton
-                  id="forehead"
-                  selected={draft.areaId === "forehead"}
+              <div className="mt-5">
+                <FaceAreaGrid
+                  selectedAreaId={draft.areaId}
                   onSelect={(areaId) => setDraft((current) => ({ ...current, areaId }))}
                 />
-                <span />
-                <AreaButton
-                  id="leftCheek"
-                  selected={draft.areaId === "leftCheek"}
-                  onSelect={(areaId) => setDraft((current) => ({ ...current, areaId }))}
-                />
-                <AreaButton
-                  id="nose"
-                  selected={draft.areaId === "nose"}
-                  onSelect={(areaId) => setDraft((current) => ({ ...current, areaId }))}
-                />
-                <AreaButton
-                  id="rightCheek"
-                  selected={draft.areaId === "rightCheek"}
-                  onSelect={(areaId) => setDraft((current) => ({ ...current, areaId }))}
-                />
-                <span />
-                <AreaButton
-                  id="chin"
-                  selected={draft.areaId === "chin"}
-                  onSelect={(areaId) => setDraft((current) => ({ ...current, areaId }))}
-                />
-                <span />
               </div>
             </section>
 
@@ -323,19 +162,14 @@ export function FirstRecord() {
                 {"side" in area ? `（${area.side}）` : ""}
               </h2>
               <p className="mt-3 leading-relaxed">
-                未填、明确的 0、不确定是三件不同的事。开始时不会替你填 0。
+                未填、明确的 0（或没有）、不确定是三件不同的事。开始时不会替你填 0；闭口与黑头按范围选择，点「?」可查看形态说明。
               </p>
-              <div className="mt-4 grid gap-3">
-                {lesionTypes.map((lesion) => (
-                  <Counter
-                    key={lesion.id}
-                    areaLabel={area.label}
-                    lesionId={lesion.id}
-                    lesionLabel={lesion.label}
-                    cell={draft.cells[area.id][lesion.id]}
-                    onChange={(next) => updateCell(lesion.id, next)}
-                  />
-                ))}
+              <div className="mt-4">
+                <AreaLesionList
+                  areaLabel={area.label}
+                  areaCells={draft.cells[area.id]}
+                  onUpdateCell={updateCell}
+                />
               </div>
             </section>
 
@@ -382,16 +216,23 @@ export function FirstRecord() {
               />
             </section>
 
-            <button
-              type="button"
-              className={`${primaryButtonClass} mt-10 w-full sm:w-auto`}
-              onClick={() => {
-                setDraft((current) => ({ ...current, view: "summary" }));
-                requestAnimationFrame(() => window.scrollTo(0, 0));
-              }}
-            >
-              完成这次记录
-            </button>
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <button
+                type="button"
+                className={`${primaryButtonClass} w-full sm:w-auto`}
+                onClick={() => {
+                  setDraft((current) => ({ ...current, view: "summary" }));
+                  requestAnimationFrame(() => window.scrollTo(0, 0));
+                }}
+              >
+                完成这次记录
+              </button>
+              <SkinBackButton
+                label="← 返回"
+                fallbackHref="/skin"
+                className="w-full sm:w-auto"
+              />
+            </div>
           </>
         )}
       </main>
@@ -453,12 +294,16 @@ function Summary({
         <p className="mt-2 leading-relaxed">不另填写。未填或不确定不会被当成 0 相加。</p>
         <ul className="mt-3 grid gap-2">
           {lesionTypes.map((lesion) => {
-            const rollup = tZoneRollup(cells.forehead[lesion.id], cells.nose[lesion.id]);
+            const rollup = tZoneRollup(
+              cells.forehead[lesion.id],
+              cells.nose[lesion.id],
+              lesion.inputMode,
+            );
             return (
               <li key={lesion.id} className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                 <span>{lesion.label}</span>
                 <span className="font-bold text-purple" data-tzone={lesion.label}>
-                  {rollup.kind === "sum" ? `合计 ${rollup.value}` : rollup.notes.join("，")}
+                  {formatZoneRollup(rollup)}
                 </span>
               </li>
             );
@@ -470,9 +315,16 @@ function Summary({
           本页有 {photoCount} 张本地预览，没有上传。
         </p>
       ) : null}
-      <button type="button" className={`${primaryButtonClass} mt-6 w-full sm:w-auto`} onClick={onBack}>
-        返回修改
-      </button>
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <button type="button" className={`${primaryButtonClass} w-full sm:w-auto`} onClick={onBack}>
+          返回修改
+        </button>
+        <SkinBackButton
+          label="← 返回"
+          fallbackHref="/skin"
+          className="w-full sm:w-auto"
+        />
+      </div>
     </section>
   );
 }

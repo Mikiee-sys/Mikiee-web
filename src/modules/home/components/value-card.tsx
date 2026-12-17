@@ -22,17 +22,18 @@ export function ValueCard({
   const { title, lead, rest } = splitValue(text);
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-paper">
-      <div aria-hidden="true" className="h-1 bg-purple" />
-      <div className="flex flex-1 flex-col p-6 sm:p-7">
-        <h3 className="text-2xl leading-snug">
+    <article className="flex h-full flex-col rounded-xl bg-paper p-8 shadow-card">
+      <div className="mb-6 flex items-center justify-between">
+        <span className="rounded-full bg-sand px-2.5 py-1 text-xs font-medium text-purple">
           <BilingualTitle title={title} english={english} />
-        </h3>
-        <p className="mt-3 leading-relaxed">{lead}</p>
-        {rest ? (
-          <p className="mt-4 leading-relaxed whitespace-pre-line">{rest}</p>
-        ) : null}
+        </span>
       </div>
+      <h3 className="font-serif text-lg leading-snug font-bold">{lead}</h3>
+      {rest ? (
+        <p className="mt-3 text-sm leading-relaxed text-muted whitespace-pre-line">
+          {rest}
+        </p>
+      ) : null}
     </article>
   );
 }

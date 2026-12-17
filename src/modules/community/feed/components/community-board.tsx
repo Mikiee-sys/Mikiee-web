@@ -2,8 +2,13 @@
 
 import Link from "next/link";
 import { useId, useMemo, useRef, useState } from "react";
-import { useOpenPreview } from "@/modules/skin";
-import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
+import {
+  MOOD_LABEL,
+  useCheckinSession,
+  type CheckinRecord,
+} from "@/modules/daily";
+import { OpenPreviewButton } from "@/modules/skin";
+import { SiteFooter, SiteHeader } from "@/shared/components/site-shell";
 import { useCommunitySession } from "./community-session";
 import {
   CommunityFloatingDock,
@@ -22,9 +27,9 @@ import {
 } from "../lib/community";
 
 const chipClass =
-  "inline-flex min-h-11 cursor-pointer items-center rounded-md border border-line bg-paper px-3 py-2 text-left text-base leading-snug text-ink hover:border-purple";
+  "inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line bg-surface px-4 py-2 text-left text-sm leading-snug text-ink shadow-soft transition-colors hover:border-primary/50";
 const chipSelectedClass =
-  "inline-flex min-h-11 cursor-pointer items-center rounded-md border-2 border-purple bg-chip px-3 py-2 text-left text-base font-bold leading-snug text-purple";
+  "inline-flex min-h-11 cursor-pointer items-center rounded-full border border-primary bg-mist px-4 py-2 text-left text-sm font-bold leading-snug text-primary shadow-soft";
 
 function StoryCard({ post }: { post: CommunityPost }) {
   const {
@@ -425,76 +430,60 @@ export function CommunityBoard() {
       <a className="skip-link" href="#community-main">
         {labels.skip}
       </a>
-      <header className="sticky top-0 z-30 border-b border-line bg-cream">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 sm:px-8">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center gap-2 font-bold text-purple"
-          >
-            <span aria-hidden="true" className="size-2.5 bg-yellow" />
-            <span>返回首页</span>
-          </Link>
-          <nav
-            aria-label="站内页面导航"
-            className="flex flex-wrap items-center gap-1 sm:gap-2"
-          >
-            <Link
-              href="/skin"
-              className="inline-flex min-h-11 items-center rounded-full px-3 font-bold text-ink hover:bg-chip"
-            >
-              皮肤管理
-            </Link>
-            <Link
-              href="/checkin"
-              className="inline-flex min-h-11 items-center rounded-full px-3 font-bold text-ink hover:bg-chip"
-            >
-              日常生活
-            </Link>
-            <span
-              aria-current="page"
-              className="inline-flex min-h-11 items-center rounded-full bg-chip px-3 font-bold text-purple"
-            >
-              社区分享
-            </span>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader
+        activeNav="community"
+        cta={
+          <OpenPreviewButton className="rounded-lg px-5 py-2.5 text-sm">
+            {labels.start}
+          </OpenPreviewButton>
+        }
+      />
 
       <main
         id="community-main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-4xl px-5 py-10 sm:px-8 sm:py-14"
+        className="mx-auto w-full max-w-6xl px-6 py-10 lg:px-12 lg:py-12"
       >
         <section aria-labelledby="community-heading">
-          <p className="text-base font-bold text-purple">无焦虑互助社区 · 同行空间</p>
+          <p className="inline-flex items-center gap-2 rounded-full bg-mist px-3.5 py-1 text-xs font-medium text-primary">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+            无焦虑互助社区 · 不设热榜 · 不做皮肤比较
+          </p>
           <h1
             id="community-heading"
-            className="mt-2 text-[clamp(1.85rem,4vw,2.85rem)] leading-snug"
+            className="mt-4 font-serif text-[clamp(1.85rem,4vw,2.75rem)] leading-tight font-bold text-ink"
           >
             在这里，真实比完美更有价值
           </h1>
-          <p className="mt-4 max-w-3xl text-lg leading-9 text-ink">
+          <p className="mt-3 max-w-3xl text-base leading-relaxed text-muted">
             我们不是竞争者，而是同行者。这里没有热门排行榜、没有容貌比较，也不要求你先「战痘成功」才能发言——无论是踩坑、停滞期，还是暂时没有改善的日子，都可以坦然写下。
           </p>
 
-          <p className="mt-4 rounded-md bg-chip px-4 py-3 text-base font-bold leading-relaxed text-ink">
+          <p className="mt-4 rounded-xl border border-line bg-mist/70 px-4 py-3 text-sm font-medium leading-relaxed text-ink">
             前端交互原型说明：下方预置故事仅用于呈现社区氛围；你在本页发布的分享、温和回应与留言只存在这次访问里，刷新或关闭页面后会消失，不会上传到服务器。
           </p>
 
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <button
+              type="button"
+              aria-expanded={composerOpen}
+              onClick={() => {
+                setComposerOpen((prev) => !prev);
+                setPublishedNotice(null);
+              }}
+              className={`${primaryButtonClass} rounded-lg px-5 py-2.5 text-sm shadow-soft`}
+            >
+              {composerOpen ? "收起分享面板" : "写下我的真实经历"}
+            </button>
             <button
               type="button"
               aria-expanded={pactOpen}
               onClick={() => setPactOpen((prev) => !prev)}
-              className={quietLinkClass}
+              className={`${quietLinkClass} rounded-lg bg-surface text-sm`}
             >
               {pactOpen ? "收起社区温和公约" : "阅读社区温和公约"}
             </button>
-            <button
-              type="button"
-              onClick={openPreview}
-              className={quietLinkClass}
-            >
+            <OpenPreviewButton variant="quiet">
               查看隐私与档案向导
             </button>
           </div>
@@ -515,7 +504,7 @@ export function CommunityBoard() {
                   key={rule.title}
                   className="rounded-md border border-line bg-cream p-4"
                 >
-                  <span className="inline-grid size-8 place-items-center rounded-full bg-yellow text-sm font-bold text-purple">
+                  <span className="inline-grid size-8 place-items-center rounded-full bg-purple text-sm font-bold text-cream">
                     0{index + 1}
                   </span>
                   <p className="mt-2.5 text-base font-bold leading-snug text-purple">
@@ -610,52 +599,63 @@ export function CommunityBoard() {
             </p>
           ) : null}
 
-          <div className="mt-6 grid gap-6">
-            {visiblePosts.length > 0 ? (
-              visiblePosts.map((post) => (
-                <StoryCard key={post.id} post={post} />
-              ))
-            ) : (
-              <div className="rounded-lg border border-line bg-paper p-7 text-center">
-                <p className="text-lg font-bold text-purple">
-                  当前筛选条件下还没有经历记录
-                </p>
-                <p className="mt-2 text-base text-ink">
-                  你可以切换回「全部经历」，或点击右侧「+ 写经历」写下第一篇属于这个阶段的真实记录。
-                </p>
+          <div className="mt-6 grid items-start gap-8 lg:grid-cols-12">
+            <div className="grid gap-6 lg:col-span-8">
+              {visiblePosts.length > 0 ? (
+                visiblePosts.map((post) => (
+                  <StoryCard key={post.id} post={post} />
+                ))
+              ) : (
+                <div className="rounded-xl border border-line bg-surface p-7 text-center shadow-card">
+                  <p className="text-lg font-bold text-primary">
+                    当前筛选条件下还没有经历记录
+                  </p>
+                  <p className="mt-2 text-sm text-muted">
+                    你可以切换回「全部经历」，或写下第一篇属于这个阶段的真实记录。
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <aside className="space-y-6 lg:sticky lg:top-28 lg:col-span-4">
+              <div className="rounded-xl border border-line bg-surface p-6 shadow-card">
+                <h2 className="font-serif text-lg font-bold text-ink">社区温和公约</h2>
+                <ol className="mt-4 space-y-3 p-0 list-none text-xs leading-relaxed text-muted">
+                  {COMMUNITY_PACT.map((rule, index) => (
+                    <li key={rule.title} className="flex items-start gap-2.5">
+                      <span className="font-serif font-bold text-primary">
+                        0{index + 1}.
+                      </span>
+                      <span>
+                        <strong className="text-ink">{rule.title}</strong>：{rule.detail}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
               </div>
-            )}
+
+              <div className="rounded-xl border border-line bg-surface p-6 shadow-card">
+                <h2 className="font-serif text-lg font-bold text-ink">写下真实经历</h2>
+                <p className="mt-2 text-xs leading-relaxed text-muted">
+                  支持匿名同行者发布，或可选附带当日生活摘要；不需要文采，也不需要得出结论。
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setComposerOpen(true);
+                    setPublishedNotice(null);
+                  }}
+                  className={`${quietLinkClass} mt-4 w-full rounded-lg bg-mist text-xs`}
+                >
+                  展开完整发帖面板
+                </button>
+              </div>
+            </aside>
           </div>
         </section>
       </main>
 
-      <CommunityFloatingDock
-        open={drawerOpen}
-        activeTab={drawerTab}
-        onSelectTab={handleSelectDockTab}
-      />
-
-      <CommunityDrawer
-        open={drawerOpen}
-        activeTab={drawerTab}
-        onTabChange={setDrawerTab}
-        onClose={() => setDrawerOpen(false)}
-        onPublished={handlePublished}
-      />
-
-      <footer className="mt-10 border-t border-line px-5 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center font-bold text-purple"
-          >
-            返回首页
-          </Link>
-          <p className="text-sm font-bold text-ink">
-            真正的改变始于理解，而不是焦虑。
-          </p>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

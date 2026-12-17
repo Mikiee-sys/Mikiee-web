@@ -10,6 +10,7 @@
 - `src/modules/daily/`：日常生活大板块（`overview/`、`checkin/`、`trends/`、`shared/`）
 - `src/modules/community/`：社区分享大板块（`feed/`）
 - `src/shared/`：跨多个大板块复用的品牌原文、导航配置与通用外壳组件
+- `design/`：Google Stitch 全站界面设计工作区（`DESIGN.md`、`SITE.md` 及各板块定稿画板）
 - `AGENTS.md`：项目工程与设计总纲（11 条强制 Rules）
 
 ## 常用命令（Windows PowerShell 请使用 `npm.cmd`）
