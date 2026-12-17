@@ -9,7 +9,7 @@ export function DailyOverview() {
   return (
     <PlaceFrame title="日常生活" kicker="日常生活">
       <p className="mt-3 max-w-2xl text-[0.9375rem] leading-relaxed text-ink-muted">
-        记录睡眠、运动与当天感受，观察近期波动与留白节奏。所有记录仅存在本次访问内存中，不上传服务器。
+        记录睡眠、运动、心情、饮食与饮水量，按需补充周期与环境变化。所有记录仅存在本次访问内存中，不上传服务器。
       </p>
 
       <div className="mt-8 grid gap-5 md:grid-cols-2">
@@ -17,7 +17,7 @@ export function DailyOverview() {
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center rounded-full bg-mist px-3 py-1 text-xs font-medium text-primary">
-                睡眠 · 运动 · 感受
+                睡眠 · 运动 · 心情 · 饮食 · 饮水
               </span>
               <span className="text-sm font-medium tabular-nums text-ink-muted">
                 01
@@ -27,7 +27,7 @@ export function DailyOverview() {
               今日日常生活记录
             </h2>
             <p className="mt-2.5 text-[0.9375rem] leading-relaxed text-ink-muted">
-              三块都可以只填一部分，留空代表未记录，绝不当成 0。支持随时补充或覆盖今天与前几天的记录。
+              每一项都可以留空，留空代表未记录，绝不当成 0。支持随时补充或覆盖今天与前几天的记录。
             </p>
           </div>
           <div className="mt-6">
@@ -64,7 +64,7 @@ export function DailyOverview() {
               近期趋势与留白观察
             </h2>
             <p className="mt-2.5 text-[0.9375rem] leading-relaxed text-ink-muted">
-              按近 7 天、14 天、30 天查看睡眠曲线、运动分布与同日对照。只呈现客观分布，不推断因果。
+              按近 7 天、14 天、30 天查看睡眠曲线、运动分布、饮食饮水与同日对照。只呈现客观分布，不推断因果。
             </p>
           </div>
           <div className="mt-6">

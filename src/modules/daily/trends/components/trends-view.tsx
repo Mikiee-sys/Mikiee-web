@@ -25,6 +25,12 @@ import {
 import { formatMinutes } from "../../shared/lib/date";
 import { OpticalBackLink } from "@/shared/components/optical-back-link";
 import { labels, quietLinkClass, trackOpticalGlare } from "@/shared/content/ui";
+import {
+  CycleCard,
+  DietCard,
+  HydrationCard,
+  TriggersCard,
+} from "./extra-trend-cards";
 
 const RANGE_LABEL: Record<RangeKey, string> = {
   7: "近 7 天",
@@ -163,7 +169,7 @@ export function TrendsView() {
               趋势与对照
             </h1>
             <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-muted">
-              睡眠、运动、心情。只看这次访问里记下的日子。
+              睡眠、运动、心情、饮食与饮水，以及按需补充的周期与环境记录。只看这次访问里记下的日子。
             </p>
           </div>
           <RangeSegmented range={range} onSelect={chooseRange} />
@@ -190,7 +196,7 @@ export function TrendsView() {
                   这段时间还没有记录
                 </h2>
                 <p className="mt-2.5 text-[0.9375rem] leading-relaxed text-ink-muted">
-                  记满几天以后，这里会出现睡眠、运动和心情的分布，以及它们在同一天的对照。对照只描述数字差别，不说明谁导致了谁。
+                  记满几天以后，这里会出现睡眠、运动、心情、饮食与饮水的分布，以及它们在同一天的对照。对照只描述数字差别，不说明谁导致了谁。
                 </p>
                 <div className="mt-5">
                   <Link
@@ -208,6 +214,10 @@ export function TrendsView() {
                 <SleepCard data={data} />
                 <ExerciseCard data={data} />
                 <MoodCard data={data} />
+                <DietCard data={data} />
+                <HydrationCard data={data} />
+                <CycleCard data={data} />
+                <TriggersCard data={data} />
                 <section>
                   <div className="px-1">
                     <h2 className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink">
@@ -311,7 +321,6 @@ function SleepCard({ data }: { data: TrendsResult }) {
   const yAt = (mins: number) =>
     padT + plotH - Math.max(0.04, mins / scale) * plotH;
 
-  // Split into contiguous recorded segments so missing days stay cleanly gapped.
   const segments: SplinePoint[][] = [];
   let current: SplinePoint[] = [];
   data.days.forEach((day, idx) => {
@@ -370,8 +379,8 @@ function SleepCard({ data }: { data: TrendsResult }) {
         >
           <defs>
             <linearGradient id="sleepAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0071e3" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#0071e3" stopOpacity="0.01" />
+              <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="var(--color-primary)" stopOpacity="0.01" />
             </linearGradient>
           </defs>
 
@@ -421,7 +430,7 @@ function SleepCard({ data }: { data: TrendsResult }) {
                   <path
                     d={linePath}
                     fill="none"
-                    stroke="#0071e3"
+                    stroke="var(--color-primary)"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                   />
@@ -448,7 +457,8 @@ function SleepCard({ data }: { data: TrendsResult }) {
                     y1={padT}
                     x2={x}
                     y2={padT + plotH}
-                    stroke="rgba(0,113,227,0.28)"
+                    stroke="var(--color-primary)"
+                    strokeOpacity="0.28"
                     strokeWidth="1.5"
                   />
                 ) : null}
@@ -458,8 +468,8 @@ function SleepCard({ data }: { data: TrendsResult }) {
                     cx={x}
                     cy={y}
                     r={isActive ? 5.5 : 3.5}
-                    fill={isActive ? "#0071e3" : "#ffffff"}
-                    stroke="#0071e3"
+                    fill={isActive ? "var(--color-primary)" : "var(--color-surface)"}
+                    stroke="var(--color-primary)"
                     strokeWidth="2.2"
                   />
                 ) : (
@@ -580,7 +590,7 @@ function ExerciseCard({ data }: { data: TrendsResult }) {
                   <div
                     className={`w-full max-w-6 rounded-full transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
                       isActive
-                        ? "bg-primary shadow-[0_2px_10px_rgba(0,113,227,0.3)] scale-x-105"
+                        ? "bg-primary shadow-[0_2px_10px_rgba(0,102,204,0.3)] scale-x-105"
                         : "bg-primary/80 group-hover:bg-primary"
                     }`}
                     style={{ height: `${percent}%` }}

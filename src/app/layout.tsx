@@ -3,7 +3,11 @@ import localFont from "next/font/local";
 import { mission, slogan } from "@/shared/content/original";
 import { CheckinSessionProvider } from "@/modules/daily";
 import { CommunitySessionProvider } from "@/modules/community";
-import { PreviewProvider, RecordDraftProvider } from "@/modules/skin";
+import {
+  DailySkinLogProvider,
+  PreviewProvider,
+  RecordDraftProvider,
+} from "@/modules/skin";
 import "./globals.css";
 
 const sans = localFont({
@@ -41,7 +45,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   // Matches --color-canvas in globals.css (meta theme-color requires a literal string).
-  themeColor: "#f5f5f7",
+  themeColor: "#fcfbf9",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -49,11 +53,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="zh-Hans" className={`${sans.variable} ${serif.variable} h-full`}>
       <body className="min-h-full bg-canvas font-sans text-ink antialiased">
         <RecordDraftProvider>
-          <CheckinSessionProvider>
-            <CommunitySessionProvider>
-              <PreviewProvider>{children}</PreviewProvider>
-            </CommunitySessionProvider>
-          </CheckinSessionProvider>
+          <DailySkinLogProvider>
+            <CheckinSessionProvider>
+              <CommunitySessionProvider>
+                <PreviewProvider>{children}</PreviewProvider>
+              </CommunitySessionProvider>
+            </CheckinSessionProvider>
+          </DailySkinLogProvider>
         </RecordDraftProvider>
       </body>
     </html>

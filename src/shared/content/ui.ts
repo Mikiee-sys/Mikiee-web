@@ -20,7 +20,7 @@ export const stages = [
 ] as const;
 
 export const primaryButtonClass =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-[0.9375rem] font-medium tracking-[-0.01em] text-surface shadow-[0_1px_2px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.08)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:bg-ink/90 active:scale-[0.96] active:duration-90";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-[0.9375rem] font-medium tracking-[-0.01em] text-surface shadow-[0_1px_2px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,102,204,0.18)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:bg-primary-hover active:scale-[0.96] active:duration-90";
 
 export const quietLinkClass =
   "optical-glass-btn inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 px-5 py-2.5 text-[0.9375rem] font-medium tracking-[-0.01em] text-ink";
