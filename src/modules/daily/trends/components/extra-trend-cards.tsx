@@ -9,12 +9,13 @@ import {
   type TrendsResult,
 } from "../lib/analysis";
 
-const cardClass = "rounded-2xl border border-line bg-paper p-5 shadow-card sm:p-6";
-const helperClass = "text-sm leading-relaxed text-muted";
+const cardClass =
+  "rounded-2xl bg-surface p-5 ring-1 ring-black/[0.05] shadow-[0_1px_3px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.03)] sm:p-6";
+const helperClass = "text-[0.875rem] leading-relaxed text-ink-muted";
 const badgeIdleClass =
-  "inline-flex shrink-0 items-center rounded-full bg-cream px-2.5 py-0.5 text-xs font-medium text-muted";
+  "inline-flex shrink-0 items-center rounded-full bg-black/[0.045] px-3 py-1 text-xs font-medium text-ink-muted";
 const badgeActiveClass =
-  "inline-flex shrink-0 items-center rounded-full bg-chip px-2.5 py-0.5 text-xs font-bold text-purple";
+  "inline-flex shrink-0 items-center rounded-full bg-mist px-3 py-1 text-xs font-semibold text-primary ring-1 ring-primary/15";
 
 export function DietCard({ data }: { data: TrendsResult }) {
   const { diet } = data;

@@ -13,7 +13,10 @@ import {
   type SetStateAction,
 } from "react";
 import {
+  countAnsweredQuestions,
+  extractProfileHighlights,
   toggleAnswer,
+  totalQuestionCount,
   wizardCopy,
   wizardSteps,
   type QuestionDef,
@@ -25,9 +28,9 @@ import { primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 export type WizardPhase = "intro" | "steps" | "done";
 
 const optionClass =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-line bg-paper px-3.5 py-2 text-left text-sm leading-snug text-ink transition-colors hover:border-primary/60 hover:bg-mist/40";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-line bg-paper px-3 py-2 text-left text-base leading-snug text-ink hover:border-purple";
 const optionSelectedClass =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-primary bg-mist px-3.5 py-2 text-left text-sm font-bold leading-snug text-primary shadow-soft";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-purple bg-chip px-3 py-2 text-left text-base font-bold leading-snug text-purple";
 
 function keepFocusInside(event: KeyboardEvent<HTMLDialogElement>) {
   if (event.key !== "Tab") return;
@@ -108,6 +111,7 @@ export function ProfileWizardDialog({
   dialogRef,
   isOpen,
   onClose,
+  onComplete,
   phase,
   setPhase,
   stepIndex,
@@ -118,6 +122,7 @@ export function ProfileWizardDialog({
   dialogRef: RefObject<HTMLDialogElement | null>;
   isOpen: boolean;
   onClose: () => void;
+  onComplete: () => void;
   phase: WizardPhase;
   setPhase: Dispatch<SetStateAction<WizardPhase>>;
   stepIndex: number;
@@ -189,7 +194,7 @@ export function ProfileWizardDialog({
             >
               <span
                 aria-hidden="true"
-                className="grid size-10 shrink-0 place-items-center rounded-full bg-purple text-base font-bold text-cream"
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-yellow text-base font-bold text-purple"
               >
                 {index + 1}
               </span>
@@ -222,6 +227,9 @@ export function ProfileWizardDialog({
       </>
     );
   } else if (phase === "done") {
+    const highlights = extractProfileHighlights(answers);
+    const answeredCount = countAnsweredQuestions(answers);
+    const totalCount = totalQuestionCount();
     body = (
       <>
         <h2
@@ -235,6 +243,34 @@ export function ProfileWizardDialog({
         <p id={leadId} className="mt-3 leading-relaxed">
           {wizardCopy.doneBody}
         </p>
+        <section
+          aria-label="我的皮肤画像小结"
+          className="mt-5 rounded-lg border border-line bg-cream p-4"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-lg font-bold leading-snug">我的皮肤画像小结</h3>
+            <span className="text-sm text-ink/80">
+              本次已自述 {answeredCount} / {totalCount} 项（纯自述，非诊断）
+            </span>
+          </div>
+          {highlights.length > 0 ? (
+            <dl className="mt-3 grid gap-2 text-base leading-relaxed">
+              {highlights.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
+                >
+                  <dt className="font-bold text-purple">{item.label}：</dt>
+                  <dd className="m-0 text-ink">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="mt-2 text-base leading-relaxed text-ink">
+              本次先跳过了具体选项也没关系，随时可以在「皮肤管理」里慢慢补充。
+            </p>
+          )}
+        </section>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Link
             ref={recordLinkRef}
@@ -281,48 +317,19 @@ export function ProfileWizardDialog({
   } else if (step) {
     body = (
       <>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="rounded-full bg-mist px-3 py-1 text-xs font-bold text-primary">
-            {wizardCopy.stepProgress(stepIndex + 1, totalSteps)}
-          </p>
-          <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
-            仅本次访问保留 · 不上传服务器
-          </span>
-        </div>
-        <ol
-          aria-label="问卷步骤进度"
-          className="mt-4 flex flex-wrap items-center gap-1.5 border-b border-line pb-4"
-        >
-          {wizardSteps.map((item, idx) => {
-            const active = idx === stepIndex;
-            const completed = idx < stepIndex;
-            return (
-              <li
-                key={item.id}
-                className={
-                  active
-                    ? "inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold text-surface"
-                    : completed
-                      ? "inline-flex items-center gap-1.5 rounded-full bg-mist px-2.5 py-1 text-xs font-medium text-primary"
-                      : "inline-flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1 text-xs text-muted"
-                }
-              >
-                <span>{idx + 1}.</span>
-                <span>{item.title}</span>
-              </li>
-            );
-          })}
-        </ol>
+        <p className="text-base font-bold text-purple">
+          {wizardCopy.stepProgress(stepIndex + 1, totalSteps)}
+        </p>
         <h2
           id={titleId}
           ref={headingRef}
           tabIndex={-1}
-          className="mt-4 font-serif text-[clamp(1.45rem,2.8vw,1.75rem)] font-bold leading-snug text-ink outline-none"
+          className="mt-2 text-[clamp(1.5rem,3vw,1.875rem)] font-bold leading-snug outline-none"
         >
           {step.title}
         </h2>
         {step.lead ? (
-          <p id={leadId} className="mt-2 text-sm leading-relaxed text-muted">
+          <p id={leadId} className="mt-3 leading-relaxed">
             {step.lead}
           </p>
         ) : (
@@ -330,7 +337,7 @@ export function ProfileWizardDialog({
             {wizardCopy.stepProgress(stepIndex + 1, totalSteps)}
           </span>
         )}
-        <div className="mt-6 grid gap-6">
+        <div className="mt-5 grid gap-7">
           {step.questions.map((question) => (
             <QuestionBlock
               key={question.id}
@@ -352,11 +359,9 @@ export function ProfileWizardDialog({
           ))}
         </div>
         {step.closing ? (
-          <p className="mt-5 rounded-xl bg-mist/60 px-4 py-3 text-sm leading-relaxed text-ink">
-            {step.closing}
-          </p>
+          <p className="mt-6 leading-relaxed">{step.closing}</p>
         ) : null}
-        <div className="mt-6 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:flex-wrap">
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <button
             type="button"
             className={quietLinkClass}
@@ -375,6 +380,7 @@ export function ProfileWizardDialog({
             className={primaryButtonClass}
             onClick={() => {
               if (stepIndex >= totalSteps - 1) {
+                onComplete();
                 setPhase("done");
                 return;
               }
@@ -405,7 +411,7 @@ export function ProfileWizardDialog({
       }}
       onKeyDown={(event) => keepFocusInside(event)}
     >
-      <div aria-hidden="true" className="h-1 bg-primary" />
+      <div aria-hidden="true" className="h-1 bg-yellow" />
       <div className="px-5 py-6 sm:px-7 sm:py-7">{body}</div>
     </dialog>
   );

@@ -343,3 +343,112 @@ export function toggleAnswer(
     },
   };
 }
+
+export type ProfileStatus = "unstarted" | "in_progress" | "completed";
+
+export type ProfileSummaryItem = {
+  questionId: string;
+  label: string;
+  /** Empty array means the user has not filled this question yet. */
+  values: string[];
+  note?: string;
+};
+
+export type ProfileSummaryGroup = {
+  stepId: string;
+  stepIndex: number;
+  title: string;
+  items: ProfileSummaryItem[];
+};
+
+const SUMMARY_SHORT_LABELS: Record<string, string> = {
+  concerns: "主要皮肤困扰",
+  areas: "主要出现部位",
+  skin_type: "自述肤质",
+  sensitivity: "敏感表现",
+  pattern: "出现规律",
+  duration: "持续时长",
+  tried: "尝试过的方式",
+  bothers: "当前最困扰的点",
+  sleep: "近两周睡眠",
+  diet: "近两周饮食",
+  mood: "近两周心情",
+  hope: "希望先获得",
+  community: "社区参与意愿",
+  identity: "社区展示方式",
+  share_what: "愿意分享的内容",
+};
+
+export function totalQuestionCount(): number {
+  return wizardSteps.reduce((sum, step) => sum + step.questions.length, 0);
+}
+
+export function countAnsweredQuestions(answers: WizardAnswers): number {
+  let count = 0;
+  for (const step of wizardSteps) {
+    for (const question of step.questions) {
+      const entry = answers[question.id];
+      if (!entry) continue;
+      if (entry.selected.length > 0 || (entry.text && entry.text.trim().length > 0)) {
+        count += 1;
+      }
+    }
+  }
+  return count;
+}
+
+export function deriveProfileStatus(
+  answers: WizardAnswers,
+  hasCompleted: boolean,
+): ProfileStatus {
+  if (hasCompleted) return "completed";
+  return countAnsweredQuestions(answers) > 0 ? "in_progress" : "unstarted";
+}
+
+export function buildProfileSummary(answers: WizardAnswers): ProfileSummaryGroup[] {
+  return wizardSteps.map((step, stepIndex) => ({
+    stepId: step.id,
+    stepIndex,
+    title: step.title,
+    items: step.questions.map((question) => {
+      const entry = answers[question.id];
+      const selectedIds = entry?.selected ?? [];
+      const values = selectedIds
+        .map((id) => question.options.find((opt) => opt.id === id)?.label)
+        .filter((label): label is string => Boolean(label));
+      const trimmedNote = entry?.text?.trim();
+      return {
+        questionId: question.id,
+        label: SUMMARY_SHORT_LABELS[question.id] ?? question.prompt,
+        values,
+        note: trimmedNote ? trimmedNote : undefined,
+      };
+    }),
+  }));
+}
+
+export function extractProfileHighlights(
+  answers: WizardAnswers,
+): { id: string; label: string; value: string }[] {
+  const skinStep = wizardSteps[0];
+  if (!skinStep) return [];
+  const highlightIds = ["skin_type", "sensitivity", "concerns", "areas"] as const;
+  const results: { id: string; label: string; value: string }[] = [];
+
+  for (const qId of highlightIds) {
+    const question = skinStep.questions.find((q) => q.id === qId);
+    if (!question) continue;
+    const entry = answers[qId];
+    const labels = (entry?.selected ?? [])
+      .map((id) => question.options.find((opt) => opt.id === id)?.label)
+      .filter((label): label is string => Boolean(label));
+    if (labels.length > 0) {
+      results.push({
+        id: qId,
+        label: SUMMARY_SHORT_LABELS[qId] ?? question.prompt,
+        value: labels.join("、"),
+      });
+    }
+  }
+  return results;
+}
