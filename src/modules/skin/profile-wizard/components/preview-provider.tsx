@@ -19,7 +19,7 @@ import {
   type ProfileStatus,
   type WizardAnswers,
 } from "../lib/profile-wizard";
-import { primaryButtonClass } from "@/shared/content/ui";
+import { primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 import { ProfileWizardDialog, type WizardPhase } from "./profile-wizard";
 
 type PreviewContextValue = {
@@ -52,16 +52,19 @@ export function useResumePreview() {
 
 export function OpenPreviewButton({
   className = "",
+  variant = "primary",
   children,
 }: {
   className?: string;
+  variant?: "primary" | "quiet";
   children: ReactNode;
 }) {
   const open = useOpenPreview();
+  const baseClass = variant === "quiet" ? quietLinkClass : primaryButtonClass;
   return (
     <button
       type="button"
-      className={`${primaryButtonClass} ${className}`}
+      className={`${baseClass} ${className}`}
       onClick={open}
     >
       {children}

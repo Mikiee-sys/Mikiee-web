@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // Matches --color-cream in globals.css (meta theme-color requires a literal string).
+  // Matches --color-canvas in globals.css (meta theme-color requires a literal string).
   themeColor: "#fcfbf9",
 };
 

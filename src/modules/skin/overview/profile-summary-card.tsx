@@ -10,7 +10,7 @@ import {
 } from "../profile-wizard/lib/profile-wizard";
 
 const subtleButtonClass =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-line bg-cream px-3 py-1.5 text-sm font-bold text-purple hover:border-purple";
+  "optical-glass-btn inline-flex min-h-10 cursor-pointer items-center justify-center px-3.5 py-1.5 text-sm font-medium text-ink";
 
 export function ProfileSummaryCard() {
   const {
@@ -37,7 +37,7 @@ export function ProfileSummaryCard() {
       <section
         aria-labelledby="skin-profile-heading"
         data-profile-status="unstarted"
-        className="rounded-lg border border-line bg-paper p-5 sm:p-6"
+        className="rounded-2xl bg-surface p-5 ring-1 ring-black/[0.05] shadow-[0_1px_3px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.03)] sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="skin-profile-heading" className="text-2xl leading-snug">
@@ -68,7 +68,7 @@ export function ProfileSummaryCard() {
       <section
         aria-labelledby="skin-profile-heading"
         data-profile-status="in_progress"
-        className="rounded-lg border border-line bg-paper p-5 sm:p-6"
+        className="rounded-2xl bg-surface p-5 ring-1 ring-black/[0.05] shadow-[0_1px_3px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.03)] sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="skin-profile-heading" className="text-2xl leading-snug">

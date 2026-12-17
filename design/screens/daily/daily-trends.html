@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Mikee</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&amp;family=Noto+Serif+SC:wght@400;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={theme:{extend:{colors:{canvas:'#FCFBF9',surface:'#FFFFFF',mist:'#F2F6FC','brand-primary':'#2B5CE6','brand-hover':'#1F49BF','warm-accent':'#F08A65','warm-tint':'#FFF1EB','ink-primary':'#1A2230','ink-muted':'#5E6B80','hairline':'#E5ECF4'},fontFamily:{headline:['"Noto Serif SC"','serif'],body:['"Noto Sans SC"','sans-serif']},borderRadius:{twelve:'12px'}}}}</script></head><body class="bg-canvas font-body text-ink-primary min-h-screen flex flex-col antialiased selection:bg-warm-tint selection:text-ink-primary"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-md shadow-[0_1px_8px_rgba(26,34,48,0.04)]"><div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between"><div class="flex items-center gap-10"><a class="flex items-center gap-2.5 group" data-path="skin-management" href="#"><div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-brand-primary transition-transform group-hover:scale-110"></span><span class="w-2 h-2 rounded-full bg-warm-accent transition-transform group-hover:scale-110"></span></div><span class="font-headline text-xl font-bold tracking-tight text-ink-primary">Mikee</span></a><nav class="hidden md:flex items-center gap-7" data-active-classes="text-brand-primary font-semibold relative after:content-[''] after:absolute after:-bottom-1.5 after:left-1/2 after:-translate-x-1/2 after:w-4 after:h-0.5 after:bg-brand-primary after:rounded-full"><a class="text-sm text-ink-muted hover:text-ink-primary transition-colors" data-path="values" href="#">价值观</a><a class="text-sm text-ink-muted hover:text-ink-primary transition-colors" data-path="philosophy" href="#">理念</a><a class="text-sm text-ink-muted hover:text-ink-primary transition-colors" data-path="skin-management" href="#">皮肤管理</a><a class="text-sm text-ink-muted hover:text-ink-primary transition-colors" data-path="daily-life" href="#">日常生活</a><a class="text-sm text-ink-muted hover:text-ink-primary transition-colors" data-path="community" href="#">社区分享</a></nav></div><div class="flex items-center gap-5"><a class="hidden sm:inline-flex items-center text-xs font-medium text-ink-muted hover:text-brand-primary transition-colors" data-path="daily-life" href="#">← 返回日常生活记录</a><a class="inline-flex items-center justify-center px-4 py-2 text-xs font-medium tracking-wide text-white bg-brand-primary hover:bg-brand-hover rounded-lg transition-all shadow-[0_2px_10px_rgba(43,92,230,0.18)] active:scale-[0.98]" data-path="profile-setup" href="#">开始皮肤档案</a><div class="w-8 h-8 rounded-full bg-brand-primary flex items-center justify-center cursor-pointer hover:bg-brand-hover transition-colors"><span class="material-symbols-outlined text-white text-[18px]">person</span></div></div></div></header><main class="w-full flex-1 pt-16 bg-canvas"><div class="flex flex-col w-full">
+<div class="max-w-6xl mx-auto w-full px-6 py-10 flex flex-col gap-8">
+<section class="flex flex-col gap-5">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
+<div class="flex flex-col items-start gap-3">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-mist text-brand-primary text-xs font-medium tracking-wide">
+<span class="w-1.5 h-1.5 rounded-full bg-brand-primary"></span>
+            温和复盘 · 相关性不等于因果
+          </span>
+<h1 class="font-headline text-3xl sm:text-4xl font-bold text-ink-primary tracking-tight leading-tight">
+            近期生活趋势与留白观察
+          </h1>
+</div>
+<div aria-label="观察周期切换" class="inline-flex items-center p-1 rounded-xl bg-surface shadow-[0_2px_10px_rgba(26,34,48,0.04)] self-start md:self-auto" id="range-switcher" role="tablist">
+<button class="range-btn px-4 py-1.5 rounded-lg text-xs font-medium text-ink-muted hover:text-ink-primary transition-all" data-range="7" type="button">
+            近 7 天
+          </button>
+<button class="range-btn px-4 py-1.5 rounded-lg text-xs font-medium bg-brand-primary text-white shadow-sm transition-all" data-range="14" type="button">
+            近 14 天
+          </button>
+<button class="range-btn px-4 py-1.5 rounded-lg text-xs font-medium text-ink-muted hover:text-ink-primary transition-all" data-range="30" type="button">
+            近 30 天
+          </button>
+</div>
+</div>
+<div class="bg-mist/85 rounded-twelve p-4 sm:p-5 flex items-start gap-3.5 shadow-[0_1px_8px_rgba(26,34,48,0.03)]">
+<span class="material-symbols-outlined text-brand-primary text-[20px] shrink-0 mt-0.5">info</span>
+<p class="text-xs sm:text-sm text-ink-primary/85 leading-relaxed">
+<span class="font-medium text-ink-primary">科学边界说明：</span>未记录的日期保持留白，绝不会被当作 0 小时或 0 分钟拉低均值；此处仅呈现已记录日子的客观分布与同步现象，不构成医疗诊断或因果结论。
+        </p>
+</div>
+</section>
+<section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-surface rounded-twelve p-6 shadow-[0_2px_12px_rgba(26,34,48,0.04)] flex flex-col justify-between gap-4 hover:shadow-[0_6px_20px_rgba(26,34,48,0.06)] transition-shadow">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-ink-muted tracking-wide">已记录天数 · 允许留白</span>
+<span class="material-symbols-outlined text-brand-primary/70 text-[20px]">calendar_today</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline text-3xl font-bold text-ink-primary">9 天</span>
+<span class="text-sm text-ink-muted">/ 近 14 天</span>
+</div>
+<p class="text-xs text-ink-muted leading-relaxed">
+          其余 5 天为自然留白，无需补卡，也不计断签。
+        </p>
+</div>
+<div class="bg-surface rounded-twelve p-6 shadow-[0_2px_12px_rgba(26,34,48,0.04)] flex flex-col justify-between gap-4 hover:shadow-[0_6px_20px_rgba(26,34,48,0.06)] transition-shadow">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-ink-muted tracking-wide">平均睡眠时长 · 基于已记夜晚</span>
+<span class="material-symbols-outlined text-brand-primary/70 text-[20px]">bedtime</span>
+</div>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline text-3xl font-bold text-ink-primary">7</span>
+<span class="text-sm text-ink-muted mr-1">小时</span>
+<span class="font-headline text-3xl font-bold text-ink-primary">24</span>
+<span class="text-sm text-ink-muted">分钟</span>
+</div>
+<div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-mist text-brand-primary text-[11px] font-medium">
+            较上一周期 +18 分钟（样本 9 晚，仅供参考）
+          </span>
+</div>
+</div>
+<div class="bg-surface rounded-twelve p-6 shadow-[0_2px_12px_rgba(26,34,48,0.04)] flex flex-col justify-between gap-4 hover:shadow-[0_6px_20px_rgba(26,34,48,0.06)] transition-shadow">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-ink-muted tracking-wide">运动与活动记录</span>
+<span class="material-symbols-outlined text-warm-accent text-[20px]">directions_walk</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline text-3xl font-bold text-ink-primary">已明确记录 7 天</span>
+</div>
+<p class="text-xs text-ink-muted leading-relaxed">
+          含运动 5 天（日均 32 分钟） · 明确记为休息 2 天
+        </p>
+</div>
+</section>
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<div class="lg:col-span-8 bg-surface rounded-twelve p-6 sm:p-7 shadow-[0_2px_12px_rgba(26,34,48,0.04)] flex flex-col gap-6">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div>
+<h2 class="font-headline text-lg font-bold text-ink-primary">近 14 天睡眠与运动留白时间轴</h2>
+<p class="text-xs text-ink-muted mt-1">纵轴展示已记录夜晚的睡眠时长，空白槽位代表当日自然留白</p>
+</div>
+<span class="text-[11px] text-ink-muted bg-mist px-2.5 py-1 rounded-full self-start sm:self-auto">
+            11/20 — 12/03
+          </span>
+</div>
+<div class="relative pt-4 pb-2">
+<div class="grid gap-1.5 sm:gap-2.5 items-end h-60" style="grid-template-columns: repeat(14, minmax(0, 1fr));">
+<div class="flex flex-col items-center gap-2 h-full justify-end group">
+<span class="text-[10px] text-ink-muted">7.5h</span>
+<div class="w-full max-w-[26px] h-[75%] rounded-lg bg-brand-primary/85 group-hover:bg-brand-primary transition-colors"></div>
+<div class="h-2.5 flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-warm-accent" title="当日有运动记录"></span>
+</div>
+<span class="text-[10px] text-ink-muted">11/20</span>
+</div>
+<div class="flex flex-col items-center gap-2 h-full justify-end group">
+<span class="text-[10px] text-ink-muted">7.0h</span>
+<div class="w-full max-w-[26px] h-[70%] rounded-lg bg-brand-primary/75 group-hover:bg-brand-primary transition-colors"></div>
+<div class="h-2.5 flex items-center justify-center"></div>
+<span class="text-[10px] text-ink-muted">11/21</span>
+</div>
+<div class="flex flex-col items-center gap-2 h-full justify-end">
+<div class="w-full max-w-[26px] h-[78%] rounded-lg bg-mist/45 flex items-center justify-center relative overflow-hidden">
+<svg class="w-full h-full absolute inset-0 text-ink-muted/30" preserveaspectratio="none">
+<rect fill="none" height="calc(100% - 2px)" rx="7" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.2" width="calc(100% - 2px)" x="1" y="1"></rect>
+</svg>
+<span class="text-[10px] text-ink-muted/75 [writing-mode:vertical-rl] tracking-widest">留白</span>
+</div>
+<div class="h-2.5 flex items-center justify-center"></div>
+<span class="text-[10px] text-ink-muted/60">11/22</span>
+</div>
+<div class="flex flex-col items-center gap-2 h-full justify-end group">
+<span class="text-[10px] text-ink-muted">8.0h</span>
+<div class="w-full max-w-[26px] h-[82%] rounded-lg bg-brand-primary/90 group-hover:bg-brand-primary transition-colors"></div>
+<div class="h-2.5 flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-warm-accent" title="当日有运动记录"></span>
+</div>
+<span class="text-[10px] text-ink-muted">11/23</span>
+</div>
+<div class="flex flex-col items-center gap-2 h-full justify-end group">
+<span class="text-[10px] text-ink-muted">7.2h</span>
+<div class="w-full max-w-[26px] h-[72%] rounded-lg bg-brand-primary/80 group-hover:bg-brand-primary transition-colors"></div>
+<div class="h-2.5 flex items-center justify-center"></div>
+<span class="text-[10px] text-ink-muted">11/24</span>
+</div>
+<div class="flex flex-col items-center gap-2 h-full justify-end">
+<div class="w-full max-w-[26px] h-[78%] rounded-lg bg-mist/45 flex items-center justify-center relative overflow-hidden">
+<svg class="w-full h-full absolute inset-0 text-ink-muted/30" preserveaspectratio="none">
+<rect fill="none" height="calc(100% - 2px)" rx="7" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.2" width="calc(100% - 2px)" x="1" y="1"></rect>
+</svg>
+<span class="text-[10px] text-ink-muted/75 [writing-mode:vertical-rl] tracking-widest">留白</span>
+</div>
+<div class="h-2.5 flex items-center justify-center"></div>
+<span class="text-[10px] text-ink-muted/60">11/25</span>
+</div>
+<div class="flex flex-col items-center gap-2 h-full justify-end group">
+<span class="text-[10px] text-ink-muted">6.8h</span>
+<div class="w-full max-w-[26px] h-[66%] rounded-lg bg-brand-primary/70 group-hover:bg-brand-primary transition-colors"></div>
+<div class="h-2.5 flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-warm-accent" title="当日有运动记录"></span>
+</div>
+<span class="text-[10px] text-ink-muted">11/26</span>
+</div>
+<div class="flex flex-col items-center gap-2 h-full justify-end group">
+<span class="text-[10px] text-ink-muted">7.6h</span>
+<div class="w-full max-w-[26px] h-[76%] rounded-lg bg-brand-primary/85 group-hover:bg-brand-primary transition-colors"></div>
+<div class="h-2.5 flex items-center justify-center"></div>
+<span class="text-[10px] text-ink-muted">11/27</span>
+</div>
+<div class="flex flex-col items-center gap-2 h-full justify-end">
+<div class="w-full max-w-[26px] h-[78%] rounded-lg bg-mist/45 flex items-center justify-center relative overflow-hidden">
+<svg class="w-full h-full absolute inset-0 text-ink-muted/30" preserveaspectratio="none">
+<rect fill="none" height="calc(100% - 2px)" rx="7" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.2" width="calc(100% - 2px)" x="1" y="1"></rect>
+</svg>
+<span class="text-[10px] text-ink-muted/75 [writing-mode:vertical-rl] tracking-widest">留白</span>
+</div>
+<div class="h-2.5 flex items-center justify-center"></div>
+<span class="text-[10px] text-ink-muted/60">11/28</span>
+</div>
+<div class="flex flex-col items-center gap-2 h-full justify-end">
+<div class="w-full max-w-[26px] h-[78%] rounded-lg bg-mist/45 flex items-center justify-center relative overflow-hidden">
+<svg class="w-full h-full absolute inset-0 text-ink-muted/30" preserveaspectratio="none">
+<rect fill="none" height="calc(100% - 2px)" rx="7" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.2" width="calc(100% - 2px)" x="1" y="1"></rect>
+</svg>
+<span class="text-[10px] text-ink-muted/75 [writing-mode:vertical-rl] tracking-widest">留白</span>
+</div>
+<div class="h-2.5 flex items-center justify-center"></div>
+<span class="text-[10px] text-ink-muted/60">11/29</span>
+</div>
+<div class="flex flex-col items-center gap-2 h-full justify-end group">
+<span class="text-[10px] text-ink-muted">7.8h</span>
+<div class="w-full max-w-[26px] h-[79%] rounded-lg bg-brand-primary/85 group-hover:bg-brand-primary transition-colors"></div>
+<div class="h-2.5 flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-warm-accent" title="当日有运动记录"></span>
+</div>
+<span class="text-[10px] text-ink-muted">11/30</span>
+</div>
+<div class="flex flex-col items-center gap-2 h-full justify-end">
+<div class="w-full max-w-[26px] h-[78%] rounded-lg bg-mist/45 flex items-center justify-center relative overflow-hidden">
+<svg class="w-full h-full absolute inset-0 text-ink-muted/30" preserveaspectratio="none">
+<rect fill="none" height="calc(100% - 2px)" rx="7" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.2" width="calc(100% - 2px)" x="1" y="1"></rect>
+</svg>
+<span class="text-[10px] text-ink-muted/75 [writing-mode:vertical-rl] tracking-widest">留白</span>
+</div>
+<div class="h-2.5 flex items-center justify-center"></div>
+<span class="text-[10px] text-ink-muted/60">12/01</span>
+</div>
+<div class="flex flex-col items-center gap-2 h-full justify-end group">
+<span class="text-[10px] text-ink-muted">7.4h</span>
+<div class="w-full max-w-[26px] h-[74%] rounded-lg bg-brand-primary/80 group-hover:bg-brand-primary transition-colors"></div>
+<div class="h-2.5 flex items-center justify-center"></div>
+<span class="text-[10px] text-ink-muted">12/02</span>
+</div>
+<div class="flex flex-col items-center gap-2 h-full justify-end group">
+<span class="text-[10px] text-ink-muted">7.5h</span>
+<div class="w-full max-w-[26px] h-[75%] rounded-lg bg-brand-primary/90 group-hover:bg-brand-primary transition-colors"></div>
+<div class="h-2.5 flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-warm-accent" title="当日有运动记录"></span>
+</div>
+<span class="text-[10px] text-ink-muted font-medium text-ink-primary">12/03</span>
+</div>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-5 pt-2 text-xs text-ink-muted">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded bg-brand-primary/85"></span>
+<span>睡眠时长（已记录）</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-warm-accent"></span>
+<span>当日有运动记录</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded bg-mist/60 inline-flex items-center justify-center">
+<span class="w-1.5 h-1.5 rounded-full bg-ink-muted/30"></span>
+</span>
+<span>未记录留白（非 0）</span>
+</div>
+</div>
+</div>
+<div class="lg:col-span-4 flex flex-col gap-6">
+<div class="bg-surface rounded-twelve p-6 shadow-[0_2px_12px_rgba(26,34,48,0.04)] flex flex-col gap-5">
+<div class="flex items-center justify-between">
+<h2 class="font-headline text-base font-bold text-ink-primary">醒来体感分布</h2>
+<span class="text-[11px] text-ink-muted">样本 9 晚</span>
+</div>
+<div class="flex flex-col gap-3.5">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-xs">
+<span class="text-ink-primary font-medium">有精神</span>
+<span class="text-ink-muted">4 晚</span>
+</div>
+<div class="w-full h-2 rounded-full bg-mist overflow-hidden">
+<div class="h-full rounded-full bg-brand-primary" style="width: 44.4%;"></div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-xs">
+<span class="text-ink-primary font-medium">一般</span>
+<span class="text-ink-muted">3 晚</span>
+</div>
+<div class="w-full h-2 rounded-full bg-mist overflow-hidden">
+<div class="h-full rounded-full bg-brand-primary/65" style="width: 33.3%;"></div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-xs">
+<span class="text-ink-primary font-medium">仍疲惫</span>
+<span class="text-ink-muted">1 晚</span>
+</div>
+<div class="w-full h-2 rounded-full bg-mist overflow-hidden">
+<div class="h-full rounded-full bg-warm-accent/80" style="width: 11.1%;"></div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-xs">
+<span class="text-ink-primary font-medium">说不清</span>
+<span class="text-ink-muted">1 晚</span>
+</div>
+<div class="w-full h-2 rounded-full bg-mist overflow-hidden">
+<div class="h-full rounded-full bg-ink-muted/35" style="width: 11.1%;"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-surface rounded-twelve p-6 shadow-[0_2px_12px_rgba(26,34,48,0.04)] flex flex-col gap-5">
+<div class="flex items-center justify-between">
+<h2 class="font-headline text-base font-bold text-ink-primary">日常感受出现频次</h2>
+<span class="text-[11px] text-ink-muted">可多选</span>
+</div>
+<div class="flex flex-col gap-2.5">
+<div class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-mist/60">
+<div class="flex items-center gap-2.5">
+<span class="w-2 h-2 rounded-full bg-brand-primary"></span>
+<span class="text-xs font-medium text-ink-primary">平静</span>
+</div>
+<span class="text-xs text-ink-muted font-medium">5 次</span>
+</div>
+<div class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-warm-tint/70">
+<div class="flex items-center gap-2.5">
+<span class="w-2 h-2 rounded-full bg-warm-accent"></span>
+<span class="text-xs font-medium text-ink-primary">开心</span>
+</div>
+<span class="text-xs text-ink-muted font-medium">2 次</span>
+</div>
+<div class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-mist/40">
+<div class="flex items-center gap-2.5">
+<span class="w-2 h-2 rounded-full bg-brand-primary/50"></span>
+<span class="text-xs font-medium text-ink-primary">紧张</span>
+</div>
+<span class="text-xs text-ink-muted font-medium">2 次</span>
+</div>
+<div class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-canvas">
+<div class="flex items-center gap-2.5">
+<span class="w-2 h-2 rounded-full bg-ink-muted/40"></span>
+<span class="text-xs font-medium text-ink-primary">说不清 / 暂不回答</span>
+</div>
+<span class="text-xs text-ink-muted font-medium">2 次</span>
+</div>
+</div>
+<p class="text-[11px] text-ink-muted leading-relaxed">
+            记录频次较少时仅供参考，多给自己一点观察时间。
+          </p>
+</div>
+</div>
+</section>
+</div>
+<script>
+    (function () {
+      const switcher = document.getElementById('range-switcher');
+      if (!switcher) return;
+      const buttons = switcher.querySelectorAll('.range-btn');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          buttons.forEach((b) => {
+            b.classList.remove('bg-brand-primary', 'text-white', 'shadow-sm');
+            b.classList.add('text-ink-muted', 'hover:text-ink-primary');
+          });
+          btn.classList.remove('text-ink-muted', 'hover:text-ink-primary');
+          btn.classList.add('bg-brand-primary', 'text-white', 'shadow-sm');
+        });
+      });
+    })();
+  </script>
+</div></main><footer class="w-full bg-surface/60 border-t border-hairline py-8"><div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs"><p class="text-ink-muted font-light tracking-wide">Mikee · 真正的改变始于理解，而不是焦虑。</p><a class="text-ink-muted hover:text-brand-primary transition-colors flex items-center gap-1" data-path="daily-life" href="#">去记录今天的生活状态 →</a></div></footer></body></html>

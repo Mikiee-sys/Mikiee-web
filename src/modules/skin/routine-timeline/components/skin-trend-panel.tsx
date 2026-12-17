@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { LiquidSegmentedTrack } from "@/shared/components/liquid-pagination";
 import { primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 import { useDailySkinLog } from "../../daily-log/components/daily-log-provider";
 import { extractRoutineEventsFromDaily } from "../../daily-log/lib/daily-log";
@@ -23,14 +24,9 @@ import {
 } from "../lib/skin-trends";
 
 const pillIdleClass =
-  "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-line bg-cream px-3.5 py-1.5 text-sm font-bold text-ink hover:border-purple";
+  "optical-glass-btn inline-flex min-h-9 cursor-pointer items-center justify-center px-3.5 py-1.5 text-sm font-medium text-ink";
 const pillActiveClass =
-  "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border-2 border-purple bg-chip px-3.5 py-1.5 text-sm font-bold text-purple";
-
-const dimIdleClass =
-  "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-line bg-cream px-4 py-1.5 text-sm font-bold text-ink hover:border-purple";
-const dimActiveClass =
-  "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full bg-purple px-4 py-1.5 text-sm font-bold text-cream";
+  "inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full bg-mist px-3.5 py-1.5 text-sm font-semibold text-primary ring-1 ring-primary/35 shadow-[0_2px_8px_rgba(0,102,204,0.12),inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 active:scale-[0.96]";
 
 export function SkinTrendPanel() {
   const { draft } = useRecordDraft();
@@ -152,7 +148,7 @@ export function SkinTrendPanel() {
     <section
       aria-labelledby="skin-trend-heading"
       data-skin-trends="ready"
-      className="rounded-lg border border-line bg-paper p-5 sm:p-7"
+      className="rounded-2xl bg-surface p-5 ring-1 ring-black/[0.05] shadow-[0_1px_3px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.03)] sm:p-7"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
@@ -164,49 +160,28 @@ export function SkinTrendPanel() {
           </p>
         </div>
 
-        <div
-          role="group"
-          aria-label="趋势时间范围"
-          className="inline-flex rounded-full border border-line bg-cream p-1"
-        >
-          {([14, 30] as const).map((days) => {
-            const active = rangeDays === days;
-            return (
-              <button
-                key={days}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setRangeDays(days)}
-                className={
-                  active
-                    ? "min-h-9 cursor-pointer rounded-full bg-paper px-3.5 py-1 text-sm font-bold text-purple"
-                    : "min-h-9 cursor-pointer rounded-full px-3.5 py-1 text-sm font-bold text-ink hover:text-purple"
-                }
-              >
-                近 {days} 天
-              </button>
-            );
-          })}
-        </div>
+        <LiquidSegmentedTrack
+          ariaLabel="趋势时间范围"
+          activeId={String(rangeDays)}
+          options={[
+            { id: "14", label: "近 14 天" },
+            { id: "30", label: "近 30 天" },
+          ]}
+          onSelect={(id) => setRangeDays(Number(id) as TrendRangeDays)}
+        />
       </div>
 
       {/* Dimension tabs */}
-      <div
-        role="group"
-        aria-label="选择观察维度"
-        className="mt-5 flex flex-wrap gap-2"
-      >
-        {TREND_DIMENSION_OPTIONS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-pressed={dimension === item.id}
-            onClick={() => setDimension(item.id)}
-            className={dimension === item.id ? dimActiveClass : dimIdleClass}
-          >
-            {item.label}
-          </button>
-        ))}
+      <div className="mt-5">
+        <LiquidSegmentedTrack
+          ariaLabel="选择观察维度"
+          activeId={dimension}
+          options={TREND_DIMENSION_OPTIONS.map((item) => ({
+            id: item.id,
+            label: item.label,
+          }))}
+          onSelect={(id) => setDimension(id as TrendDimension)}
+        />
       </div>
 
       {/* Area & Lesion chips when lesion dimension is active */}

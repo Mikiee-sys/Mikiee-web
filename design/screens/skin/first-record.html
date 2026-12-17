@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Noto+Serif+SC:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={theme:{extend:{colors:{surface:'#FCFBF9','surface-container-low':'#F2F6FC','surface-container-lowest':'#FFFFFF',primary:'#2B5CE6','on-primary':'#FFFFFF','primary-container':'#F2F6FC','on-primary-container':'#2B5CE6',secondary:'#F08A65','on-secondary':'#FFFFFF','secondary-container':'#FFF1EB','on-secondary-container':'#1A2230','on-surface':'#1A2230','on-surface-variant':'#5E6B80',outline:'#E5ECF4'},fontFamily:{headline:['"Noto Serif SC"','"Noto Serif"','serif'],body:['"Noto Sans SC"','"Noto Sans"','sans-serif']}}}}</script></head><body class="bg-surface font-body text-on-surface antialiased"><header class="fixed top-0 w-full z-50 bg-surface-container-lowest/85 backdrop-blur-xl border-b border-outline"><div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-4"><div class="flex items-center gap-5"><nav class="flex items-center" data-active-classes="text-on-surface font-semibold"><a class="text-sm text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" data-path="skin-profile-questionnaire" href="#">← 返回皮肤档案问卷</a></nav><span aria-hidden="true" class="h-4 w-px bg-outline hidden sm:inline-block"></span><div class="hidden sm:flex items-center gap-2"><span aria-hidden="true" class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-primary"></span><span class="w-2 h-2 rounded-full bg-secondary"></span></span><span class="font-headline font-bold text-lg tracking-tight text-on-surface">Mikee</span></div></div><div class="flex items-center gap-4 md:gap-6"><span class="hidden md:inline-flex items-center px-3.5 py-1 rounded-full bg-primary-container text-on-primary-container text-xs font-medium tracking-wide">首次记录 · 五分区基线快照</span><nav class="flex items-center" data-active-classes="text-on-surface font-semibold"><a class="text-sm text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" data-path="skin-management" href="#">返回皮肤管理</a></nav><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface min-h-[calc(100vh-5rem)]"><div class="max-w-7xl mx-auto px-6 lg:px-12"><div class="flex flex-col w-full pb-16">
+<!-- 1. Editorial Intro & Data Semantics Banner -->
+<section class="w-full max-w-6xl mx-auto pt-8 pb-10">
+<div class="flex flex-col gap-6">
+<div class="flex flex-col gap-3 max-w-3xl">
+<div class="flex items-center gap-2.5 text-xs font-medium tracking-widest uppercase text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span>BASELINE SNAPSHOT</span>
+<span>·</span>
+<span>五分区基线快照</span>
+</div>
+<h1 class="font-headline text-3xl sm:text-4xl font-bold text-on-surface leading-tight tracking-tight">
+          建立我的首次记录
+        </h1>
+<p class="text-base sm:text-lg text-on-surface-variant leading-relaxed">
+          只记现在已经有的，不记新长出来的。这不是医疗诊断，看不清或拿不准可以随时记为「不确定」。
+        </p>
+</div>
+<!-- Calm informational notice strip -->
+<div class="bg-primary-container/70 rounded-xl px-5 py-4 flex items-start gap-3.5 shadow-sm">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5 shrink-0">info</span>
+<p class="text-sm text-on-surface leading-relaxed">
+<span class="font-semibold text-primary">数据说明：</span>刷新或关闭页面后本次输入不会上传服务器；「未填」与「不确定」会如实保留，绝不会被默认当成 0 相加。
+        </p>
+</div>
+</div>
+</section>
+<!-- 2. Two-Column Main Workspace (7-col Left Editor + 5-col Right Sticky Summary) -->
+<section class="w-full max-w-6xl mx-auto">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left Column (7 cols) -->
+<div class="lg:col-span-7 flex flex-col gap-7">
+<!-- Card A: 选择面部区域 (Spatial 3x3 Anatomical Pad) -->
+<div class="bg-surface-container-lowest rounded-xl p-6 sm:p-8 shadow-sm">
+<div class="flex flex-col gap-2 mb-6">
+<div class="flex items-center justify-between gap-4">
+<h2 class="font-headline text-xl font-bold text-on-surface">选择面部区域</h2>
+<span class="text-xs font-medium px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant">
+                五分区空间定位
+              </span>
+</div>
+<p class="text-sm text-on-surface-variant leading-relaxed">
+              左右以你自己为准：画面左侧是你的左脸颊；T 区由额头与鼻子自动汇总，无需单独填写。
+            </p>
+</div>
+<!-- 3x3 Spatial Grid -->
+<div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto py-2" id="zone-pad">
+<!-- Row 1 -->
+<div class="h-20 sm:h-24 rounded-xl bg-surface/60 flex items-center justify-center">
+<span class="w-1.5 h-1.5 rounded-full bg-outline/60"></span>
+</div>
+<button class="zone-btn h-20 sm:h-24 rounded-xl p-3 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer bg-primary-container text-on-primary-container shadow-sm" data-zone="forehead" type="button">
+<span class="text-sm sm:text-base font-semibold">额头</span>
+<span class="zone-sub text-[11px] font-medium opacity-85" data-zone-sub="forehead">已填 3 · 不确定 1</span>
+</button>
+<div class="h-20 sm:h-24 rounded-xl bg-surface/60 flex items-center justify-center">
+<span class="w-1.5 h-1.5 rounded-full bg-outline/60"></span>
+</div>
+<!-- Row 2 -->
+<button class="zone-btn h-20 sm:h-24 rounded-xl p-3 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer bg-surface-container-low/60 text-on-surface hover:bg-surface-container-low" data-zone="leftCheek" type="button">
+<span class="text-sm sm:text-base font-semibold text-center leading-tight">左脸颊<span class="block text-[11px] font-normal text-on-surface-variant mt-0.5">（你的左侧）</span></span>
+<span class="zone-sub text-[11px] text-on-surface-variant" data-zone-sub="leftCheek">未填</span>
+</button>
+<button class="zone-btn h-20 sm:h-24 rounded-xl p-3 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer bg-surface-container-low/60 text-on-surface hover:bg-surface-container-low" data-zone="nose" type="button">
+<span class="text-sm sm:text-base font-semibold">鼻子</span>
+<span class="zone-sub text-[11px] text-on-surface-variant" data-zone-sub="nose">已填 2</span>
+</button>
+<button class="zone-btn h-20 sm:h-24 rounded-xl p-3 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer bg-surface-container-low/60 text-on-surface hover:bg-surface-container-low" data-zone="rightCheek" type="button">
+<span class="text-sm sm:text-base font-semibold text-center leading-tight">右脸颊<span class="block text-[11px] font-normal text-on-surface-variant mt-0.5">（你的右侧）</span></span>
+<span class="zone-sub text-[11px] text-on-surface-variant" data-zone-sub="rightCheek">未填</span>
+</button>
+<!-- Row 3 -->
+<div class="h-20 sm:h-24 rounded-xl bg-surface/60 flex items-center justify-center">
+<span class="w-1.5 h-1.5 rounded-full bg-outline/60"></span>
+</div>
+<button class="zone-btn h-20 sm:h-24 rounded-xl p-3 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer bg-surface-container-low/60 text-on-surface hover:bg-surface-container-low" data-zone="chin" type="button">
+<span class="text-sm sm:text-base font-semibold">下巴</span>
+<span class="zone-sub text-[11px] text-on-surface-variant" data-zone-sub="chin">已填 1</span>
+</button>
+<div class="h-20 sm:h-24 rounded-xl bg-surface/60 flex items-center justify-center">
+<span class="w-1.5 h-1.5 rounded-full bg-outline/60"></span>
+</div>
+</div>
+</div>
+<!-- Card B: 当前区域计数 -->
+<div class="bg-surface-container-lowest rounded-xl p-6 sm:p-8 shadow-sm">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+<h2 class="font-headline text-xl font-bold text-on-surface" id="active-zone-title">
+              当前区域计数：额头
+            </h2>
+<span class="text-xs text-on-surface-variant">点击 + / − 计数，或设为不确定</span>
+</div>
+<!-- 5 Structured Horizontal Counter Cards -->
+<div class="flex flex-col gap-3.5" id="counter-list">
+<!-- Rendered & updated via JS, with initial SSR markup for forehead -->
+<!-- 1. 闭口 -->
+<div class="counter-row bg-surface rounded-xl p-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4" data-type="closedComedone">
+<div class="flex items-center gap-3 min-w-0">
+<span class="text-base font-semibold text-on-surface">闭口</span>
+<span class="status-badge px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-container text-on-primary-container">已记为 2</span>
+</div>
+<div class="flex items-center gap-2.5 ml-auto">
+<div class="flex items-center bg-surface-container-lowest rounded-lg p-1 shadow-sm">
+<button aria-label="减少" class="btn-dec w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<input class="count-input w-14 text-center text-sm font-semibold text-on-surface bg-transparent focus:outline-none" inputmode="numeric" placeholder="未填" type="text" value="2"/>
+<button aria-label="增加" class="btn-inc w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+<button class="btn-uncertain px-3.5 py-2 rounded-full text-xs font-medium transition-colors bg-surface-container-low text-on-surface-variant hover:text-on-surface" type="button">
+                  不确定
+                </button>
+</div>
+</div>
+<!-- 2. 黑头 -->
+<div class="counter-row bg-surface rounded-xl p-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4" data-type="blackhead">
+<div class="flex items-center gap-3 min-w-0">
+<span class="text-base font-semibold text-on-surface">黑头</span>
+<span class="status-badge px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-container-low text-on-surface-variant">明确记为 0</span>
+</div>
+<div class="flex items-center gap-2.5 ml-auto">
+<div class="flex items-center bg-surface-container-lowest rounded-lg p-1 shadow-sm">
+<button aria-label="减少" class="btn-dec w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<input class="count-input w-14 text-center text-sm font-semibold text-on-surface bg-transparent focus:outline-none" inputmode="numeric" placeholder="未填" type="text" value="0"/>
+<button aria-label="增加" class="btn-inc w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+<button class="btn-uncertain px-3.5 py-2 rounded-full text-xs font-medium transition-colors bg-surface-container-low text-on-surface-variant hover:text-on-surface" type="button">
+                  不确定
+                </button>
+</div>
+</div>
+<!-- 3. 红肿痘 -->
+<div class="counter-row bg-surface rounded-xl p-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4" data-type="papule">
+<div class="flex items-center gap-3 min-w-0">
+<span class="text-base font-semibold text-on-surface">红肿痘</span>
+<span class="status-badge px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-container text-on-primary-container">已记为 1</span>
+</div>
+<div class="flex items-center gap-2.5 ml-auto">
+<div class="flex items-center bg-surface-container-lowest rounded-lg p-1 shadow-sm">
+<button aria-label="减少" class="btn-dec w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<input class="count-input w-14 text-center text-sm font-semibold text-on-surface bg-transparent focus:outline-none" inputmode="numeric" placeholder="未填" type="text" value="1"/>
+<button aria-label="增加" class="btn-inc w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+<button class="btn-uncertain px-3.5 py-2 rounded-full text-xs font-medium transition-colors bg-surface-container-low text-on-surface-variant hover:text-on-surface" type="button">
+                  不确定
+                </button>
+</div>
+</div>
+<!-- 4. 脓包痘 -->
+<div class="counter-row bg-surface rounded-xl p-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4" data-type="pustule">
+<div class="flex items-center gap-3 min-w-0">
+<span class="text-base font-semibold text-on-surface">脓包痘</span>
+<span class="status-badge px-2.5 py-0.5 rounded-full text-xs font-medium bg-secondary-container text-secondary">不确定</span>
+</div>
+<div class="flex items-center gap-2.5 ml-auto">
+<div class="flex items-center bg-surface-container-lowest rounded-lg p-1 shadow-sm">
+<button aria-label="减少" class="btn-dec w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<input class="count-input w-14 text-center text-sm font-medium text-secondary placeholder:text-secondary bg-transparent focus:outline-none" inputmode="numeric" placeholder="不确定" type="text" value=""/>
+<button aria-label="增加" class="btn-inc w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+<button class="btn-uncertain px-3.5 py-2 rounded-full text-xs font-medium transition-colors bg-secondary-container text-secondary" type="button">
+                  不确定
+                </button>
+</div>
+</div>
+<!-- 5. 囊肿痘 -->
+<div class="counter-row bg-surface rounded-xl p-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4" data-type="cyst">
+<div class="flex items-center gap-3 min-w-0">
+<span class="text-base font-semibold text-on-surface">囊肿痘</span>
+<span class="status-badge px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-container-low text-on-surface-variant">未填</span>
+</div>
+<div class="flex items-center gap-2.5 ml-auto">
+<div class="flex items-center bg-surface-container-lowest rounded-lg p-1 shadow-sm">
+<button aria-label="减少" class="btn-dec w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<input class="count-input w-14 text-center text-sm font-medium text-on-surface placeholder:text-on-surface-variant bg-transparent focus:outline-none" inputmode="numeric" placeholder="未填" type="text" value=""/>
+<button aria-label="增加" class="btn-inc w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+<button class="btn-uncertain px-3.5 py-2 rounded-full text-xs font-medium transition-colors bg-surface-container-low text-on-surface-variant hover:text-on-surface" type="button">
+                  不确定
+                </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Card C: 照片（自愿 · 仅本页预览） -->
+<div class="bg-surface-container-lowest rounded-xl p-6 sm:p-8 shadow-sm">
+<div class="flex items-center justify-between gap-3 mb-4">
+<h2 class="font-headline text-xl font-bold text-on-surface">照片（自愿 · 仅本页预览）</h2>
+<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant">本地沙盒</span>
+</div>
+<label class="flex flex-col items-center justify-center gap-3 rounded-xl bg-surface p-8 text-center cursor-pointer hover:bg-primary-container/35 transition-colors" for="local-photo-input" id="photo-dropzone">
+<div class="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">photo_camera</span>
+</div>
+<div class="flex flex-col gap-1.5 max-w-md">
+<span class="text-sm font-semibold text-on-surface">添加一张只在本页预览的照片</span>
+<span class="text-xs text-on-surface-variant leading-relaxed">
+                仅在这台设备的当前页面生成本地预览，绝不上传云端；问卷选择不代表公开同意。
+              </span>
+</div>
+<input accept="image/*" class="hidden" id="local-photo-input" type="file"/>
+</label>
+<!-- Local Preview Container (hidden by default) -->
+<div class="hidden mt-4 rounded-xl bg-surface p-4 flex items-center justify-between gap-4" id="photo-preview-box">
+<div class="flex items-center gap-4 min-w-0">
+<img alt="本地预览照片" class="w-16 h-16 rounded-lg object-cover shrink-0 bg-surface-container-low" id="photo-preview-img" src=""/>
+<div class="flex flex-col gap-1 min-w-0">
+<span class="text-sm font-medium text-on-surface truncate" id="photo-preview-name">local-preview.jpg</span>
+<span class="text-xs text-primary">仅在本页浏览器内存中预览 · 未上传</span>
+</div>
+</div>
+<button class="px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low text-on-surface-variant hover:text-on-surface transition-colors shrink-0" id="remove-photo-btn" type="button">
+              移除
+            </button>
+</div>
+</div>
+</div>
+<!-- Right Sticky Column (5 cols): Live Baseline Rollup Card -->
+<aside class="lg:col-span-5 lg:sticky lg:top-24">
+<div class="bg-surface-container-lowest rounded-xl p-6 sm:p-8 shadow-md flex flex-col gap-6">
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between gap-3">
+<h2 class="font-headline text-xl font-bold text-on-surface">这次记下的</h2>
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+</div>
+<p class="text-sm text-on-surface-variant leading-relaxed" id="progress-note">
+              还有未填 18 处、不确定 1 处。不必填满所有格子，记下你在意的区域即可。
+            </p>
+</div>
+<!-- Compact 5-zone status list -->
+<div class="flex flex-col gap-2.5" id="zone-summary-list">
+<div class="flex items-center justify-between gap-3 py-2.5 px-3.5 rounded-lg bg-surface">
+<span class="text-sm text-on-surface"><span class="font-semibold">额头：</span><span data-summary-text="forehead">已填 3 项 · 不确定 1 项</span></span>
+<button class="text-xs font-medium text-primary hover:underline shrink-0" data-jump-zone="forehead" type="button">修改此处</button>
+</div>
+<div class="flex items-center justify-between gap-3 py-2.5 px-3.5 rounded-lg bg-surface">
+<span class="text-sm text-on-surface"><span class="font-semibold">鼻子：</span><span data-summary-text="nose">已填 2 项</span></span>
+<button class="text-xs font-medium text-primary hover:underline shrink-0" data-jump-zone="nose" type="button">修改此处</button>
+</div>
+<div class="flex items-center justify-between gap-3 py-2.5 px-3.5 rounded-lg bg-surface">
+<span class="text-sm text-on-surface"><span class="font-semibold">左脸颊：</span><span class="text-on-surface-variant" data-summary-text="leftCheek">未填</span></span>
+<button class="text-xs font-medium text-primary hover:underline shrink-0" data-jump-zone="leftCheek" type="button">修改此处</button>
+</div>
+<div class="flex items-center justify-between gap-3 py-2.5 px-3.5 rounded-lg bg-surface">
+<span class="text-sm text-on-surface"><span class="font-semibold">右脸颊：</span><span class="text-on-surface-variant" data-summary-text="rightCheek">未填</span></span>
+<button class="text-xs font-medium text-primary hover:underline shrink-0" data-jump-zone="rightCheek" type="button">修改此处</button>
+</div>
+<div class="flex items-center justify-between gap-3 py-2.5 px-3.5 rounded-lg bg-surface">
+<span class="text-sm text-on-surface"><span class="font-semibold">下巴：</span><span data-summary-text="chin">已填 1 项</span></span>
+<button class="text-xs font-medium text-primary hover:underline shrink-0" data-jump-zone="chin" type="button">修改此处</button>
+</div>
+</div>
+<!-- Dedicated highlighted T-Zone Auto-Rollup Box -->
+<div class="bg-primary-container/60 rounded-xl p-5 flex flex-col gap-3">
+<div class="flex flex-col gap-1">
+<h3 class="text-sm font-bold text-on-surface">T 区自动汇总（额头 + 鼻子）</h3>
+<p class="text-xs text-on-surface-variant">未填或不确定不会被当成 0 相加</p>
+</div>
+<div class="flex flex-col gap-2 text-sm" id="tzone-rollup-list">
+<div class="flex items-center justify-between gap-2 py-1">
+<span class="text-on-surface-variant">闭口</span>
+<span class="font-semibold text-primary">合计 3</span>
+</div>
+<div class="flex items-center justify-between gap-2 py-1">
+<span class="text-on-surface-variant">黑头</span>
+<span class="font-medium text-on-surface-variant">鼻子未填（暂不合并）</span>
+</div>
+<div class="flex items-center justify-between gap-2 py-1">
+<span class="text-on-surface-variant">脓包痘</span>
+<span class="font-medium text-secondary">额头不确定（暂不合并）</span>
+</div>
+</div>
+</div>
+<!-- Full-width primary cobalt blue CTA button -->
+<button class="w-full py-3.5 px-6 rounded-xl bg-primary text-on-primary font-semibold text-base shadow-sm hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer" id="complete-record-btn" type="button">
+            完成这次记录
+          </button>
+<!-- Calm confirmation banner (hidden until clicked) -->
+<div class="hidden rounded-xl bg-primary-container p-4 text-sm text-on-primary-container leading-relaxed" id="complete-feedback">
+            已为你整理好本次五分区基线快照。所有数据仅保留在当前页面，你可以随时返回继续微调。
+          </div>
+</div>
+</aside>
+</div>
+</section>
+</div>
+<script>
+  (function () {
+    const zoneNames = {
+      forehead: '额头',
+      nose: '鼻子',
+      leftCheek: '左脸颊',
+      rightCheek: '右脸颊',
+      chin: '下巴'
+    };
+
+    const typeNames = {
+      closedComedone: '闭口',
+      blackhead: '黑头',
+      papule: '红肿痘',
+      pustule: '脓包痘',
+      cyst: '囊肿痘'
+    };
+
+    const typesOrder = ['closedComedone', 'blackhead', 'papule', 'pustule', 'cyst'];
+
+    // State: null = 未填, 'uncertain' = 不确定, number >= 0 = counted
+    const state = {
+      activeZone: 'forehead',
+      zones: {
+        forehead: { closedComedone: 2, blackhead: 0, papule: 1, pustule: 'uncertain', cyst: null },
+        nose: { closedComedone: 1, blackhead: null, papule: 0, pustule: null, cyst: null },
+        leftCheek: { closedComedone: null, blackhead: null, papule: null, pustule: null, cyst: null },
+        rightCheek: { closedComedone: null, blackhead: null, papule: null, pustule: null, cyst: null },
+        chin: { closedComedone: 1, blackhead: null, papule: null, pustule: null, cyst: null }
+      }
+    };
+
+    const zoneButtons = document.querySelectorAll('.zone-btn');
+    const activeZoneTitle = document.getElementById('active-zone-title');
+    const counterRows = document.querySelectorAll('.counter-row');
+    const progressNote = document.getElementById('progress-note');
+    const tzoneRollupList = document.getElementById('tzone-rollup-list');
+
+    function selectZone(zoneKey) {
+      state.activeZone = zoneKey;
+      activeZoneTitle.textContent = '当前区域计数：' + zoneNames[zoneKey];
+
+      zoneButtons.forEach((btn) => {
+        const isSelected = btn.dataset.zone === zoneKey;
+        const sub = btn.querySelector('.zone-sub');
+        if (isSelected) {
+          btn.className = 'zone-btn h-20 sm:h-24 rounded-xl p-3 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer bg-primary-container text-on-primary-container shadow-sm';
+          if (sub) sub.className = 'zone-sub text-[11px] font-medium opacity-85';
+        } else {
+          btn.className = 'zone-btn h-20 sm:h-24 rounded-xl p-3 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer bg-surface-container-low/60 text-on-surface hover:bg-surface-container-low';
+          if (sub) sub.className = 'zone-sub text-[11px] text-on-surface-variant';
+        }
+      });
+
+      renderCounters();
+    }
+
+    function renderCounters() {
+      const zoneData = state.zones[state.activeZone];
+      counterRows.forEach((row) => {
+        const type = row.dataset.type;
+        const val = zoneData[type];
+        const badge = row.querySelector('.status-badge');
+        const input = row.querySelector('.count-input');
+        const uncertainBtn = row.querySelector('.btn-uncertain');
+
+        if (val === 'uncertain') {
+          badge.textContent = '不确定';
+          badge.className = 'status-badge px-2.5 py-0.5 rounded-full text-xs font-medium bg-secondary-container text-secondary';
+          input.value = '';
+          input.placeholder = '不确定';
+          input.className = 'count-input w-14 text-center text-sm font-medium text-secondary placeholder:text-secondary bg-transparent focus:outline-none';
+          uncertainBtn.className = 'btn-uncertain px-3.5 py-2 rounded-full text-xs font-medium transition-colors bg-secondary-container text-secondary';
+        } else if (val === null) {
+          badge.textContent = '未填';
+          badge.className = 'status-badge px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-container-low text-on-surface-variant';
+          input.value = '';
+          input.placeholder = '未填';
+          input.className = 'count-input w-14 text-center text-sm font-medium text-on-surface placeholder:text-on-surface-variant bg-transparent focus:outline-none';
+          uncertainBtn.className = 'btn-uncertain px-3.5 py-2 rounded-full text-xs font-medium transition-colors bg-surface-container-low text-on-surface-variant hover:text-on-surface';
+        } else if (val === 0) {
+          badge.textContent = '明确记为 0';
+          badge.className = 'status-badge px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-container-low text-on-surface-variant';
+          input.value = '0';
+          input.placeholder = '未填';
+          input.className = 'count-input w-14 text-center text-sm font-semibold text-on-surface bg-transparent focus:outline-none';
+          uncertainBtn.className = 'btn-uncertain px-3.5 py-2 rounded-full text-xs font-medium transition-colors bg-surface-container-low text-on-surface-variant hover:text-on-surface';
+        } else {
+          badge.textContent = '已记为 ' + val;
+          badge.className = 'status-badge px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-container text-on-primary-container';
+          input.value = String(val);
+          input.placeholder = '未填';
+          input.className = 'count-input w-14 text-center text-sm font-semibold text-on-surface bg-transparent focus:outline-none';
+          uncertainBtn.className = 'btn-uncertain px-3.5 py-2 rounded-full text-xs font-medium transition-colors bg-surface-container-low text-on-surface-variant hover:text-on-surface';
+        }
+      });
+    }
+
+    function updateSummary() {
+      let totalUnfilled = 0;
+      let totalUncertain = 0;
+
+      Object.keys(state.zones).forEach((zKey) => {
+        const z = state.zones[zKey];
+        let filledCount = 0;
+        let uncertainCount = 0;
+
+        typesOrder.forEach((t) => {
+          if (z[t] === null) totalUnfilled++;
+          else if (z[t] === 'uncertain') {
+            totalUncertain++;
+            uncertainCount++;
+          } else {
+            filledCount++;
+          }
+        });
+
+        let text = '未填';
+        if (filledCount > 0 && uncertainCount > 0) {
+          text = '已填 ' + filledCount + ' 项 · 不确定 ' + uncertainCount + ' 项';
+        } else if (filledCount > 0) {
+          text = '已填 ' + filledCount + ' 项';
+        } else if (uncertainCount > 0) {
+          text = '不确定 ' + uncertainCount + ' 项';
+        }
+
+        const padSub = document.querySelector('[data-zone-sub="' + zKey + '"]');
+        if (padSub) {
+          padSub.textContent = filledCount > 0 && uncertainCount > 0
+            ? '已填 ' + filledCount + ' · 不确定 ' + uncertainCount
+            : text;
+        }
+
+        const summaryEl = document.querySelector('[data-summary-text="' + zKey + '"]');
+        if (summaryEl) {
+          summaryEl.textContent = text;
+          summaryEl.className = text === '未填' ? 'text-on-surface-variant' : 'text-on-surface';
+        }
+      });
+
+      progressNote.textContent =
+        '还有未填 ' + totalUnfilled + ' 处、不确定 ' + totalUncertain + ' 处。不必填满所有格子，记下你在意的区域即可。';
+
+      // Update T-zone rollup (额头 + 鼻子)
+      const f = state.zones.forehead;
+      const n = state.zones.nose;
+      const tzoneTypes = ['closedComedone', 'blackhead', 'pustule'];
+      tzoneRollupList.innerHTML = tzoneTypes.map((t) => {
+        const fv = f[t];
+        const nv = n[t];
+        let statusHtml = '';
+        if (fv === 'uncertain') {
+          statusHtml = '<span class="font-medium text-secondary">额头不确定（暂不合并）</span>';
+        } else if (nv === 'uncertain') {
+          statusHtml = '<span class="font-medium text-secondary">鼻子不确定（暂不合并）</span>';
+        } else if (fv === null && nv === null) {
+          statusHtml = '<span class="font-medium text-on-surface-variant">额头与鼻子均未填</span>';
+        } else if (fv === null) {
+          statusHtml = '<span class="font-medium text-on-surface-variant">额头未填（暂不合并）</span>';
+        } else if (nv === null) {
+          statusHtml = '<span class="font-medium text-on-surface-variant">鼻子未填（暂不合并）</span>';
+        } else {
+          statusHtml = '<span class="font-semibold text-primary">合计 ' + (fv + nv) + '</span>';
+        }
+        return '<div class="flex items-center justify-between gap-2 py-1"><span class="text-on-surface-variant">' + typeNames[t] + '</span>' + statusHtml + '</div>';
+      }).join('');
+    }
+
+    // Event listeners for zone pad & jump buttons
+    zoneButtons.forEach((btn) => {
+      btn.addEventListener('click', () => selectZone(btn.dataset.zone));
+    });
+
+    document.querySelectorAll('[data-jump-zone]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectZone(btn.dataset.jumpZone);
+        activeZoneTitle.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+
+    // Event listeners for counter rows
+    counterRows.forEach((row) => {
+      const type = row.dataset.type;
+      const decBtn = row.querySelector('.btn-dec');
+      const incBtn = row.querySelector('.btn-inc');
+      const input = row.querySelector('.count-input');
+      const uncertainBtn = row.querySelector('.btn-uncertain');
+
+      incBtn.addEventListener('click', () => {
+        const cur = state.zones[state.activeZone][type];
+        state.zones[state.activeZone][type] = (typeof cur === 'number') ? cur + 1 : 1;
+        renderCounters();
+        updateSummary();
+      });
+
+      decBtn.addEventListener('click', () => {
+        const cur = state.zones[state.activeZone][type];
+        if (typeof cur === 'number') {
+          state.zones[state.activeZone][type] = cur > 0 ? cur - 1 : 0;
+        } else {
+          state.zones[state.activeZone][type] = 0;
+        }
+        renderCounters();
+        updateSummary();
+      });
+
+      input.addEventListener('input', () => {
+        const raw = input.value.trim();
+        if (raw === '') {
+          state.zones[state.activeZone][type] = null;
+        } else {
+          const parsed = parseInt(raw.replace(/[^\d]/g, ''), 10);
+          state.zones[state.activeZone][type] = isNaN(parsed) ? null : parsed;
+        }
+        renderCounters();
+        updateSummary();
+      });
+
+      uncertainBtn.addEventListener('click', () => {
+        const cur = state.zones[state.activeZone][type];
+        state.zones[state.activeZone][type] = cur === 'uncertain' ? null : 'uncertain';
+        renderCounters();
+        updateSummary();
+      });
+    });
+
+    // Local photo preview
+    const photoInput = document.getElementById('local-photo-input');
+    const photoPreviewBox = document.getElementById('photo-preview-box');
+    const photoPreviewImg = document.getElementById('photo-preview-img');
+    const photoPreviewName = document.getElementById('photo-preview-name');
+    const removePhotoBtn = document.getElementById('remove-photo-btn');
+
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      photoPreviewImg.src = url;
+      photoPreviewName.textContent = file.name;
+      photoPreviewBox.classList.remove('hidden');
+    });
+
+    removePhotoBtn.addEventListener('click', () => {
+      photoInput.value = '';
+      photoPreviewImg.src = '';
+      photoPreviewBox.classList.add('hidden');
+    });
+
+    // Complete record CTA
+    const completeBtn = document.getElementById('complete-record-btn');
+    const completeFeedback = document.getElementById('complete-feedback');
+    completeBtn.addEventListener('click', () => {
+      completeFeedback.classList.remove('hidden');
+    });
+
+    updateSummary();
+  })();
+</script></div></main><footer class="w-full bg-surface py-8"><div class="max-w-7xl mx-auto px-6 lg:px-12 text-center text-on-surface-variant text-xs tracking-wide">Mikee · 真正的改变始于理解，而不是焦虑。</div></footer></body></html>
