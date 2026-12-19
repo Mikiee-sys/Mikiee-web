@@ -8,6 +8,7 @@ import {
   PreviewProvider,
   RecordDraftProvider,
 } from "@/modules/skin";
+import { LiquidPageTransitionProvider } from "@/shared/components/liquid-page-transition";
 import "./globals.css";
 
 const sans = localFont({
@@ -37,26 +38,43 @@ const serif = localFont({
 });
 
 export const metadata: Metadata = {
-  title: slogan,
+  title: `Serein · 静露 — ${slogan}`,
   description: mission,
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // Matches --color-canvas in globals.css (meta theme-color requires a literal string).
-  themeColor: "#fcfbf9",
+  // Matches --bg-linen in globals.css (meta theme-color requires a literal string).
+  themeColor: "#f8f6f1",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="zh-Hans" className={`${sans.variable} ${serif.variable} h-full`}>
-      <body className="min-h-full bg-canvas font-sans text-ink antialiased">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=DM+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@400;600&display=swap"
+        />
+      </head>
+      <body className="min-h-full bg-cream font-sans text-ink antialiased">
         <RecordDraftProvider>
           <DailySkinLogProvider>
             <CheckinSessionProvider>
               <CommunitySessionProvider>
-                <PreviewProvider>{children}</PreviewProvider>
+                <PreviewProvider>
+                  <LiquidPageTransitionProvider>
+                    {children}
+                  </LiquidPageTransitionProvider>
+                </PreviewProvider>
               </CommunitySessionProvider>
             </CheckinSessionProvider>
           </DailySkinLogProvider>

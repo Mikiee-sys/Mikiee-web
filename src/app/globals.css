@@ -44,11 +44,68 @@
   --color-skin-amber: #c47f35;
   --color-skin-amber-soft: #fdf4e7;
 
+  /* 首页 Serein · 静露 画册独立配色语义变量 */
+  --color-home-linen: #f8f6f1;
+  --color-home-ink: #1b2432;
+  --color-home-muted: #3e4a59;
+  --color-home-azure: #8fa7be;
+  --color-home-azure-soft: #eef3f7;
+  --color-home-apricot: #d4ae92;
+  --color-home-apricot-soft: #f7efe9;
+  --color-home-sage: #b9c6b8;
+  --color-home-sage-soft: #eff3ef;
+  --color-home-mist-shadow: #8fa7be;
+  --color-home-hairline: rgba(27, 36, 50, 0.14);
+
+  /* 6 章节画册底色与专属点缀色（Serein 6-Chapter Color System） */
+  --color-chapter-01: #f8f6f1;
+  --color-chapter-02: #f2ece4;
+  --color-chapter-02-accent: #c89878;
+  --color-chapter-02-soft: #ece0d3;
+  --color-chapter-03: #edf2ec;
+  --color-chapter-03-accent: #8fa691;
+  --color-chapter-03-soft: #dfe8de;
+  --color-chapter-04: #ebf0f5;
+  --color-chapter-04-accent: #7290ac;
+  --color-chapter-04-soft: #dce6f0;
+  --color-chapter-05: #f5ece6;
+  --color-chapter-05-accent: #c49374;
+  --color-chapter-05-soft: #ecddd3;
+  --color-chapter-06: #e5ebf1;
+  --color-chapter-06-accent: #c89878;
+  --color-chapter-06-soft: #efe3d8;
+  --font-display-editorial: "Huiwen-mincho", "Noto Serif SC", var(--font-app-serif),
+    "Songti SC", "STSong", serif;
+  --font-bodoni: "Bodoni Moda", Georgia, "Times New Roman", serif;
+  --font-dm-sans: "DM Sans", var(--font-app-sans), "PingFang SC",
+    "Noto Sans SC", sans-serif;
+
   --shadow-soft: 0 1px 3px rgb(0 0 0 / 4%), 0 4px 12px rgb(0 0 0 / 3%);
   --shadow-card: 0 1px 3px rgb(0 0 0 / 4%), 0 8px 24px rgb(0 0 0 / 3%);
 }
 
 :root {
+  /* Serein · 静露 品牌核心色板 */
+  --bg-linen: #f8f6f1;
+  --ink-primary: #1b2432;
+  --ink-secondary: #3e4a59;
+  --mist-blue: #8fa7be;
+  --apricot: #d4ae92;
+  --sage: #b9c6b8;
+  --chapter-01: #f8f6f1;
+  --chapter-02: #f2ece4;
+  --chapter-03: #edf2ec;
+  --chapter-04: #ebf0f5;
+  --chapter-05: #f5ece6;
+  --chapter-06: #e5ebf1;
+  --chapter-02-accent: #c89878;
+  --chapter-03-accent: #8fa691;
+  --chapter-04-accent: #7290ac;
+  --chapter-04-soft: #dce6f0;
+  --chapter-05-accent: #c49374;
+  --chapter-06-accent: #c89878;
+  --chapter-06-soft: #efe3d8;
+
   --glass-blur: 20px;
   --glass-saturate: 185%;
   --glass-brightness: 1.06;
@@ -521,10 +578,208 @@ button:focus-visible {
   transition-duration: 90ms;
 }
 
+@font-face {
+  font-family: "Huiwen-mincho";
+  src: local("Huiwen-mincho"), local("汇文明朝体");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-editorial-zh {
+  font-family: var(--font-display-editorial);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.28;
+}
+
+.font-bodoni {
+  font-family: var(--font-bodoni);
+}
+
+.font-serein-ui {
+  font-family: var(--font-dm-sans);
+}
+
+@keyframes watercolor-breathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14px, -10px, 0) scale(1.045);
+  }
+}
+
+@keyframes ripple-breathe {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.42;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.68;
+  }
+}
+
+@keyframes hover-ripple-burst {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.58;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+.watercolor-breathe {
+  animation: watercolor-breathe 14s ease-in-out infinite;
+}
+
+.ripple-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple-breathe 6s ease-in-out infinite;
+}
+
+.hover-ripple-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hover-ripple-burst 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 全屏粘性卡片堆叠与柔和覆盖阴影（isolation + backface-visibility 彻底杜绝多层重影闪烁） */
+.serein-panel {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  backface-visibility: hidden;
+}
+
+.serein-panel-sheet {
+  clip-path: inset(0 2% 0 2% round 36px 36px 0 0);
+  box-shadow: 0 -24px 60px rgba(27, 36, 50, 0.08);
+  will-change: clip-path;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .serein-panel-sheet {
+    clip-path: inset(0 0% 0 0% round 0px 0px 0 0);
+  }
+}
+
+.panel-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(248, 246, 241, 0.42);
+  opacity: 0;
+  z-index: 45;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
+}
+
+@keyframes water-stream-glide {
+  from {
+    stroke-dashoffset: 360;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes petal-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-14deg);
+  }
+  50% {
+    transform: translate3d(10px, -16px, 0) rotate(-6deg);
+  }
+}
+
+@keyframes petal-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(18deg);
+  }
+  50% {
+    transform: translate3d(-12px, -14px, 0) rotate(28deg);
+  }
+}
+
+@keyframes petal-drift-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(8deg);
+  }
+  50% {
+    transform: translate3d(8px, 14px, 0) rotate(-4deg);
+  }
+}
+
+.water-stream-flow {
+  stroke-dasharray: 96 264;
+  animation: water-stream-glide 5.5s linear infinite;
+}
+
+.petal-drift-a {
+  animation: petal-drift-a 6.8s ease-in-out infinite;
+}
+
+.petal-drift-b {
+  animation: petal-drift-b 7.6s ease-in-out infinite;
+}
+
+.petal-drift-c {
+  animation: petal-drift-c 8.4s ease-in-out infinite;
+}
+
+@keyframes transition-petal-sweep-a {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18vw, 32vh, 0) rotate(-32deg) scale(0.82);
+  }
+  28% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(52vw, -36vh, 0) rotate(28deg) scale(1.12);
+  }
+}
+
+@keyframes transition-petal-sweep-b {
+  0% {
+    opacity: 0;
+    transform: translate3d(-8vw, 42vh, 0) rotate(24deg) scale(0.76);
+  }
+  35% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(46vw, -28vh, 0) rotate(-36deg) scale(1.06);
+  }
+}
+
+.transition-petal-a {
+  animation: transition-petal-sweep-a 0.78s cubic-bezier(0.22, 1, 0.36, 1)
+    forwards;
+}
+
+.transition-petal-b {
+  animation: transition-petal-sweep-b 0.86s cubic-bezier(0.22, 1, 0.36, 1)
+    0.05s forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

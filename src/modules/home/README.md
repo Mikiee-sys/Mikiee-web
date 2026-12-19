@@ -1,12 +1,16 @@
-# home（欢迎首页与品牌理念板块）
+# home（Serein · 静露 首页与画册转场板块）
 
 ## 1. 本板块负责什么
-- 承载网站首页（`/`）的顶部导航、Hero 主标语、五大价值观卡片（接纳、真实、科学、平等、互助）、品牌理念全文与后续功能入口。
-- 严格保留 `src/shared/content/original.ts` 里的既定品牌原文，且首页默认不挂载任何表单输入控件。
+- 承载 `Serein · 静露` 首页（`/`）的固定顶栏（纯 SVG 横向兰花水滴波浪 Logo）、五层视觉结构首屏（`z-0` 左侧水彩湿画晕染、`z-1` 植物标本细线与同心水波 SVG、`z-2` 左下角杂志色卡、`z-3` Three.js 2.5D 自下而上花瓣与水滴流体避让层、`z-4` 中央汇文明朝体/Noto Serif SC 主标题与气流托举入场）、以及 6 屏全屏粘性堆叠卡片（GSAP ScrollTrigger + Lenis 下一页覆盖、上一页缩放虚化 + 暖白薄雾遮罩转场，首屏被覆盖后自动休眠 WebGL）。
+- 额外保留 `/hero-lab` 纯动画沙盒页。
+- 全页锁死暖亚麻白（`#F8F6F1`）底板，首页默认不挂载任何表单输入控件。
 
 ## 2. 核心数据结构
-- 直接消费 `src/shared/content/original.ts` 中的常量文案（`slogan`、`mission`、`philosophy`、`valueTexts`、`valueEnglish`）与 `src/shared/content/places.ts` 导航配置，不持有独立业务持久化状态。
+- `lib/hero-timeline.ts`：纯函数缓动与进度映射。
+- `lib/hero-procedural-assets.ts`：GLSL 迎风柔韧弯曲花瓣着色器与光学水晶露珠着色器。
+- `lib/hero-scene.ts`：Three.js 透明画布引擎（底部持续穿行、中央椭圆斥力分流、鼠标气流推力、退场 `1.4x` 加速与离屏休眠）。
+- 消费 `src/shared/content/original.ts` 既定标语原文，不持有业务持久化状态。
 
 ## 3. 当前 MVP 故意先不做什么（待办坑位）
 - 回访用户的“个人皮肤手账工作台”首屏分流视图。
-- 多主题/夜间模式切换（当前固定暖纸紫金浅色系）。
+- 暗色主题切换（当前固定暖亚麻白 `#F8F6F1` 杂志画册色系）。
