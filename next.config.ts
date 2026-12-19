@@ -61,6 +61,11 @@ const nextConfig: NextConfig = {
         item.use.push({ loader: tailwindLoader });
       }
     }
+    config.resolve = config.resolve ?? {};
+    config.resolve.alias = {
+      ...(config.resolve.alias ?? {}),
+      cuelume: false,
+    };
     return config;
   },
 };

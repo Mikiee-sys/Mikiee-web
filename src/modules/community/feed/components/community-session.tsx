@@ -9,6 +9,8 @@ import {
   type ReactNode,
 } from "react";
 import {
+  COMMUNITY_AUTHORS,
+  INITIAL_FOLLOWED_AUTHOR_IDS,
   SEED_POSTS,
   type CommunityPost,
   type IdentityMode,
@@ -34,8 +36,13 @@ interface CommunitySessionValue {
   posts: CommunityPost[];
   topicFilter: TopicFilter;
   comfortOnly: boolean;
+  followedAuthorIds: string[];
+  followerCounts: Record<string, number>;
+  authorFilter: string | null;
   setTopicFilter: (next: TopicFilter) => void;
   setComfortOnly: (next: boolean) => void;
+  toggleFollow: (authorId: string) => void;
+  selectAuthorFilter: (authorId: string | null) => void;
   toggleReaction: (postId: string, key: ReactionKey) => void;
   addPost: (input: NewPostInput) => string;
   deleteMyPost: (postId: string) => void;
@@ -69,6 +76,16 @@ export function CommunitySessionProvider({
   );
   const [topicFilter, setTopicFilterState] = useState<TopicFilter>("all");
   const [comfortOnly, setComfortOnlyState] = useState(false);
+  const [followedAuthorIds, setFollowedAuthorIds] = useState<string[]>(() => [
+    ...INITIAL_FOLLOWED_AUTHOR_IDS,
+  ]);
+  const [followerCounts, setFollowerCounts] = useState<Record<string, number>>(
+    () =>
+      Object.fromEntries(
+        COMMUNITY_AUTHORS.map((author) => [author.id, author.initialFollowers]),
+      ),
+  );
+  const [authorFilter, setAuthorFilter] = useState<string | null>(null);
 
   const setTopicFilter = useCallback((next: TopicFilter) => {
     setTopicFilterState(next);
@@ -83,6 +100,47 @@ export function CommunitySessionProvider({
       setTopicFilterState((prev) => (prev === "gentle_progress" ? "all" : prev));
     }
   }, []);
+
+  const toggleFollow = useCallback(
+    (authorId: string) => {
+      const valid = COMMUNITY_AUTHORS.some((author) => author.id === authorId);
+      if (!valid) return;
+      const already = followedAuthorIds.includes(authorId);
+      setFollowedAuthorIds((current) =>
+        already
+          ? current.filter((id) => id !== authorId)
+          : current.includes(authorId)
+            ? current
+            : [...current, authorId],
+      );
+      setFollowerCounts((counts) => ({
+        ...counts,
+        [authorId]: Math.max(0, (counts[authorId] ?? 0) + (already ? -1 : 1)),
+      }));
+      if (already && authorFilter === authorId) {
+        setAuthorFilter(null);
+      }
+    },
+    [followedAuthorIds, authorFilter],
+  );
+
+  const selectAuthorFilter = useCallback(
+    (authorId: string | null) => {
+      if (!authorId || authorFilter === authorId) {
+        setAuthorFilter(null);
+        return;
+      }
+      setAuthorFilter(authorId);
+      setTopicFilterState("all");
+      const hasProgressPost = posts.some(
+        (post) => post.authorId === authorId && post.topic === "gentle_progress",
+      );
+      if (hasProgressPost) {
+        setComfortOnlyState(false);
+      }
+    },
+    [authorFilter, posts],
+  );
 
   const toggleReaction = useCallback((postId: string, key: ReactionKey) => {
     setPosts((current) =>
@@ -131,6 +189,7 @@ export function CommunitySessionProvider({
     };
 
     setPosts((current) => [newPost, ...current]);
+    setAuthorFilter(null);
     return id;
   }, []);
 
@@ -186,8 +245,13 @@ export function CommunitySessionProvider({
       posts,
       topicFilter,
       comfortOnly,
+      followedAuthorIds,
+      followerCounts,
+      authorFilter,
       setTopicFilter,
       setComfortOnly,
+      toggleFollow,
+      selectAuthorFilter,
       toggleReaction,
       addPost,
       deleteMyPost,
@@ -198,8 +262,13 @@ export function CommunitySessionProvider({
       posts,
       topicFilter,
       comfortOnly,
+      followedAuthorIds,
+      followerCounts,
+      authorFilter,
       setTopicFilter,
       setComfortOnly,
+      toggleFollow,
+      selectAuthorFilter,
       toggleReaction,
       addPost,
       deleteMyPost,
