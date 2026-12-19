@@ -178,7 +178,7 @@ export function TrendsView() {
         <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-white/80 bg-white/65 px-4 py-3 text-[0.875rem] leading-relaxed text-ink ring-1 ring-black/[0.05] backdrop-blur-xl shadow-[0_1px_4px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.85)]">
           <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-primary" />
           <p className="font-medium">
-            这些记录只存在这次访问里。刷新或关闭后会消失。缺记录不是 0。
+            这些记录仅保存在本机浏览器中，不上传服务器。缺记录不是 0。
           </p>
         </div>
 

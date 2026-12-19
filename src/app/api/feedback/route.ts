@@ -6,8 +6,6 @@ import {
   type FeedbackPayload,
 } from "@/modules/feedback";
 
-export const runtime = "nodejs";
-
 type WebhookKind = "feishu" | "wecom" | "generic";
 
 function resolveWebhookKind(url: string): WebhookKind {

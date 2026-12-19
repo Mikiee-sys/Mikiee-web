@@ -4,10 +4,17 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import {
+  readAllDailySkinLogs,
+  subscribeLocalDbChange,
+  writeDailySkinLog,
+} from "@/shared/lib/local-db";
 import {
   cloneCells,
   type AreaId,
@@ -52,6 +59,39 @@ function makeEntryId(): string {
 
 export function DailySkinLogProvider({ children }: { children: ReactNode }) {
   const [daysByDate, setDaysByDate] = useState<Record<string, DailySkinDay>>({});
+  const isHydratedRef = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    const hydrate = async () => {
+      try {
+        const rows = await readAllDailySkinLogs<DailySkinDay>();
+        if (!active) return;
+        const map: Record<string, DailySkinDay> = {};
+        for (const row of rows) {
+          if (row.payload) {
+            map[row.localDate] = row.payload;
+          }
+        }
+        setDaysByDate(map);
+      } finally {
+        if (active) isHydratedRef.current = true;
+      }
+    };
+    void hydrate();
+    const unsubscribe = subscribeLocalDbChange(() => {
+      void hydrate();
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  const persistDay = useCallback((date: string, nextDay: DailySkinDay) => {
+    if (!isHydratedRef.current) return;
+    void writeDailySkinLog<DailySkinDay>(date, nextDay);
+  }, []);
 
   const getDay = useCallback(
     (date: string): DailySkinDay => daysByDate[date] ?? emptyDailyDay(date),
@@ -62,36 +102,43 @@ export function DailySkinLogProvider({ children }: { children: ReactNode }) {
     (date: string, areaId: AreaId, lesionId: LesionId, next: CountCell) => {
       setDaysByDate((prev) => {
         const current = prev[date] ?? emptyDailyDay(date);
-        return {
-          ...prev,
-          [date]: {
-            ...current,
-            cells: {
-              ...current.cells,
-              [areaId]: {
-                ...current.cells[areaId],
-                [lesionId]: next,
-              },
+        const nextDay: DailySkinDay = {
+          ...current,
+          cells: {
+            ...current.cells,
+            [areaId]: {
+              ...current.cells[areaId],
+              [lesionId]: next,
             },
           },
         };
+        persistDay(date, nextDay);
+        return {
+          ...prev,
+          [date]: nextDay,
+        };
       });
     },
-    [],
+    [persistDay],
   );
 
-  const replaceDayCells = useCallback((date: string, cells: CellMap) => {
-    setDaysByDate((prev) => {
-      const current = prev[date] ?? emptyDailyDay(date);
-      return {
-        ...prev,
-        [date]: {
+  const replaceDayCells = useCallback(
+    (date: string, cells: CellMap) => {
+      setDaysByDate((prev) => {
+        const current = prev[date] ?? emptyDailyDay(date);
+        const nextDay: DailySkinDay = {
           ...current,
           cells: cloneCells(cells),
-        },
-      };
-    });
-  }, []);
+        };
+        persistDay(date, nextDay);
+        return {
+          ...prev,
+          [date]: nextDay,
+        };
+      });
+    },
+    [persistDay],
+  );
 
   const addTimeEntry = useCallback(
     (date: string, draft: DailySurveyDraft): string => {
@@ -102,17 +149,19 @@ export function DailySkinLogProvider({ children }: { children: ReactNode }) {
         const entries = [...current.entries, entry].sort((a, b) =>
           a.time.localeCompare(b.time),
         );
+        const nextDay: DailySkinDay = {
+          ...current,
+          entries,
+        };
+        persistDay(date, nextDay);
         return {
           ...prev,
-          [date]: {
-            ...current,
-            entries,
-          },
+          [date]: nextDay,
         };
       });
       return id;
     },
-    [],
+    [persistDay],
   );
 
   const updateTimeEntry = useCallback(
@@ -122,31 +171,38 @@ export function DailySkinLogProvider({ children }: { children: ReactNode }) {
         const entries = current.entries
           .map((item) => (item.id === entryId ? { ...draft, id: entryId } : item))
           .sort((a, b) => a.time.localeCompare(b.time));
+        const nextDay: DailySkinDay = {
+          ...current,
+          entries,
+        };
+        persistDay(date, nextDay);
         return {
           ...prev,
-          [date]: {
-            ...current,
-            entries,
-          },
+          [date]: nextDay,
         };
       });
     },
-    [],
+    [persistDay],
   );
 
-  const deleteTimeEntry = useCallback((date: string, entryId: string) => {
-    setDaysByDate((prev) => {
-      const current = prev[date];
-      if (!current) return prev;
-      return {
-        ...prev,
-        [date]: {
+  const deleteTimeEntry = useCallback(
+    (date: string, entryId: string) => {
+      setDaysByDate((prev) => {
+        const current = prev[date];
+        if (!current) return prev;
+        const nextDay: DailySkinDay = {
           ...current,
           entries: current.entries.filter((item) => item.id !== entryId),
-        },
-      };
-    });
-  }, []);
+        };
+        persistDay(date, nextDay);
+        return {
+          ...prev,
+          [date]: nextDay,
+        };
+      });
+    },
+    [persistDay],
+  );
 
   const value = useMemo<DailySkinLogContextValue>(
     () => ({

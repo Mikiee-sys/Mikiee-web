@@ -334,7 +334,7 @@ export function DailySkinWorkbench() {
             <SkinBackButton label="← 返回上一页" fallbackHref="/skin" />
           </div>
           <p className="mt-3 rounded-md border border-line bg-chip px-4 py-3 text-sm font-bold leading-relaxed text-ink sm:text-base">
-            仅保存在本次访问内存中，不上传服务器；所有项均可跳过，未填与不确定绝不当作 0。
+            仅保存在本机浏览器中，不上传服务器；所有项均可跳过，未填与不确定绝不当作 0。
           </p>
 
           {/* Date switcher bar */}

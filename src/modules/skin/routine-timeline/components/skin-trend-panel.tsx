@@ -502,7 +502,7 @@ export function SkinTrendPanel() {
           className="mt-5 rounded-lg border-2 border-purple bg-cream p-4 sm:p-5"
         >
           <h3 className="text-lg font-bold leading-snug">
-            记录一次护肤变动（仅保留在本次访问）
+            记录一次护肤变动（保存在本机浏览器）
           </h3>
           <p className="mt-1 text-sm leading-relaxed text-ink">
             只记录客观变动事实（如换洁面、停用酸类、精简保湿），方便在趋势图上同步回看。

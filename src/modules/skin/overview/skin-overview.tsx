@@ -14,6 +14,7 @@ import {
   tZoneRollup,
 } from "../first-record/lib/first-record";
 import { SkinTrendPanel } from "../routine-timeline/components/skin-trend-panel";
+import { LocalDataCard } from "./local-data-card";
 import { ProfileSummaryCard } from "./profile-summary-card";
 
 export function SkinOverview() {
@@ -101,7 +102,7 @@ export function SkinOverview() {
             </Link>
           </div>
           <p className="mt-4 rounded-md border border-line bg-chip px-4 py-3 text-sm font-bold leading-relaxed text-ink sm:text-base">
-            前端交互原型：皮肤档案、基线与趋势仅保存在本次访问内存中，刷新或关闭页面后会清除，不会上传服务器。
+            你的皮肤档案、基线与日常记录仅保存在本机浏览器中，刷新或关闭页面后仍会保留，不会上传服务器。
           </p>
         </section>
 
@@ -182,6 +183,11 @@ export function SkinOverview() {
         {/* Full-Width Single-Dimension Trends + Skincare Routine Event Overlays */}
         <div className="mt-8">
           <SkinTrendPanel />
+        </div>
+
+        {/* Local Data Backup & Restore */}
+        <div className="mt-8">
+          <LocalDataCard />
         </div>
       </main>
 

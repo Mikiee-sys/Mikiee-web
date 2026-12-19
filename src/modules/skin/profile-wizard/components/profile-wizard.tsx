@@ -278,7 +278,7 @@ export function ProfileWizardDialog({
             className={primaryButtonClass}
             onClick={(event) => {
               event.preventDefault();
-              dialogRef.current?.close();
+              closeDialog();
               router.push("/first-record");
             }}
           >
@@ -291,7 +291,7 @@ export function ProfileWizardDialog({
               className={quietLinkClass}
               onClick={(event) => {
                 event.preventDefault();
-                dialogRef.current?.close();
+                closeDialog();
                 router.push(place.href);
               }}
             >
