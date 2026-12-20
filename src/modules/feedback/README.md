@@ -2,7 +2,8 @@
 
 ## 1. 本板块负责什么
 面向 v1 免登录上线的轻量用户反馈收集闭环（`/feedback`）：
-- `components/feedback-form.tsx`：低焦虑反馈表单（选择反馈类型、填写描述、可选联系方式，自动附带来源页面路径）。
+- `components/feedback-form.tsx`：低焦虑反馈表单页（`/feedback`）。
+- `components/beta-feedback-provider.tsx`：全站免登录「内测反馈」弹窗与双入口（`BetaFeedbackProvider` + `BetaFeedbackButton`）：内页顶栏柔和胶囊按钮「内测反馈」；非社区内页右下角轻悬浮气泡「提建议」（`/community` 自动隐藏避免与右侧 3 颗浮动功能球重叠）。自动附带当前页面路径，复用 `POST /api/feedback`。
 - `lib/validation.ts`：反馈类型枚举、输入清洗、长度校验与通知文案组装纯函数（无 React 依赖）。
 - 服务端入口 `src/app/api/feedback/route.ts`：校验请求后按环境变量转发至飞书 / 企微机器人 Webhook、通用 Webhook 或 Resend 邮件，不在日志中输出反馈正文或联系方式。
 

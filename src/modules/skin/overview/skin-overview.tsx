@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
+import { BetaFeedbackButton } from "@/modules/feedback";
 import { OpticalBackLink } from "@/shared/components/optical-back-link";
+import { PrivacyBoundaryButton } from "@/shared/components/privacy-boundary-button";
 import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 import { useRecordDraft } from "../first-record/components/record-draft";
 import {
@@ -77,6 +79,7 @@ export function SkinOverview() {
             >
               社区分享
             </Link>
+            <BetaFeedbackButton />
           </nav>
         </div>
       </header>
@@ -215,6 +218,7 @@ export function SkinOverview() {
             >
               去记录今日生活
             </Link>
+            <PrivacyBoundaryButton />
           </div>
           <p className="text-sm font-bold text-ink">
             真正的改变始于理解，而不是焦虑。

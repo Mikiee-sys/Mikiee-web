@@ -23,6 +23,7 @@ import {
   type TrendsResult,
 } from "../lib/analysis";
 import { formatMinutes } from "../../shared/lib/date";
+import { BetaFeedbackButton } from "@/modules/feedback";
 import { OpticalBackLink } from "@/shared/components/optical-back-link";
 import { labels, quietLinkClass, trackOpticalGlare } from "@/shared/content/ui";
 import {
@@ -151,10 +152,13 @@ export function TrendsView() {
       <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-canvas/75 backdrop-blur-2xl backdrop-saturate-180 shadow-[inset_0_-1px_0_rgba(255,255,255,0.6)]">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-2.5 sm:px-8">
           <OpticalBackLink href="/checkin" label="回去打卡" />
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/65 px-3.5 py-1 text-xs font-medium text-ink ring-1 ring-black/[0.05] backdrop-blur-xl shadow-[0_1px_2px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.8)]">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
-            趋势
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/65 px-3.5 py-1 text-xs font-medium text-ink ring-1 ring-black/[0.05] backdrop-blur-xl shadow-[0_1px_2px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.8)]">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+              趋势
+            </span>
+            <BetaFeedbackButton />
+          </div>
         </div>
       </header>
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 import { LiquidSegmentedTrack } from "@/shared/components/liquid-pagination";
+import { BetaFeedbackButton } from "@/modules/feedback";
 import { OpticalBackLink } from "@/shared/components/optical-back-link";
 import { labels, primaryButtonClass, quietLinkClass, trackOpticalGlare } from "@/shared/content/ui";
 import {
@@ -311,6 +312,7 @@ export function DailySkinWorkbench() {
             >
               社区分享
             </Link>
+            <BetaFeedbackButton />
           </nav>
         </div>
       </header>

@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useId, useMemo, useRef, useState } from "react";
+import { BetaFeedbackButton } from "@/modules/feedback";
 import { useOpenPreview } from "@/modules/skin";
+import { PrivacyBoundaryButton } from "@/shared/components/privacy-boundary-button";
 import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 import { useCommunitySession } from "./community-session";
 import {
@@ -456,6 +458,7 @@ export function CommunityBoard() {
             >
               社区分享
             </span>
+            <BetaFeedbackButton />
           </nav>
         </div>
       </header>
@@ -645,12 +648,15 @@ export function CommunityBoard() {
 
       <footer className="mt-10 border-t border-line px-5 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center font-bold text-purple"
-          >
-            返回首页
-          </Link>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link
+              href="/"
+              className="inline-flex min-h-11 items-center font-bold text-purple"
+            >
+              返回首页
+            </Link>
+            <PrivacyBoundaryButton />
+          </div>
           <p className="text-sm font-bold text-ink">
             真正的改变始于理解，而不是焦虑。
           </p>

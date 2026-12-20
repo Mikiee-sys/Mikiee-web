@@ -1,3 +1,8 @@
+export {
+  BetaFeedbackButton,
+  BetaFeedbackProvider,
+  useBetaFeedback,
+} from "./components/beta-feedback-provider";
 export { FeedbackForm } from "./components/feedback-form";
 export {
   FEEDBACK_CATEGORIES,

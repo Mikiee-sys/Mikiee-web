@@ -17,6 +17,7 @@ import {
 import { AreaLesionList, FaceAreaGrid } from "./area-lesion-controls";
 import { useRecordDraft, type LocalPhoto } from "./record-draft";
 import { SkinBackButton } from "../../shared/skin-back-button";
+import { BetaFeedbackButton } from "@/modules/feedback";
 import { OpticalBackLink } from "@/shared/components/optical-back-link";
 import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 
@@ -105,6 +106,7 @@ export function FirstRecord() {
             >
               社区分享
             </Link>
+            <BetaFeedbackButton />
           </nav>
         </div>
       </header>
