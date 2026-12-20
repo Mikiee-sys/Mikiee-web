@@ -1,12 +1,16 @@
 "use strict";
 
-const DEFAULT_SUPABASE_URL =
-  "https://serein-web-d3g2yi6qj2e7779f7.api.tcloudbasegateway.com/supabase";
+const DEFAULT_RDB_REST_URL =
+  "https://serein-web-d3g2yi6qj2e7779f7.api.tcloudbasegateway.com/v1/rdb/rest";
 
 function getConfig() {
   const baseUrl = (
-    process.env.CLOUDBASE_SUPABASE_URL || DEFAULT_SUPABASE_URL
-  ).replace(/\/+$/, "");
+    process.env.CLOUDBASE_RDB_REST_URL ||
+    process.env.CLOUDBASE_SUPABASE_URL ||
+    DEFAULT_RDB_REST_URL
+  )
+    .replace(/\/+$/, "")
+    .replace(/\/supabase$/, "/v1/rdb/rest");
   const apiKey = (process.env.CLOUDBASE_API_KEY || "").trim();
   return { baseUrl, apiKey };
 }
@@ -24,7 +28,7 @@ async function pgRestFetch(path) {
   if (!apiKey) {
     throw new Error("missing_api_key");
   }
-  const response = await fetch(`${baseUrl}/rest/v1/${path}`, {
+  const response = await fetch(`${baseUrl}/${path}`, {
     method: "GET",
     headers: {
       apikey: apiKey,
