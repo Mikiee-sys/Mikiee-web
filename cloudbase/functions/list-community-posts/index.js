@@ -116,7 +116,15 @@ exports.main = async (event) => {
     }));
 
     return jsonResponse(200, { ok: true, posts });
-  } catch {
-    return jsonResponse(500, { ok: false, error: "读取社区动态失败。" });
+  } catch (err) {
+    const rawCode = err instanceof Error ? err.message : "unknown_error";
+    const safeCode = /^(missing_api_key|pg_rest_\d{3})$/.test(rawCode)
+      ? rawCode
+      : "runtime_error";
+    return jsonResponse(500, {
+      ok: false,
+      error: "读取社区动态失败。",
+      code: safeCode,
+    });
   }
 };
