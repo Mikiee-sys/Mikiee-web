@@ -2,6 +2,8 @@
 
 # dependencies
 /node_modules
+cloudbase/functions/*/node_modules/
+cloudbaserc.local.json
 /.pnp
 .pnp.*
 .yarn/*

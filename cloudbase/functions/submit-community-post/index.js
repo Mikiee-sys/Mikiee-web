@@ -1,7 +1,9 @@
 "use strict";
 
 const crypto = require("node:crypto");
-const { Pool } = require("pg");
+
+const DEFAULT_SUPABASE_URL =
+  "https://serein-web-d3g2yi6qj2e7779f7.api.tcloudbasegateway.com/supabase";
 
 const ALLOWED_TOPICS = new Set([
   "plateau",
@@ -18,19 +20,12 @@ const ALLOWED_NATURES = new Set([
 const ALLOWED_IDENTITIES = new Set(["anonymous", "nickname"]);
 const MAX_MEDIA_COUNT = 4;
 
-let pool = null;
-function getPool() {
-  if (!pool) {
-    pool = new Pool({
-      connectionString: process.env.PG_CONNECTION_STRING,
-      max: 3,
-      ssl:
-        process.env.PG_SSL === "false"
-          ? false
-          : { rejectUnauthorized: false },
-    });
-  }
-  return pool;
+function getConfig() {
+  const baseUrl = (
+    process.env.CLOUDBASE_SUPABASE_URL || DEFAULT_SUPABASE_URL
+  ).replace(/\/+$/, "");
+  const apiKey = (process.env.CLOUDBASE_API_KEY || "").trim();
+  return { baseUrl, apiKey };
 }
 
 function sha256(value) {
@@ -77,13 +72,35 @@ function sanitizeMedia(rawMedia) {
   }));
 }
 
-async function verifyAndConsumeInviteCode(client, inviteCode) {
+async function pgRestRequest(path, options = {}) {
+  const { baseUrl, apiKey } = getConfig();
+  if (!apiKey) {
+    throw new Error("missing_api_key");
+  }
+  const response = await fetch(`${baseUrl}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: apiKey,
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      ...(options.headers || {}),
+    },
+  });
+  if (!response.ok) {
+    throw new Error(`pg_rest_${response.status}`);
+  }
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
+}
+
+async function verifyAndConsumeInviteCode(inviteCode) {
   const normalized = String(inviteCode || "").trim();
   if (!normalized) return { ok: false, reason: "请填写内测邀请码。" };
 
   const codeHash = sha256(normalized);
 
-  // 方式一：优先支持环境变量逗号分隔的临时内测码（无需先插表即可联调）
+  // 方式一：优先匹配环境变量 BETA_INVITE_CODES（逗号分隔）
   const envCodes = (process.env.BETA_INVITE_CODES || "")
     .split(",")
     .map((s) => s.trim())
@@ -92,17 +109,20 @@ async function verifyAndConsumeInviteCode(client, inviteCode) {
     return { ok: true, codeHash };
   }
 
-  // 方式二：校验 PostgreSQL community_invite_codes 表并原子 +1
-  const res = await client.query(
-    `UPDATE community_invite_codes
-        SET used_count = used_count + 1
-      WHERE code_hash = $1
-        AND active = TRUE
-        AND used_count < max_uses
-      RETURNING code_hash`,
-    [codeHash],
+  // 方式二：查询 PostgreSQL community_invite_codes 表并尝试递增使用次数
+  const rows = await pgRestRequest(
+    `community_invite_codes?select=code_hash,max_uses,used_count,active&code_hash=eq.${encodeURIComponent(codeHash)}&limit=1`,
   );
-  if (res.rowCount > 0) {
+  const record = Array.isArray(rows) ? rows[0] : null;
+  if (record && record.active && record.used_count < record.max_uses) {
+    await pgRestRequest(
+      `community_invite_codes?code_hash=eq.${encodeURIComponent(codeHash)}&used_count=eq.${record.used_count}`,
+      {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ used_count: Number(record.used_count) + 1 }),
+      },
+    );
     return { ok: true, codeHash };
   }
 
@@ -110,7 +130,6 @@ async function verifyAndConsumeInviteCode(client, inviteCode) {
 }
 
 exports.main = async (event) => {
-  // 可选共享密钥校验，防止未授权直调 HTTP 触发器
   const expectedSecret = process.env.CLOUDBASE_FN_SECRET?.trim();
   const headers = event?.headers || {};
   const providedSecret =
@@ -157,60 +176,44 @@ exports.main = async (event) => {
     return jsonResponse(400, { ok: false, error: "话题或内容性质不合法。" });
   }
   if (!title || bodyParagraphs.length === 0) {
-    return jsonResponse(400, {
-      ok: false,
-      error: "请填写标题和正文内容。",
-    });
+    return jsonResponse(400, { ok: false, error: "请填写标题和正文内容。" });
   }
 
-  const client = await getPool().connect();
   try {
-    await client.query("BEGIN");
-
-    const inviteResult = await verifyAndConsumeInviteCode(
-      client,
-      body.inviteCode,
-    );
+    const inviteResult = await verifyAndConsumeInviteCode(body.inviteCode);
     if (!inviteResult.ok) {
-      await client.query("ROLLBACK");
       return jsonResponse(403, { ok: false, error: inviteResult.reason });
     }
 
     const postId = `post-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
-    await client.query(
-      `INSERT INTO community_posts (
-        id, author_name, identity_mode, topic, nature, title,
-        body_paragraphs, context_tags, checkin_summary, media,
-        status, invite_code_hash
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,$8::jsonb,$9,$10::jsonb,'pending',$11)`,
-      [
-        postId,
-        authorName,
-        identityMode,
+    await pgRestRequest("community_posts", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({
+        id: postId,
+        author_name: authorName,
+        identity_mode: identityMode,
         topic,
         nature,
         title,
-        JSON.stringify(bodyParagraphs),
-        JSON.stringify(contextTags),
-        checkinSummary,
-        JSON.stringify(media),
-        inviteResult.codeHash,
-      ],
-    );
+        body_paragraphs: bodyParagraphs,
+        context_tags: contextTags,
+        checkin_summary: checkinSummary,
+        media,
+        status: "pending",
+        invite_code_hash: inviteResult.codeHash,
+      }),
+    });
 
-    await client.query("COMMIT");
     return jsonResponse(200, {
       ok: true,
       id: postId,
       status: "pending",
     });
   } catch {
-    await client.query("ROLLBACK").catch(() => {});
     return jsonResponse(500, {
       ok: false,
       error: "提交暂时未成功，请稍后再试。",
     });
-  } finally {
-    client.release();
   }
 };

@@ -2,8 +2,5 @@
   "name": "list-community-posts",
   "version": "1.0.0",
   "private": true,
-  "main": "index.js",
-  "dependencies": {
-    "pg": "^8.13.1"
-  }
+  "main": "index.js"
 }

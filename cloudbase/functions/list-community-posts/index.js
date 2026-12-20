@@ -1,20 +1,14 @@
 "use strict";
 
-const { Pool } = require("pg");
+const DEFAULT_SUPABASE_URL =
+  "https://serein-web-d3g2yi6qj2e7779f7.api.tcloudbasegateway.com/supabase";
 
-let pool = null;
-function getPool() {
-  if (!pool) {
-    pool = new Pool({
-      connectionString: process.env.PG_CONNECTION_STRING,
-      max: 3,
-      ssl:
-        process.env.PG_SSL === "false"
-          ? false
-          : { rejectUnauthorized: false },
-    });
-  }
-  return pool;
+function getConfig() {
+  const baseUrl = (
+    process.env.CLOUDBASE_SUPABASE_URL || DEFAULT_SUPABASE_URL
+  ).replace(/\/+$/, "");
+  const apiKey = (process.env.CLOUDBASE_API_KEY || "").trim();
+  return { baseUrl, apiKey };
 }
 
 function jsonResponse(statusCode, payload) {
@@ -23,6 +17,25 @@ function jsonResponse(statusCode, payload) {
     headers: { "Content-Type": "application/json; charset=utf-8" },
     body: JSON.stringify(payload),
   };
+}
+
+async function pgRestFetch(path) {
+  const { baseUrl, apiKey } = getConfig();
+  if (!apiKey) {
+    throw new Error("missing_api_key");
+  }
+  const response = await fetch(`${baseUrl}/rest/v1/${path}`, {
+    method: "GET",
+    headers: {
+      apikey: apiKey,
+      Authorization: `Bearer ${apiKey}`,
+      Accept: "application/json",
+    },
+  });
+  if (!response.ok) {
+    throw new Error(`pg_rest_${response.status}`);
+  }
+  return response.json();
 }
 
 exports.main = async (event) => {
@@ -34,30 +47,27 @@ exports.main = async (event) => {
     return jsonResponse(403, { ok: false, error: "无权调用该接口。" });
   }
 
-  const client = await getPool().connect();
   try {
-    const postsRes = await client.query(
-      `SELECT id, author_id, author_name, identity_mode, topic, nature,
-              title, body_paragraphs, context_tags, checkin_summary, media, created_at
-         FROM community_posts
-        WHERE status = 'approved'
-        ORDER BY created_at DESC
-        LIMIT 50`,
+    const postRows = await pgRestFetch(
+      "community_posts?select=id,author_id,author_name,identity_mode,topic,nature,title,body_paragraphs,context_tags,checkin_summary,media,created_at&status=eq.approved&order=created_at.desc&limit=50",
     );
 
-    const postIds = postsRes.rows.map((row) => row.id);
+    const postIds = Array.isArray(postRows) ? postRows.map((row) => row.id) : [];
     const repliesByPost = new Map();
     const reactionsByPost = new Map();
 
     if (postIds.length > 0) {
-      const repliesRes = await client.query(
-        `SELECT id, post_id, author_name, body, created_at
-           FROM community_replies
-          WHERE status = 'approved' AND post_id = ANY($1::text[])
-          ORDER BY created_at ASC`,
-        [postIds],
-      );
-      for (const reply of repliesRes.rows) {
+      const inList = postIds.map((id) => encodeURIComponent(id)).join(",");
+      const [replyRows, reactionRows] = await Promise.all([
+        pgRestFetch(
+          `community_replies?select=id,post_id,author_name,body,created_at&status=eq.approved&post_id=in.(${inList})&order=created_at.asc`,
+        ),
+        pgRestFetch(
+          `community_reactions?select=post_id,reaction_key,count&post_id=in.(${inList})`,
+        ),
+      ]);
+
+      for (const reply of Array.isArray(replyRows) ? replyRows : []) {
         const list = repliesByPost.get(reply.post_id) || [];
         list.push({
           id: reply.id,
@@ -68,13 +78,7 @@ exports.main = async (event) => {
         repliesByPost.set(reply.post_id, list);
       }
 
-      const reactionsRes = await client.query(
-        `SELECT post_id, reaction_key, count
-           FROM community_reactions
-          WHERE post_id = ANY($1::text[])`,
-        [postIds],
-      );
-      for (const item of reactionsRes.rows) {
+      for (const item of Array.isArray(reactionRows) ? reactionRows : []) {
         const rec = reactionsByPost.get(item.post_id) || {
           empathy: 0,
           authentic: 0,
@@ -85,7 +89,7 @@ exports.main = async (event) => {
       }
     }
 
-    const posts = postsRes.rows.map((row) => ({
+    const posts = (Array.isArray(postRows) ? postRows : []).map((row) => ({
       id: row.id,
       authorId: row.author_id || undefined,
       author: row.author_name,
@@ -110,7 +114,5 @@ exports.main = async (event) => {
     return jsonResponse(200, { ok: true, posts });
   } catch {
     return jsonResponse(500, { ok: false, error: "读取社区动态失败。" });
-  } finally {
-    client.release();
   }
 };
