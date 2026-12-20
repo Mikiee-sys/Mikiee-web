@@ -22,13 +22,18 @@ const MAX_MEDIA_COUNT = 4;
 
 function getConfig() {
   const baseUrl = (
+    process.env.SEREIN_DB_URL ||
     process.env.CLOUDBASE_RDB_REST_URL ||
     process.env.CLOUDBASE_SUPABASE_URL ||
     DEFAULT_RDB_REST_URL
   )
     .replace(/\/+$/, "")
     .replace(/\/supabase$/, "/v1/rdb/rest");
-  const apiKey = (process.env.CLOUDBASE_API_KEY || "").trim();
+  const apiKey = (
+    process.env.SEREIN_DB_KEY ||
+    process.env.CLOUDBASE_API_KEY ||
+    ""
+  ).trim();
   return { baseUrl, apiKey };
 }
 
@@ -134,7 +139,11 @@ async function verifyAndConsumeInviteCode(inviteCode) {
 }
 
 exports.main = async (event) => {
-  const expectedSecret = process.env.CLOUDBASE_FN_SECRET?.trim();
+  const expectedSecret = (
+    process.env.SEREIN_FN_SECRET ||
+    process.env.CLOUDBASE_FN_SECRET ||
+    ""
+  ).trim();
   const headers = event?.headers || {};
   const providedSecret =
     headers["x-cloudbase-fn-secret"] || headers["X-Cloudbase-Fn-Secret"] || "";
