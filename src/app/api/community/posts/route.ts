@@ -60,7 +60,7 @@ export async function GET() {
   try {
     const response = await fetch(readUrl, {
       method: "GET",
-      headers: secret ? { "x-cloudbase-fn-secret": secret } : undefined,
+      headers: secret ? { "x-serein-fn-secret": secret } : undefined,
       cache: "no-store",
     });
     if (!response.ok) {
@@ -168,7 +168,7 @@ export async function POST(request: Request) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...(secret ? { "x-cloudbase-fn-secret": secret } : {}),
+        ...(secret ? { "x-serein-fn-secret": secret } : {}),
       },
       body: JSON.stringify({
         identityMode,

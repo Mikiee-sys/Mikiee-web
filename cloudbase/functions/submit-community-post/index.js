@@ -146,7 +146,11 @@ exports.main = async (event) => {
   ).trim();
   const headers = event?.headers || {};
   const providedSecret =
-    headers["x-cloudbase-fn-secret"] || headers["X-Cloudbase-Fn-Secret"] || "";
+    headers["x-serein-fn-secret"] ||
+    headers["X-Serein-Fn-Secret"] ||
+    headers["x-cloudbase-fn-secret"] ||
+    headers["X-Cloudbase-Fn-Secret"] ||
+    "";
   if (expectedSecret && providedSecret !== expectedSecret) {
     return jsonResponse(403, { ok: false, error: "无权调用该接口。" });
   }
