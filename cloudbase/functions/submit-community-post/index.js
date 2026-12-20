@@ -1,0 +1,216 @@
+"use strict";
+
+const crypto = require("node:crypto");
+const { Pool } = require("pg");
+
+const ALLOWED_TOPICS = new Set([
+  "plateau",
+  "pitfall",
+  "medical",
+  "mindset",
+  "gentle_progress",
+]);
+const ALLOWED_NATURES = new Set([
+  "life_note",
+  "skincare_feel",
+  "medical_visit",
+]);
+const ALLOWED_IDENTITIES = new Set(["anonymous", "nickname"]);
+const MAX_MEDIA_COUNT = 4;
+
+let pool = null;
+function getPool() {
+  if (!pool) {
+    pool = new Pool({
+      connectionString: process.env.PG_CONNECTION_STRING,
+      max: 3,
+      ssl:
+        process.env.PG_SSL === "false"
+          ? false
+          : { rejectUnauthorized: false },
+    });
+  }
+  return pool;
+}
+
+function sha256(value) {
+  return crypto.createHash("sha256").update(String(value).trim()).digest("hex");
+}
+
+function parseJsonBody(event) {
+  if (event && typeof event.body === "string") {
+    try {
+      return JSON.parse(event.body);
+    } catch {
+      return null;
+    }
+  }
+  return event && typeof event === "object" ? event : null;
+}
+
+function jsonResponse(statusCode, payload) {
+  return {
+    statusCode,
+    headers: { "Content-Type": "application/json; charset=utf-8" },
+    body: JSON.stringify(payload),
+  };
+}
+
+function sanitizeMedia(rawMedia) {
+  if (!Array.isArray(rawMedia)) return [];
+  return rawMedia.slice(0, MAX_MEDIA_COUNT).map((item, idx) => ({
+    id:
+      typeof item?.id === "string" && item.id.trim()
+        ? item.id.trim().slice(0, 80)
+        : `media-${idx + 1}`,
+    alt:
+      typeof item?.alt === "string"
+        ? item.alt.trim().slice(0, 120)
+        : "社区分享附图（默认毛玻璃保护）",
+    previewUrl:
+      typeof item?.previewUrl === "string" &&
+      (item.previewUrl.startsWith("https://") ||
+        item.previewUrl.startsWith("data:image/"))
+        ? item.previewUrl
+        : undefined,
+    blurredByDefault: item?.blurredByDefault !== false,
+  }));
+}
+
+async function verifyAndConsumeInviteCode(client, inviteCode) {
+  const normalized = String(inviteCode || "").trim();
+  if (!normalized) return { ok: false, reason: "请填写内测邀请码。" };
+
+  const codeHash = sha256(normalized);
+
+  // 方式一：优先支持环境变量逗号分隔的临时内测码（无需先插表即可联调）
+  const envCodes = (process.env.BETA_INVITE_CODES || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (envCodes.length > 0 && envCodes.includes(normalized)) {
+    return { ok: true, codeHash };
+  }
+
+  // 方式二：校验 PostgreSQL community_invite_codes 表并原子 +1
+  const res = await client.query(
+    `UPDATE community_invite_codes
+        SET used_count = used_count + 1
+      WHERE code_hash = $1
+        AND active = TRUE
+        AND used_count < max_uses
+      RETURNING code_hash`,
+    [codeHash],
+  );
+  if (res.rowCount > 0) {
+    return { ok: true, codeHash };
+  }
+
+  return { ok: false, reason: "邀请码无效、已停用或已达使用上限。" };
+}
+
+exports.main = async (event) => {
+  // 可选共享密钥校验，防止未授权直调 HTTP 触发器
+  const expectedSecret = process.env.CLOUDBASE_FN_SECRET?.trim();
+  const headers = event?.headers || {};
+  const providedSecret =
+    headers["x-cloudbase-fn-secret"] || headers["X-Cloudbase-Fn-Secret"] || "";
+  if (expectedSecret && providedSecret !== expectedSecret) {
+    return jsonResponse(403, { ok: false, error: "无权调用该接口。" });
+  }
+
+  const body = parseJsonBody(event);
+  if (!body) {
+    return jsonResponse(400, { ok: false, error: "请求体格式不正确。" });
+  }
+
+  const identityMode = ALLOWED_IDENTITIES.has(body.identityMode)
+    ? body.identityMode
+    : "anonymous";
+  const nickname =
+    typeof body.nickname === "string" ? body.nickname.trim().slice(0, 40) : "";
+  const authorName =
+    identityMode === "nickname" && nickname ? nickname : "匿名同行者";
+  const topic = body.topic;
+  const nature = body.nature;
+  const title =
+    typeof body.title === "string" ? body.title.trim().slice(0, 80) : "";
+  const bodyParagraphs = Array.isArray(body.bodyParagraphs)
+    ? body.bodyParagraphs
+        .map((p) => (typeof p === "string" ? p.trim() : ""))
+        .filter(Boolean)
+        .slice(0, 20)
+    : [];
+  const contextTags = Array.isArray(body.contextTags)
+    ? body.contextTags
+        .map((t) => (typeof t === "string" ? t.trim() : ""))
+        .filter(Boolean)
+        .slice(0, 8)
+    : [];
+  const checkinSummary =
+    typeof body.checkinSummary === "string" && body.checkinSummary.trim()
+      ? body.checkinSummary.trim().slice(0, 240)
+      : null;
+  const media = sanitizeMedia(body.media);
+
+  if (!ALLOWED_TOPICS.has(topic) || !ALLOWED_NATURES.has(nature)) {
+    return jsonResponse(400, { ok: false, error: "话题或内容性质不合法。" });
+  }
+  if (!title || bodyParagraphs.length === 0) {
+    return jsonResponse(400, {
+      ok: false,
+      error: "请填写标题和正文内容。",
+    });
+  }
+
+  const client = await getPool().connect();
+  try {
+    await client.query("BEGIN");
+
+    const inviteResult = await verifyAndConsumeInviteCode(
+      client,
+      body.inviteCode,
+    );
+    if (!inviteResult.ok) {
+      await client.query("ROLLBACK");
+      return jsonResponse(403, { ok: false, error: inviteResult.reason });
+    }
+
+    const postId = `post-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
+    await client.query(
+      `INSERT INTO community_posts (
+        id, author_name, identity_mode, topic, nature, title,
+        body_paragraphs, context_tags, checkin_summary, media,
+        status, invite_code_hash
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,$8::jsonb,$9,$10::jsonb,'pending',$11)`,
+      [
+        postId,
+        authorName,
+        identityMode,
+        topic,
+        nature,
+        title,
+        JSON.stringify(bodyParagraphs),
+        JSON.stringify(contextTags),
+        checkinSummary,
+        JSON.stringify(media),
+        inviteResult.codeHash,
+      ],
+    );
+
+    await client.query("COMMIT");
+    return jsonResponse(200, {
+      ok: true,
+      id: postId,
+      status: "pending",
+    });
+  } catch {
+    await client.query("ROLLBACK").catch(() => {});
+    return jsonResponse(500, {
+      ok: false,
+      error: "提交暂时未成功，请稍后再试。",
+    });
+  } finally {
+    client.release();
+  }
+};
