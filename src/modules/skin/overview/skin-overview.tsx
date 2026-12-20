@@ -17,6 +17,9 @@ import { SkinTrendPanel } from "../routine-timeline/components/skin-trend-panel"
 import { LocalDataCard } from "./local-data-card";
 import { ProfileSummaryCard } from "./profile-summary-card";
 
+const cardClass =
+  "flex h-full flex-col justify-between rounded-2xl border border-black/[0.06] bg-surface p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.04)] transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:shadow-[0_2px_4px_rgba(0,0,0,0.04),0_10px_24px_rgba(0,0,0,0.06)]";
+
 export function SkinOverview() {
   const { draft } = useRecordDraft();
 

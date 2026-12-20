@@ -26,3 +26,4 @@ export {
   DailySkinWorkbench,
   DailySkinWorkbench as DailyLogView,
 } from "./daily-log/components/daily-skin-workbench";
+export { BadgeShowcase } from "./badges/components/badge-showcase";
