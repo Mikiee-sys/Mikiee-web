@@ -179,7 +179,7 @@ export function BetaFeedbackProvider({ children }: { children: ReactNode }) {
           type="button"
           onClick={() => openFeedback()}
           aria-label="打开内测反馈弹窗"
-          className="fixed right-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-40 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface/95 px-4 py-2 text-sm font-semibold text-ink shadow-card backdrop-blur-xl transition-transform hover:-translate-y-0.5 hover:border-primary/30 hover:text-primary"
+          className="fixed right-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-40 hidden min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface/95 px-4 py-2 text-sm font-semibold text-ink shadow-card backdrop-blur-xl transition-transform hover:-translate-y-0.5 hover:border-primary/30 hover:text-primary sm:inline-flex"
         >
           <span
             aria-hidden="true"
@@ -191,6 +191,7 @@ export function BetaFeedbackProvider({ children }: { children: ReactNode }) {
 
       <dialog
         ref={dialogRef}
+        data-testid="beta-feedback-dialog"
         aria-labelledby={titleId}
         onClick={(event) => {
           if (event.target === event.currentTarget) closeDialog();

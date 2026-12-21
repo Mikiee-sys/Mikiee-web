@@ -173,7 +173,7 @@ export function TrendsView() {
               趋势与对照
             </h1>
             <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-muted">
-              睡眠、运动、心情、饮食与饮水，以及按需补充的周期与环境记录。只看这次访问里记下的日子。
+              睡眠、运动、心情、饮食与饮水，以及按需补充的周期与环境记录。仅展示保存在本机浏览器里的记录。
             </p>
           </div>
           <RangeSegmented range={range} onSelect={chooseRange} />

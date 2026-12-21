@@ -20,18 +20,18 @@ export function CommunityFloatingDock({
   return (
     <aside
       aria-label="社区快捷悬浮入口"
-      className="fixed right-3 top-1/2 z-30 flex -translate-y-1/2 flex-col items-center gap-3.5 sm:right-6"
+      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-sm items-center justify-around gap-2 rounded-full border border-line bg-surface/95 px-3 py-2 shadow-card backdrop-blur-xl md:inset-x-auto md:bottom-auto md:right-6 md:top-1/2 md:mx-0 md:max-w-none md:-translate-y-1/2 md:flex-col md:gap-3.5 md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none"
     >
       <button
         type="button"
         aria-pressed={composeActive}
         aria-controls="community-tools-drawer"
         onClick={() => onSelectTab("compose")}
-        className="group flex cursor-pointer flex-col items-center gap-1 focus-visible:rounded-xl"
+        className="group flex cursor-pointer items-center gap-1.5 focus-visible:rounded-xl md:flex-col md:gap-1"
       >
         <span
           aria-hidden="true"
-          className={`grid size-12 place-items-center rounded-full border transition-transform group-hover:-translate-y-0.5 ${
+          className={`grid size-9 place-items-center rounded-full border transition-transform group-hover:-translate-y-0.5 md:size-12 ${
             composeActive
               ? "border-yellow bg-purple-deep text-yellow shadow-md"
               : "border-purple bg-purple text-cream shadow-md group-hover:bg-purple-deep"
@@ -62,11 +62,11 @@ export function CommunityFloatingDock({
         aria-pressed={checkinActive}
         aria-controls="community-tools-drawer"
         onClick={() => onSelectTab("checkin")}
-        className="group flex cursor-pointer flex-col items-center gap-1 focus-visible:rounded-xl"
+        className="group flex cursor-pointer items-center gap-1.5 focus-visible:rounded-xl md:flex-col md:gap-1"
       >
         <span
           aria-hidden="true"
-          className={`grid size-12 place-items-center rounded-full border transition-transform group-hover:-translate-y-0.5 ${
+          className={`grid size-9 place-items-center rounded-full border transition-transform group-hover:-translate-y-0.5 md:size-12 ${
             checkinActive
               ? "border-2 border-purple bg-chip text-purple shadow-md"
               : "border-line bg-paper text-purple shadow-sm group-hover:border-purple"
@@ -99,11 +99,11 @@ export function CommunityFloatingDock({
         aria-pressed={followingActive}
         aria-controls="community-tools-drawer"
         onClick={() => onSelectTab("following")}
-        className="group flex cursor-pointer flex-col items-center gap-1 focus-visible:rounded-xl"
+        className="group flex cursor-pointer items-center gap-1.5 focus-visible:rounded-xl md:flex-col md:gap-1"
       >
         <span
           aria-hidden="true"
-          className={`grid size-12 place-items-center rounded-full border transition-transform group-hover:-translate-y-0.5 ${
+          className={`grid size-9 place-items-center rounded-full border transition-transform group-hover:-translate-y-0.5 md:size-12 ${
             followingActive
               ? "border-2 border-purple bg-chip text-purple shadow-md"
               : "border-line bg-paper text-purple shadow-sm group-hover:border-purple"

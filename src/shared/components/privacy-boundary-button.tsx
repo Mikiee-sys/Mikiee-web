@@ -33,6 +33,7 @@ export function PrivacyBoundaryButton({
 
       <dialog
         ref={dialogRef}
+        data-testid="privacy-boundary-dialog"
         aria-labelledby={titleId}
         onClick={(event) => {
           if (event.target === event.currentTarget) closeDialog();

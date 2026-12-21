@@ -283,9 +283,16 @@ export function SkinTrendPanel() {
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2 id="skin-trend-heading" className="font-sans text-2xl font-semibold tracking-[-0.02em] leading-snug text-ink">
-            单维度变化趋势与护肤变动
-          </h2>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 id="skin-trend-heading" className="font-sans text-2xl font-semibold tracking-[-0.02em] leading-snug text-ink">
+              单维度变化趋势与护肤变动
+            </h2>
+            {Object.keys(daysByDate).length === 0 ? (
+              <span className="inline-flex items-center rounded-full bg-mist px-2.5 py-0.5 text-xs font-semibold text-primary ring-1 ring-primary/15">
+                示例预览
+              </span>
+            ) : null}
+          </div>
           <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-muted">
             仅呈现观察到的同步变化，不做因果定性；未填或不确定处保留留白断线，绝不补 0。
           </p>

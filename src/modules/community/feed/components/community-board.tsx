@@ -432,6 +432,7 @@ function StoryCard({ post }: { post: CommunityPost }) {
 export function CommunityBoard() {
   const {
     posts,
+    cloudConfigured,
     topicFilter,
     comfortOnly,
     authorFilter,
@@ -520,7 +521,7 @@ export function CommunityBoard() {
       <main
         id="community-main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-4xl px-5 py-10 sm:px-8 sm:py-14"
+        className="mx-auto w-full max-w-4xl px-5 pt-10 pb-28 sm:px-8 md:py-14"
       >
         <section aria-labelledby="community-heading">
           <p className="text-base font-bold text-purple">无焦虑互助社区 · 同行空间</p>
@@ -535,7 +536,9 @@ export function CommunityBoard() {
           </p>
 
           <p className="mt-4 rounded-md bg-chip px-4 py-3 text-base font-bold leading-relaxed text-ink">
-            前端交互原型说明：下方预置故事仅用于呈现社区氛围；你在本页发布的分享、温和回应与留言只存在这次访问里，刷新或关闭页面后会消失，不会上传到服务器。
+            {cloudConfigured
+              ? "内测说明：当前已接入云端互助社区，使用内测邀请码提交的分享经温和审核后公开展示；如暂无已审新帖，下方将先以预置故事呈现社区氛围。"
+              : "前端交互原型说明：下方预置故事仅用于呈现社区氛围；你在本页发布的分享、温和回应与留言只存在这次访问里，刷新或关闭页面后会消失，不会上传到服务器。"}
           </p>
 
           <div className="mt-5 flex flex-wrap gap-3">
