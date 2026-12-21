@@ -60,7 +60,12 @@ export async function GET() {
   try {
     const response = await fetch(readUrl, {
       method: "GET",
-      headers: secret ? { "x-serein-fn-secret": secret } : undefined,
+      headers: secret
+        ? {
+            Authorization: `Bearer ${secret}`,
+            "x-serein-fn-secret": secret,
+          }
+        : undefined,
       cache: "no-store",
     });
     if (!response.ok) {
@@ -168,7 +173,12 @@ export async function POST(request: Request) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...(secret ? { "x-serein-fn-secret": secret } : {}),
+        ...(secret
+          ? {
+              Authorization: `Bearer ${secret}`,
+              "x-serein-fn-secret": secret,
+            }
+          : {}),
       },
       body: JSON.stringify({
         identityMode,

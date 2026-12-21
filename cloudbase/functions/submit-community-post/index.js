@@ -138,19 +138,33 @@ async function verifyAndConsumeInviteCode(inviteCode) {
   return { ok: false, reason: "邀请码无效、已停用或已达使用上限。" };
 }
 
+function extractProvidedSecret(event) {
+  const rawHeaders = event?.headers || {};
+  const lower = {};
+  for (const [k, v] of Object.entries(rawHeaders)) {
+    lower[String(k).toLowerCase()] = Array.isArray(v) ? v[0] : String(v || "");
+  }
+  const auth = (lower["authorization"] || "").trim();
+  if (auth.toLowerCase().startsWith("bearer ")) {
+    return auth.slice(7).trim();
+  }
+  const headerSecret = (
+    lower["x-serein-fn-secret"] ||
+    lower["x-cloudbase-fn-secret"] ||
+    ""
+  ).trim();
+  if (headerSecret) return headerSecret;
+  const qs = event?.queryStringParameters || {};
+  return String(qs.secret || qs.fnSecret || "").trim();
+}
+
 exports.main = async (event) => {
   const expectedSecret = (
     process.env.SEREIN_FN_SECRET ||
     process.env.CLOUDBASE_FN_SECRET ||
     ""
   ).trim();
-  const headers = event?.headers || {};
-  const providedSecret =
-    headers["x-serein-fn-secret"] ||
-    headers["X-Serein-Fn-Secret"] ||
-    headers["x-cloudbase-fn-secret"] ||
-    headers["X-Cloudbase-Fn-Secret"] ||
-    "";
+  const providedSecret = extractProvidedSecret(event);
   if (expectedSecret && providedSecret !== expectedSecret) {
     return jsonResponse(403, { ok: false, error: "无权调用该接口。" });
   }

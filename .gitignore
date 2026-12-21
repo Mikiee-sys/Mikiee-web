@@ -3,6 +3,7 @@
 # dependencies
 /node_modules
 cloudbase/functions/*/node_modules/
+cloudbase/dist/
 cloudbaserc.local.json
 /.pnp
 .pnp.*
