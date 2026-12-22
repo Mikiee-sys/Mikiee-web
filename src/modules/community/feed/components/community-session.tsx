@@ -182,22 +182,34 @@ export function CommunitySessionProvider({
     [authorFilter, posts],
   );
 
-  const toggleReaction = useCallback((postId: string, key: ReactionKey) => {
-    setPosts((current) =>
-      current.map((post) => {
-        if (post.id !== postId) return post;
-        const already = post.myReactions.includes(key);
-        const myReactions = already
-          ? post.myReactions.filter((item) => item !== key)
-          : [...post.myReactions, key];
-        const reactions = {
-          ...post.reactions,
-          [key]: Math.max(0, post.reactions[key] + (already ? -1 : 1)),
-        };
-        return { ...post, myReactions, reactions };
-      }),
-    );
-  }, []);
+  const toggleReaction = useCallback(
+    (postId: string, key: ReactionKey) => {
+      let delta: 1 | -1 = 1;
+      setPosts((current) =>
+        current.map((post) => {
+          if (post.id !== postId) return post;
+          const already = post.myReactions.includes(key);
+          delta = already ? -1 : 1;
+          const myReactions = already
+            ? post.myReactions.filter((item) => item !== key)
+            : [...post.myReactions, key];
+          const reactions = {
+            ...post.reactions,
+            [key]: Math.max(0, post.reactions[key] + delta),
+          };
+          return { ...post, myReactions, reactions };
+        }),
+      );
+      if (feedSource === "cloudbase") {
+        void fetch("/api/community/reactions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ postId, reactionKey: key, delta }),
+        }).catch(() => {});
+      }
+    },
+    [feedSource],
+  );
 
   const addPost = useCallback((input: NewPostInput): string => {
     const id = makeId("my-post");
@@ -245,6 +257,8 @@ export function CommunitySessionProvider({
       const trimmed = body.trim();
       if (!trimmed) return;
       const cleanAuthor = author.trim() || "匿名同行者（我）";
+      const timeLabel =
+        feedSource === "cloudbase" ? "刚刚 · 待审可见" : "刚刚 · 仅本次访问可见";
       setPosts((current) =>
         current.map((post) => {
           if (post.id !== postId) return post;
@@ -257,14 +271,25 @@ export function CommunitySessionProvider({
                 author: cleanAuthor,
                 isMine: true,
                 body: trimmed,
-                timeLabel: "刚刚 · 仅本次访问可见",
+                timeLabel,
               },
             ],
           };
         }),
       );
+      if (feedSource === "cloudbase") {
+        void fetch("/api/community/replies", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            postId,
+            author: cleanAuthor,
+            body: trimmed,
+          }),
+        }).catch(() => {});
+      }
     },
-    [],
+    [feedSource],
   );
 
   const deleteMyReply = useCallback((postId: string, replyId: string) => {
