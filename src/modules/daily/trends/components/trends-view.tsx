@@ -13,6 +13,11 @@ import {
 import { useCheckinSession } from "../../shared/components/checkin-session";
 import { useVisitToday } from "../../shared/components/visit-clock";
 import {
+  readAllDailySkinLogs,
+  subscribeLocalDbChange,
+} from "@/shared/lib/local-db";
+import { LagWindowCard } from "./lag-window-card";
+import {
   MOOD_LABEL,
   RANGE_OPTIONS,
   buildTrends,
@@ -138,6 +143,28 @@ function RangeSegmented({
 export function TrendsView() {
   const { records } = useCheckinSession();
   const today = useVisitToday();
+  const [skinDates, setSkinDates] = useState<string[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    const loadSkinDates = async () => {
+      try {
+        const rows = await readAllDailySkinLogs();
+        if (!active) return;
+        setSkinDates(rows.map((row) => row.localDate));
+      } catch {
+        // 忽略本地读取异常
+      }
+    };
+    void loadSkinDates();
+    const unsub = subscribeLocalDbChange(() => {
+      void loadSkinDates();
+    });
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, []);
   const range = useSyncExternalStore(subscribeRange, readRange, () => 7 as RangeKey);
   const data = useMemo(
     () => (today ? buildTrends(records, { range, today }) : null),
@@ -245,6 +272,8 @@ export function TrendsView() {
             正在按上海时区整理这几天。
           </p>
         )}
+
+        <LagWindowCard records={records} skinDates={skinDates} />
       </main>
     </>
   );
