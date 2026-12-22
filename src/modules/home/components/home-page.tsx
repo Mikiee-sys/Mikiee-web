@@ -1,38 +1,20 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
 import { OpenPreviewButton } from "@/modules/skin";
 import { labels } from "@/shared/content/ui";
 import { HomeDeck } from "./home-deck";
 import { SereinLogo } from "./serein-logo";
 
-const HEADER_CHAPTER_SURFACES = [
-  "border-home-hairline bg-chapter-01/78",
-  "border-chapter-02-accent/30 bg-chapter-02/80",
-  "border-chapter-03-accent/30 bg-chapter-03/80",
-  "border-chapter-04-accent/30 bg-chapter-04/80",
-  "border-chapter-05-accent/30 bg-chapter-05/80",
-  "border-chapter-06-accent/30 bg-chapter-06/82",
-] as const;
-
 const navLinkClass =
-  "font-serein-ui inline-flex min-h-11 items-center px-2 text-sm text-home-muted transition-colors duration-500 hover:text-home-ink";
+  "font-serein-ui inline-flex min-h-11 items-center px-2 text-sm text-ink-black transition-colors duration-300 hover:underline hover:decoration-ink-black hover:underline-offset-4";
 
 export function HomePage() {
-  const [activeChapter, setActiveChapter] = useState(0);
-  const headerSurface =
-    HEADER_CHAPTER_SURFACES[activeChapter] ?? HEADER_CHAPTER_SURFACES[0];
-
   return (
-    <div id="top" className="min-h-screen bg-chapter-01 text-home-ink">
+    <div id="top" className="min-h-screen bg-canvas-cream text-ink-black">
       <a className="skip-link" href="#main">
         {labels.skip}
       </a>
 
-      <header
-        className={`fixed inset-x-0 top-0 z-[80] border-b backdrop-blur-xl transition-colors duration-500 ${headerSurface}`}
-      >
+      <header className="fixed inset-x-0 top-0 z-[80] border-b border-sandstone bg-canvas-cream/92 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-2.5 lg:h-[4.5rem] lg:px-12">
           <a href="#top" className="inline-flex min-h-11 items-center">
             <SereinLogo />
@@ -65,8 +47,8 @@ export function HomePage() {
         </div>
       </header>
 
-      <main id="main" tabIndex={-1} className="bg-chapter-01">
-        <HomeDeck onActiveChapterChange={setActiveChapter} />
+      <main id="main" tabIndex={-1} className="bg-canvas-cream">
+        <HomeDeck />
       </main>
     </div>
   );

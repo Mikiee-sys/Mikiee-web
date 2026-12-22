@@ -1,8 +1,6 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -11,427 +9,67 @@ import { registerLiquidLenis } from "@/shared/components/liquid-page-transition"
 import { mission, slogan } from "@/shared/content/original";
 import { labels } from "@/shared/content/ui";
 import type { HomeHeroScene } from "../lib/hero-scene";
+import {
+  AboutEditorialSpread,
+  CommunityEditorialSpread,
+  DailyEditorialSpread,
+  RealityDataEditorialSpread,
+  SkinEditorialSpread,
+  TrendsEditorialSpread,
+} from "./editorial-spreads";
 import { GoopButton } from "./goop-button";
 import { HeroBotanicalBackdrop } from "./hero-botanical-backdrop";
 import { HomeHeroCanvas } from "./home-hero-canvas";
 import { SereinLogo } from "./serein-logo";
-
-function CrystalDrop({
-  size,
-  className,
-}: {
-  size: number;
-  className: string;
-}) {
-  return (
-    <span
-      aria-hidden="true"
-      style={{ width: size, height: size }}
-      className={`pointer-events-none absolute rounded-full border border-home-azure/50 bg-[radial-gradient(circle_at_30%_28%,rgba(255,254,250,0.96)_0%,rgba(235,244,250,0.28)_34%,rgba(143,167,190,0.2)_78%,rgba(27,36,50,0.24)_100%)] shadow-[inset_-3px_-3px_6px_rgba(255,253,248,0.85),0_6px_14px_rgba(143,167,190,0.28)] ${className}`}
-    />
-  );
-}
+import { SereinPetalBridges } from "./serein-petal-bridges";
 
 const CHAPTER_RAIL_ITEMS = [
   { num: "01", label: "序章", dotClass: "bg-home-azure" },
-  { num: "02", label: "认识", dotClass: "bg-chapter-02-accent" },
-  { num: "03", label: "日常", dotClass: "bg-chapter-03-accent" },
-  { num: "04", label: "趋势", dotClass: "bg-chapter-04-accent" },
-  { num: "05", label: "社区", dotClass: "bg-chapter-05-accent" },
-  { num: "06", label: "皮肤", dotClass: "bg-chapter-06-accent" },
+  { num: "02", label: "现实", dotClass: "bg-ink-black" },
+  { num: "03", label: "认识", dotClass: "bg-chapter-02-accent" },
+  { num: "04", label: "日常", dotClass: "bg-chapter-03-accent" },
+  { num: "05", label: "趋势", dotClass: "bg-chapter-04-accent" },
+  { num: "06", label: "社区", dotClass: "bg-chapter-05-accent" },
+  { num: "07", label: "皮肤", dotClass: "bg-chapter-06-accent" },
 ] as const;
-
-function EditorialMarginRails({
-  label,
-  dotClass,
-  lineClass,
-}: {
-  label: string;
-  dotClass: string;
-  lineClass: string;
-}) {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute top-1/2 left-6 z-10 hidden -translate-y-1/2 flex-col items-center gap-4 select-none xl:flex"
-    >
-      <span className={`size-1.5 rounded-full ${dotClass}`} />
-      <span className={`h-14 w-px ${lineClass}`} />
-      <span
-        className="font-bodoni text-[10px] tracking-[0.26em] text-home-muted/70 uppercase"
-        style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
-      >
-        {label}
-      </span>
-      <span className={`h-14 w-px ${lineClass}`} />
-    </div>
-  );
-}
-
-type FeatureChapterThemeKey = "ch03" | "ch04" | "ch05" | "ch06";
-
-interface FeatureChapterTheme {
-  panelBg: string;
-  panelTopBorder: string;
-  streamStroke: string;
-  dotClass: string;
-  lineClass: string;
-  eyebrowClass: string;
-  tagClass: string;
-  primaryGoopColor: string;
-  nextPillClass: string;
-  edgePetalPos: string;
-}
-
-const FEATURE_CHAPTER_THEMES: Record<
-  FeatureChapterThemeKey,
-  FeatureChapterTheme
-> = {
-  ch03: {
-    panelBg: "bg-chapter-03",
-    panelTopBorder: "border-t-[1.5px] border-chapter-03-accent/70",
-    streamStroke: "var(--chapter-03-accent)",
-    dotClass: "bg-chapter-03-accent",
-    lineClass: "bg-chapter-03-accent/38",
-    eyebrowClass: "text-chapter-03-accent",
-    tagClass:
-      "border border-chapter-03-accent/30 bg-chapter-03-soft/80 text-home-ink",
-    primaryGoopColor: "var(--ink-primary)",
-    nextPillClass:
-      "border-chapter-03-accent/35 bg-white/65 text-home-ink hover:border-chapter-03-accent hover:bg-white/92",
-    edgePetalPos: "-top-8 -right-10 rotate-[24deg]",
-  },
-  ch04: {
-    panelBg: "bg-chapter-04",
-    panelTopBorder: "border-t-[1.5px] border-chapter-04-accent/70",
-    streamStroke: "var(--chapter-04-accent)",
-    dotClass: "bg-chapter-04-accent",
-    lineClass: "bg-chapter-04-accent/38",
-    eyebrowClass: "text-chapter-04-accent",
-    tagClass:
-      "border border-chapter-04-accent/30 bg-chapter-04-soft/80 text-home-ink",
-    primaryGoopColor: "var(--ink-primary)",
-    nextPillClass:
-      "border-chapter-04-accent/35 bg-white/65 text-home-ink hover:border-chapter-04-accent hover:bg-white/92",
-    edgePetalPos: "-bottom-10 -left-10 -rotate-[18deg]",
-  },
-  ch05: {
-    panelBg: "bg-chapter-05",
-    panelTopBorder: "border-t-[1.5px] border-chapter-05-accent/70",
-    streamStroke: "var(--chapter-05-accent)",
-    dotClass: "bg-chapter-05-accent",
-    lineClass: "bg-chapter-05-accent/38",
-    eyebrowClass: "text-chapter-05-accent",
-    tagClass:
-      "border border-chapter-05-accent/30 bg-chapter-05-soft/80 text-home-ink",
-    primaryGoopColor: "var(--ink-primary)",
-    nextPillClass:
-      "border-chapter-05-accent/35 bg-white/65 text-home-ink hover:border-chapter-05-accent hover:bg-white/92",
-    edgePetalPos: "-top-10 -right-8 rotate-[38deg]",
-  },
-  ch06: {
-    panelBg: "bg-chapter-06",
-    panelTopBorder: "border-t-[1.5px] border-chapter-06-accent/70",
-    streamStroke: "var(--chapter-06-accent)",
-    dotClass: "bg-chapter-06-accent",
-    lineClass: "bg-chapter-06-accent/38",
-    eyebrowClass: "text-chapter-06-accent",
-    tagClass:
-      "border border-chapter-06-accent/32 bg-chapter-06-soft/85 text-home-ink",
-    primaryGoopColor: "var(--chapter-06-accent)",
-    nextPillClass:
-      "border-chapter-06-accent/35 bg-white/65 text-home-ink hover:border-chapter-06-accent hover:bg-white/92",
-    edgePetalPos: "-top-8 -left-10 -rotate-[22deg]",
-  },
-};
 
 interface FeaturePanelSpec {
   id: string;
   panelIndex: number;
   zClass: string;
-  chapterNum: string;
-  english: string;
-  title: string;
-  poeticLead: string;
-  description: string;
-  tags: readonly string[];
-  themeKey: FeatureChapterThemeKey;
-  align: "visual-left" | "visual-right";
-  href: string;
-  actionLabel: string;
   nextLabel: string;
-  secondaryLink?: { href: string; label: string };
-  showProfileWizard?: boolean;
-  visual: ReactNode;
 }
-
-const PROMISES = [
-  {
-    num: "01",
-    title: "按自己的节奏轻记录，不打卡、不评判",
-    detail:
-      "没有断签红点、没有打卡焦虑。你可以随时记录今天的皮肤与生活，未填的空白永远不会被当成 0。",
-  },
-  {
-    num: "02",
-    title: "日常与皮肤并排对照，科学克制不做诊断",
-    detail:
-      "把睡眠、运动、情绪与素肌状态放在同一条时间线上，只客观陈述同步变化，不夸大因果、不替代专业医疗。",
-  },
-  {
-    num: "03",
-    title: "记录仅留在本次访问，隐私边界完全归你",
-    detail:
-      "无需注册、不上传云端、不写入持久化存储。照片仅在本地浏览器预览，刷新即可清空。",
-  },
-] as const;
 
 const FEATURE_PANELS: FeaturePanelSpec[] = [
   {
-    id: "explore",
+    id: "about",
     panelIndex: 2,
     zClass: "z-[30]",
-    chapterNum: "03",
-    english: "DAILY",
-    title: "日常生活",
-    poeticLead: "记下今天的风与作息。",
-    description:
-      "轻记睡眠、运动与情绪感受，不打卡、不催促，只为留住生活的真实纹理。",
-    tags: ["睡眠节律", "轻度运动", "情绪感受"],
-    themeKey: "ch03",
-    align: "visual-left",
-    href: "/checkin",
-    actionLabel: "记录今日日常",
+    nextLabel: "滑动进入 · 日常生活",
+  },
+  {
+    id: "explore",
+    panelIndex: 3,
+    zClass: "z-[40]",
     nextLabel: "滑动进入 · 同步趋势",
-    visual: (
-      <div className="relative flex h-60 w-full items-center justify-center sm:h-80">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 320 260"
-          className="pointer-events-none absolute inset-0 h-full w-full"
-        >
-          <ellipse
-            cx="160"
-            cy="142"
-            rx="116"
-            ry="66"
-            fill="none"
-            stroke="var(--mist-blue)"
-            strokeOpacity="0.28"
-            strokeWidth="0.9"
-          />
-          <ellipse
-            cx="160"
-            cy="142"
-            rx="80"
-            ry="44"
-            fill="none"
-            stroke="var(--mist-blue)"
-            strokeOpacity="0.38"
-            strokeWidth="0.9"
-          />
-          <ellipse
-            cx="160"
-            cy="142"
-            rx="44"
-            ry="24"
-            fill="none"
-            stroke="var(--mist-blue)"
-            strokeOpacity="0.24"
-            strokeWidth="0.9"
-          />
-        </svg>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute h-36 w-52 translate-x-5 translate-y-8 rounded-full bg-home-azure/20 blur-2xl"
-        />
-        <Image
-          src="/textures/home/orchid-petal-main.webp"
-          alt=""
-          aria-hidden="true"
-          width={240}
-          height={224}
-          className="pointer-events-none relative z-10 w-44 -translate-x-5 -translate-y-3 -rotate-12 select-none drop-shadow-[10px_14px_18px_rgba(143,167,190,0.3)] transition-transform duration-700 group-hover:-translate-y-5 group-hover:-rotate-6 sm:w-52"
-        />
-        <Image
-          src="/textures/home/orchid-petal-side.webp"
-          alt=""
-          aria-hidden="true"
-          width={110}
-          height={240}
-          className="pointer-events-none absolute right-10 bottom-5 z-20 w-16 rotate-[24deg] select-none drop-shadow-[8px_12px_14px_rgba(143,167,190,0.28)] transition-transform duration-700 group-hover:translate-x-1 group-hover:-translate-y-2 sm:right-14 sm:w-20"
-        />
-        <CrystalDrop size={22} className="top-10 right-16 z-20" />
-        <CrystalDrop size={14} className="bottom-12 left-14 z-20" />
-        <CrystalDrop size={10} className="top-24 left-24 z-20" />
-      </div>
-    ),
   },
   {
     id: "card-trends",
-    panelIndex: 3,
-    zClass: "z-[40]",
-    chapterNum: "04",
-    english: "TRENDS",
-    title: "同步趋势",
-    poeticLead: "让时间替你看见规律。",
-    description:
-      "把生活波动与皮肤状态并排对照，只陈述观察到的同步变化，不做焦虑诊断。",
-    tags: ["同步对照", "缺失不等于零", "克制表达"],
-    themeKey: "ch04",
-    align: "visual-right",
-    href: "/trends",
-    actionLabel: "查看同步趋势",
+    panelIndex: 4,
+    zClass: "z-[50]",
     nextLabel: "滑动进入 · 社区分享",
-    visual: (
-      <div className="relative flex h-60 w-full items-center justify-center sm:h-80">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 360 260"
-          className="pointer-events-none absolute inset-0 h-full w-full"
-        >
-          <path
-            d="M 24 198 C 96 196, 128 112, 198 116 C 258 120, 286 72, 336 62"
-            fill="none"
-            stroke="var(--mist-blue)"
-            strokeOpacity="0.55"
-            strokeWidth="1.1"
-          />
-          <path
-            d="M 24 218 C 110 202, 146 146, 214 148 C 270 150, 300 104, 338 92"
-            fill="none"
-            stroke="var(--sage)"
-            strokeOpacity="0.65"
-            strokeWidth="1"
-            strokeDasharray="4 6"
-          />
-        </svg>
-        <Image
-          src="/textures/home/orchid-petal-small.webp"
-          alt=""
-          aria-hidden="true"
-          width={120}
-          height={136}
-          className="pointer-events-none absolute bottom-8 left-8 z-10 w-20 -rotate-[22deg] select-none drop-shadow-[6px_10px_12px_rgba(143,167,190,0.28)] transition-transform duration-700 group-hover:-translate-y-1.5 sm:left-12 sm:w-24"
-        />
-        <Image
-          src="/textures/home/orchid-petal-side.webp"
-          alt=""
-          aria-hidden="true"
-          width={110}
-          height={240}
-          className="pointer-events-none relative z-20 w-16 -translate-y-1 rotate-[18deg] select-none drop-shadow-[8px_12px_16px_rgba(143,167,190,0.3)] transition-transform duration-700 group-hover:-translate-y-3 sm:w-20"
-        />
-        <Image
-          src="/textures/home/orchid-petal-main.webp"
-          alt=""
-          aria-hidden="true"
-          width={220}
-          height={204}
-          className="pointer-events-none absolute top-4 right-6 z-10 w-32 rotate-[12deg] select-none drop-shadow-[10px_14px_18px_rgba(143,167,190,0.28)] transition-transform duration-700 group-hover:-translate-y-2 group-hover:rotate-[16deg] sm:right-10 sm:w-40"
-        />
-        <CrystalDrop size={18} className="top-14 left-28 z-20" />
-        <CrystalDrop size={13} className="right-24 bottom-14 z-20" />
-        <CrystalDrop size={9} className="top-24 right-12 z-20" />
-      </div>
-    ),
   },
   {
     id: "card-community",
-    panelIndex: 4,
-    zClass: "z-[50]",
-    chapterNum: "05",
-    english: "COMMUNITY",
-    title: "社区分享",
-    poeticLead: "你不必独自面对皮肤困扰。",
-    description:
-      "没有滤镜与容貌比较，在这里听见真实经历，收获同行者的轻声回应。",
-    tags: ["无滤镜真实", "心理舒适开关", "匿名陪伴"],
-    themeKey: "ch05",
-    align: "visual-left",
-    href: "/community",
-    actionLabel: "进入温和社区",
+    panelIndex: 5,
+    zClass: "z-[60]",
     nextLabel: "滑动进入 · 皮肤管理",
-    visual: (
-      <div className="relative flex h-60 w-full items-center justify-center sm:h-80">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute size-52 rounded-full bg-home-sage/22 blur-2xl"
-        />
-        <Image
-          src="/textures/home/orchid-petal-main.webp"
-          alt=""
-          aria-hidden="true"
-          width={210}
-          height={195}
-          className="pointer-events-none absolute left-10 z-10 w-36 -translate-y-2 -rotate-[26deg] select-none drop-shadow-[8px_12px_16px_rgba(143,167,190,0.28)] transition-transform duration-700 group-hover:-translate-x-1 group-hover:-rotate-[20deg] sm:left-14 sm:w-44"
-        />
-        <Image
-          src="/textures/home/orchid-petal-small.webp"
-          alt=""
-          aria-hidden="true"
-          width={180}
-          height={202}
-          className="pointer-events-none relative z-20 w-32 translate-x-7 translate-y-4 rotate-[20deg] select-none drop-shadow-[10px_14px_18px_rgba(143,167,190,0.3)] transition-transform duration-700 group-hover:translate-x-8 group-hover:translate-y-2 sm:w-36"
-        />
-        <Image
-          src="/textures/home/orchid-petal-side.webp"
-          alt=""
-          aria-hidden="true"
-          width={90}
-          height={198}
-          className="pointer-events-none absolute top-5 right-14 z-10 w-14 rotate-[42deg] select-none opacity-95 drop-shadow-[6px_10px_14px_rgba(143,167,190,0.26)] transition-transform duration-700 group-hover:-translate-y-1.5 sm:w-16"
-        />
-        <CrystalDrop size={20} className="bottom-10 left-16 z-30" />
-        <CrystalDrop size={14} className="top-12 left-24 z-30" />
-        <CrystalDrop size={11} className="right-14 bottom-14 z-30" />
-      </div>
-    ),
   },
   {
     id: "card-skin",
-    panelIndex: 5,
-    zClass: "z-[60]",
-    chapterNum: "06",
-    english: "SKIN",
-    title: "皮肤管理",
-    poeticLead: "从一份温柔的皮肤档案开始。",
-    description:
-      "梳理属于你的皮肤历史，按自己的节奏记录变化，未填不等于零。",
-    tags: ["个体化档案", "五区温和记录", "仅存本次访问"],
-    themeKey: "ch06",
-    align: "visual-right",
-    href: "/skin",
-    actionLabel: "进入皮肤观察",
+    panelIndex: 6,
+    zClass: "z-[70]",
     nextLabel: "回到首屏",
-    secondaryLink: { href: "/daily-log", label: "今日皮肤记录" },
-    showProfileWizard: true,
-    visual: (
-      <div className="relative flex h-64 w-full items-center justify-center sm:h-84">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none relative size-48 rounded-full bg-gradient-to-br from-chapter-06-accent/38 via-chapter-06-accent/22 to-chapter-06-accent/8 shadow-[inset_0_1px_16px_rgba(255,253,248,0.68),0_16px_36px_rgba(200,152,120,0.2)] ring-1 ring-chapter-06-accent/35 sm:size-60"
-        />
-        <Image
-          src="/textures/home/orchid-petal-main.webp"
-          alt=""
-          aria-hidden="true"
-          width={240}
-          height={224}
-          className="pointer-events-none absolute z-20 w-44 -translate-x-4 -translate-y-4 -rotate-8 select-none drop-shadow-[12px_16px_20px_rgba(200,152,120,0.24)] transition-transform duration-700 group-hover:-translate-y-6 group-hover:-rotate-3 sm:w-56"
-        />
-        <Image
-          src="/textures/home/orchid-petal-small.webp"
-          alt=""
-          aria-hidden="true"
-          width={140}
-          height={158}
-          className="pointer-events-none absolute right-10 bottom-5 z-20 w-20 rotate-[24deg] select-none drop-shadow-[8px_12px_14px_rgba(200,152,120,0.2)] transition-transform duration-700 group-hover:translate-x-1 sm:right-14 sm:w-24"
-        />
-        <CrystalDrop size={22} className="top-10 right-16 z-30" />
-        <CrystalDrop size={13} className="bottom-12 left-16 z-30" />
-      </div>
-    ),
   },
 ];
 
@@ -460,8 +98,6 @@ export function HomeDeck({
   const panelInnerRefs = useRef<Array<HTMLDivElement | null>>([]);
   const panelScrimRefs = useRef<Array<HTMLDivElement | null>>([]);
   const panelPreheatRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const bridgePetalLeftRef = useRef<HTMLImageElement | null>(null);
-  const bridgePetalRightRef = useRef<HTMLImageElement | null>(null);
 
   const openPreview = useOpenPreview();
   const [ripplePulseId, setRipplePulseId] = useState(0);
@@ -735,57 +371,82 @@ export function HomeDeck({
             );
           }
 
-          const visualEl = panel.querySelector<HTMLElement>("[data-chapter-visual]");
-          if (visualEl) {
+          // 2. Apple-style Scale Reveal + gentle 24px -> 0px heading lift
+          const revealEl = panel.querySelector<HTMLElement>("[data-apple-reveal]");
+          if (revealEl) {
             gsap.fromTo(
-              visualEl,
-              { y: 54, scale: 0.94, rotate: -2.2 },
+              revealEl,
+              { scale: 0.96, opacity: 0.4 },
               {
-                y: 0,
                 scale: 1,
-                rotate: 0,
+                opacity: 1,
                 ease: "none",
                 scrollTrigger: {
                   trigger: panel,
                   start: "top 82%",
-                  end: "top 16%",
-                  scrub: 0.78,
+                  end: "top 20%",
+                  scrub: 0.65,
                 },
               },
             );
           }
 
-          const copyEl = panel.querySelector<HTMLElement>("[data-chapter-copy]");
-          if (copyEl) {
+          const headingEl = panel.querySelector<HTMLElement>("[data-apple-heading]");
+          if (headingEl) {
             gsap.fromTo(
-              copyEl,
-              { y: 26 },
+              headingEl,
+              { y: 24, opacity: 0.3 },
               {
                 y: 0,
+                opacity: 1,
                 ease: "none",
                 scrollTrigger: {
                   trigger: panel,
-                  start: "top 76%",
-                  end: "top 22%",
-                  scrub: 0.55,
+                  start: "top 80%",
+                  end: "top 24%",
+                  scrub: 0.6,
                 },
               },
             );
           }
 
-          const edgePetalEl = panel.querySelector<HTMLElement>("[data-edge-petal]");
-          if (edgePetalEl) {
-            gsap.fromTo(
-              edgePetalEl,
-              { y: 42 },
-              {
-                y: -18,
+          // 05 TRENDS: SVG stroke draw along scroll progress + gap band fade-in
+          const trendStrokes = Array.from(
+            panel.querySelectorAll<SVGPathElement>("[data-trends-stroke]"),
+          );
+          if (trendStrokes.length > 0) {
+            trendStrokes.forEach((path) => {
+              const len = path.getTotalLength();
+              gsap.set(path, {
+                strokeDasharray: len,
+                strokeDashoffset: len,
+              });
+              gsap.to(path, {
+                strokeDashoffset: 0,
                 ease: "none",
                 scrollTrigger: {
                   trigger: panel,
-                  start: "top bottom",
-                  end: "top top",
-                  scrub: 0.85,
+                  start: "top 78%",
+                  end: "top 24%",
+                  scrub: 0.7,
+                },
+              });
+            });
+          }
+
+          const trendGap = panel.querySelector<HTMLElement | SVGGElement>("[data-trends-gap]");
+          if (trendGap) {
+            gsap.fromTo(
+              trendGap,
+              { opacity: 0 },
+              {
+                opacity: 1,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: panel,
+                  start: "top 48%",
+                  end: "top 20%",
+                  scrub: 0.6,
                 },
               },
             );
@@ -883,52 +544,89 @@ export function HomeDeck({
               : undefined,
         });
 
-        // 4. Cross-boundary foreground petals bridging 01 Hero -> 02 About Serein (z-[25], above Panel 02)
-        if (idx === 0 && !prefersReduced) {
-          if (bridgePetalLeftRef.current) {
+        // 4. Choreographed cross-boundary orchid petal bridges for all 6 seams (01->02 ... 06->07)
+        if (!prefersReduced) {
+          const seamTrigger = {
+            trigger: nextPanel,
+            start: "top bottom",
+            end: "top top",
+            scrub: 0.7,
+          };
+          const sweep = (
+            key: string,
+            fromVars: gsap.TweenVars,
+            toVars: gsap.TweenVars,
+          ) => {
+            const el = root.querySelector<HTMLImageElement>(
+              `[data-petal-bridge="${key}"]`,
+            );
+            if (!el) return;
             gsap.fromTo(
-              bridgePetalLeftRef.current,
-              { yPercent: 110, xPercent: -10, rotate: -26, opacity: 0 },
+              el,
+              { ...fromVars, opacity: 0 },
               {
-                yPercent: -135,
-                xPercent: 18,
-                rotate: 22,
+                ...toVars,
                 keyframes: [
-                  { opacity: 0.85, duration: 0.35 },
-                  { opacity: 0.75, duration: 0.35 },
+                  { opacity: 0.78, duration: 0.32 },
+                  { opacity: 0.65, duration: 0.38 },
                   { opacity: 0, duration: 0.3 },
                 ],
                 ease: "none",
-                scrollTrigger: {
-                  trigger: nextPanel,
-                  start: "top bottom",
-                  end: "top top",
-                  scrub: 0.7,
-                },
+                scrollTrigger: seamTrigger,
               },
             );
-          }
-          if (bridgePetalRightRef.current) {
-            gsap.fromTo(
-              bridgePetalRightRef.current,
-              { yPercent: 130, xPercent: 8, rotate: 24, opacity: 0 },
-              {
-                yPercent: -150,
-                xPercent: -14,
-                rotate: -28,
-                keyframes: [
-                  { opacity: 0.8, duration: 0.35 },
-                  { opacity: 0.7, duration: 0.35 },
-                  { opacity: 0, duration: 0.3 },
-                ],
-                ease: "none",
-                scrollTrigger: {
-                  trigger: nextPanel,
-                  start: "top bottom",
-                  end: "top top",
-                  scrub: 0.7,
-                },
-              },
+          };
+
+          if (idx === 0) {
+            sweep(
+              "s1Left",
+              { yPercent: 110, xPercent: -10, rotate: -26 },
+              { yPercent: -135, xPercent: 18, rotate: 22 },
+            );
+            sweep(
+              "s1Right",
+              { yPercent: 130, xPercent: 8, rotate: 24 },
+              { yPercent: -150, xPercent: -14, rotate: -28 },
+            );
+          } else if (idx === 1) {
+            sweep(
+              "s2Side",
+              { yPercent: 115, xPercent: -18, rotate: -18 },
+              { yPercent: -140, xPercent: 48, rotate: 26 },
+            );
+          } else if (idx === 2) {
+            sweep(
+              "s3Main",
+              { yPercent: 120, xPercent: 12, rotate: 22 },
+              { yPercent: -145, xPercent: -16, rotate: -18 },
+            );
+            sweep(
+              "s3Small",
+              { yPercent: 138, xPercent: 0, rotate: -24 },
+              { yPercent: -130, xPercent: 22, rotate: 28 },
+            );
+          } else if (idx === 3) {
+            sweep(
+              "s4Blur",
+              { yPercent: -115, xPercent: -12, rotate: -22 },
+              { yPercent: 140, xPercent: 34, rotate: 20 },
+            );
+          } else if (idx === 4) {
+            sweep(
+              "s5Left",
+              { yPercent: 125, xPercent: -12, rotate: -26 },
+              { yPercent: -130, xPercent: 28, rotate: 18 },
+            );
+            sweep(
+              "s5Right",
+              { yPercent: 135, xPercent: 12, rotate: 24 },
+              { yPercent: -138, xPercent: -26, rotate: -22 },
+            );
+          } else if (idx === 5) {
+            sweep(
+              "s6Main",
+              { yPercent: -110, xPercent: 16, rotate: 18 },
+              { yPercent: 70, xPercent: -30, rotate: -24 },
             );
           }
         }
@@ -1093,7 +791,7 @@ export function HomeDeck({
                 puddles
                 onClick={(e) => {
                   e.preventDefault();
-                  scrollToPanel(2);
+                  scrollToPanel(3);
                 }}
               >
                 <span>探索四个空间</span>
@@ -1113,7 +811,7 @@ export function HomeDeck({
                 aria-hidden="true"
                 className="size-1.5 rounded-full bg-home-azure transition-transform duration-300 group-hover:scale-125"
               />
-              <span>滑动进入 · 认识 Serein</span>
+              <span>滑动进入 · 现实与数据</span>
               <span
                 aria-hidden="true"
                 className="text-home-muted transition-transform duration-300 group-hover:translate-y-0.5"
@@ -1131,14 +829,14 @@ export function HomeDeck({
         />
       </section>
 
-      {/* ==================== PANEL 02: ABOUT SEREIN (Sticky Paper Sheet Cover) ==================== */}
+      {/* ==================== PANEL 02: REALITY & DATA (Warm Sand #f5f3e9, Borderless) ==================== */}
       <section
-        id="about"
+        id="reality"
         ref={(el) => {
           panelRefs.current[1] = el;
         }}
-        aria-labelledby="about-heading"
-        className="serein-panel serein-panel-sheet border-t-[1.5px] border-chapter-02-accent/70 bg-chapter-02 z-[20]"
+        aria-labelledby="reality-heading"
+        className="serein-panel serein-panel-sheet bg-soft-sand z-[20]"
       >
         <div
           ref={(el) => {
@@ -1146,108 +844,26 @@ export function HomeDeck({
           }}
           className="relative flex h-full w-full flex-col justify-between px-6 pt-24 pb-8 lg:px-12 md:pt-28 md:pb-10"
         >
-          {/* Subtle dynamic flowing water line */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 1200 700"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 h-full w-full"
-          >
-            <path
-              d="M 600 0 C 590 190, 140 240, 180 440 C 210 580, 560 620, 600 700"
-              fill="none"
-              stroke="var(--chapter-02-accent)"
-              strokeOpacity="0.22"
-              strokeWidth="1.1"
-            />
-            <path
-              d="M 600 0 C 590 190, 140 240, 180 440 C 210 580, 560 620, 600 700"
-              fill="none"
-              stroke="var(--chapter-02-accent)"
-              strokeOpacity="0.52"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              className="water-stream-flow"
-            />
-          </svg>
-
-          {/* Editorial magazine left margin rail */}
-          <EditorialMarginRails
-            label="CHAPTER 02 · ABOUT SEREIN"
-            dotClass="bg-chapter-02-accent"
-            lineClass="bg-chapter-02-accent/38"
-          />
-
-          {/* Edge out-of-focus orchid petal peek */}
-          <Image
-            data-edge-petal=""
-            src="/textures/home/orchid-petal-blur.webp"
-            alt=""
-            aria-hidden="true"
-            width={220}
-            height={208}
-            className="pointer-events-none absolute -top-10 -right-10 z-0 w-44 rotate-[28deg] opacity-40 select-none sm:w-56"
-          />
-
           <div
             ref={(el) => {
               panelPreheatRefs.current[1] = el;
             }}
-            className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center will-change-transform xl:px-8"
+            className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center will-change-transform xl:px-6"
           >
-            <div className="mb-10 max-w-3xl">
-              <p className="mb-3 flex items-center gap-2.5 text-xs tracking-[0.22em] text-home-muted uppercase">
-                <span className="font-bodoni text-sm font-medium text-chapter-02-accent">
-                  02
-                </span>
-                <span>/</span>
-                <span className="font-bodoni">ABOUT SEREIN</span>
-                <span>· 认识静露</span>
-              </p>
-              <h2
-                id="about-heading"
-                className="font-editorial-zh text-2xl text-home-ink sm:text-4xl lg:text-[2.5rem]"
-              >
-                Serein · 静露，一个面向皮肤困扰者的无焦虑观察与陪伴空间
-              </h2>
-            </div>
-
-            <div className="border-y border-chapter-02-accent/32">
-              {PROMISES.map((item, idx) => (
-                <div
-                  key={item.num}
-                  className={`grid grid-cols-1 gap-2.5 py-6 md:grid-cols-12 md:items-baseline md:gap-8 lg:py-8 ${
-                    idx > 0 ? "border-t border-chapter-02-accent/22" : ""
-                  }`}
-                >
-                  <div className="flex items-center gap-4 md:col-span-5">
-                    <span className="font-bodoni text-sm font-medium tracking-widest text-chapter-02-accent">
-                      {item.num}
-                    </span>
-                    <h3 className="font-editorial-zh text-base text-home-ink sm:text-lg">
-                      {item.title}
-                    </h3>
-                  </div>
-                  <p className="text-sm leading-relaxed text-home-muted md:col-span-7 sm:text-[15px]">
-                    {item.detail}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <RealityDataEditorialSpread isActive={activeChapter === 1} />
           </div>
 
           <div className="relative z-10 flex justify-center">
             <button
               type="button"
               onClick={() => scrollToPanel(2)}
-              className="group inline-flex min-h-10 items-center gap-2 rounded-full border border-chapter-02-accent/35 bg-white/70 px-5 py-2 text-xs font-medium tracking-[0.14em] text-home-ink shadow-soft backdrop-blur-md transition-all hover:border-chapter-02-accent hover:bg-white/92"
+              className="group inline-flex min-h-11 items-center gap-2.5 rounded-full bg-canvas-cream px-6 py-2.5 text-xs font-medium tracking-[0.14em] text-ink-black transition-opacity hover:opacity-80"
             >
+              <span>所以，我们做了 Serein</span>
               <span
                 aria-hidden="true"
-                className="size-1.5 rounded-full bg-chapter-02-accent"
-              />
-              <span>滑动进入 · 日常生活</span>
-              <span aria-hidden="true" className="text-home-muted">
+                className="text-sm leading-none transition-transform duration-300 group-hover:translate-y-0.5"
+              >
                 ↓
               </span>
             </button>
@@ -1257,18 +873,18 @@ export function HomeDeck({
           ref={(el) => {
             panelScrimRefs.current[1] = el;
           }}
-          className="panel-scrim"
+          className="panel-scrim-sand"
         />
       </section>
 
-      {/* ==================== PANELS 03-06: 4 FULL-SCREEN STICKY SHOWCASE CARDS ==================== */}
+      {/* ==================== PANELS 03-07: ALTERNATING CREAM/SAND BORDERLESS APPLE SPREADS ==================== */}
       {FEATURE_PANELS.map((card) => {
-        const theme = FEATURE_CHAPTER_THEMES[card.themeKey];
-        const isVisualLeft = card.align === "visual-left";
-        const isLast = card.panelIndex === 5;
-        const streamPath = isVisualLeft
-          ? "M 600 0 C 560 180, 1020 220, 990 420 C 960 580, 620 620, 600 700"
-          : "M 600 0 C 640 180, 180 220, 210 420 C 240 580, 580 620, 600 700";
+        const isLast = card.panelIndex === 6;
+        // 03 cream, 04 sand, 05 cream, 06 sand, 07 cream
+        const isSand = card.panelIndex % 2 === 1;
+        const sheetBg = isSand ? "bg-soft-sand" : "bg-canvas-cream";
+        const scrimClass = isSand ? "panel-scrim-sand" : "panel-scrim";
+        const cueBg = isSand ? "bg-canvas-cream" : "bg-soft-sand";
 
         return (
           <section
@@ -1278,7 +894,7 @@ export function HomeDeck({
               panelRefs.current[card.panelIndex] = el;
             }}
             aria-labelledby={`${card.id}-heading`}
-            className={`serein-panel serein-panel-sheet ${theme.panelBg} ${theme.panelTopBorder} ${card.zClass}`}
+            className={`serein-panel serein-panel-sheet ${sheetBg} ${card.zClass}`}
           >
             <div
               ref={(el) => {
@@ -1286,177 +902,34 @@ export function HomeDeck({
               }}
               className="relative flex h-full w-full flex-col justify-between px-6 pt-24 pb-6 lg:px-12 md:pt-28 md:pb-8"
             >
-              {/* Flowing subtle water stream */}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 1200 700"
-                preserveAspectRatio="none"
-                className="pointer-events-none absolute inset-0 h-full w-full"
-              >
-                <path
-                  d={streamPath}
-                  fill="none"
-                  stroke={theme.streamStroke}
-                  strokeOpacity="0.24"
-                  strokeWidth="1.1"
-                />
-                <path
-                  d={streamPath}
-                  fill="none"
-                  stroke={theme.streamStroke}
-                  strokeOpacity="0.54"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  className="water-stream-flow"
-                />
-              </svg>
-
-              {/* Editorial magazine left margin rail */}
-              <EditorialMarginRails
-                label={`CHAPTER ${card.chapterNum} · ${card.english}`}
-                dotClass={theme.dotClass}
-                lineClass={theme.lineClass}
-              />
-
-              {/* Outer-edge out-of-focus orchid petal peek */}
-              <Image
-                data-edge-petal=""
-                src="/textures/home/orchid-petal-blur.webp"
-                alt=""
-                aria-hidden="true"
-                width={220}
-                height={208}
-                className={`pointer-events-none absolute z-0 w-40 opacity-40 select-none sm:w-52 ${theme.edgePetalPos}`}
-              />
-
               <div
                 ref={(el) => {
                   panelPreheatRefs.current[card.panelIndex] = el;
                 }}
-                className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center will-change-transform xl:px-8"
+                className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center will-change-transform xl:px-6"
               >
-                <article className="group relative flex flex-col justify-center py-6 sm:py-10">
-                  <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
-                    <div
-                      data-chapter-visual=""
-                      className={`relative will-change-transform lg:col-span-6 lg:scale-110 ${
-                        isVisualLeft ? "lg:order-1" : "lg:order-2"
-                      }`}
-                    >
-                      <div
-                        className="h-full w-full will-change-transform"
-                        style={{
-                          transform:
-                            "translate3d(calc(var(--px, 0px) * 0.75), calc(var(--py, 0px) * 0.75), 0)",
-                        }}
-                      >
-                        {card.visual}
-                      </div>
-                    </div>
-
-                    <div
-                      data-chapter-copy=""
-                      className={`flex flex-col items-start will-change-transform lg:col-span-6 ${
-                        isVisualLeft ? "lg:order-2" : "lg:order-1"
-                      }`}
-                    >
-                      <div className="mb-4 flex items-center gap-2.5">
-                        <span
-                          aria-hidden="true"
-                          className={`size-2 rounded-full transition-transform duration-300 group-hover:scale-125 ${theme.dotClass}`}
-                        />
-                        <span
-                          className={`font-bodoni text-sm font-medium tracking-[0.2em] uppercase ${theme.eyebrowClass}`}
-                        >
-                          {card.chapterNum} / {card.english}
-                        </span>
-                        <span className="text-xs text-home-muted">
-                          · {card.title}
-                        </span>
-                      </div>
-
-                      <h2
-                        id={`${card.id}-heading`}
-                        className="font-editorial-zh mb-5 text-3xl text-home-ink sm:text-4xl lg:text-[2.6rem]"
-                      >
-                        {card.poeticLead}
-                      </h2>
-
-                      <p className="mb-7 max-w-lg text-sm leading-relaxed text-home-muted sm:text-base">
-                        {card.description}
-                      </p>
-
-                      <div
-                        aria-hidden="true"
-                        className={`mb-6 h-px w-full ${theme.lineClass}`}
-                      />
-
-                      <ul className="mb-7 flex flex-wrap gap-2">
-                        {card.tags.map((tag) => (
-                          <li
-                            key={tag}
-                            className={`rounded-full px-3.5 py-1 text-xs ${theme.tagClass}`}
-                          >
-                            {tag}
-                          </li>
-                        ))}
-                      </ul>
-
-                      <div className="flex flex-wrap items-center gap-4 pb-4">
-                        <GoopButton
-                          href={card.href}
-                          finish="oil"
-                          tone="ink"
-                          goopColor={theme.primaryGoopColor}
-                          dripSize={10.5}
-                          dripLength={40}
-                          gloss={0.15}
-                          puddles
-                        >
-                          <span>{card.actionLabel}</span>
-                          <span
-                            aria-hidden="true"
-                            className="transition-transform duration-300 group-hover:translate-x-1"
-                          >
-                            →
-                          </span>
-                        </GoopButton>
-
-                        {card.showProfileWizard ? (
-                          <GoopButton
-                            finish="oil"
-                            tone="mist"
-                            goopColor="var(--chapter-06-soft)"
-                            dripSize={10.5}
-                            dripLength={40}
-                            gloss={0.15}
-                            puddles
-                            onClick={openPreview}
-                          >
-                            开始皮肤档案
-                          </GoopButton>
-                        ) : null}
-
-                        {card.secondaryLink ? (
-                          <Link
-                            href={card.secondaryLink.href}
-                            className="inline-flex min-h-11 items-center px-3 text-sm text-home-muted underline decoration-home-hairline underline-offset-4 transition-colors hover:text-home-ink"
-                          >
-                            {card.secondaryLink.label}
-                          </Link>
-                        ) : null}
-                      </div>
-                    </div>
-                  </div>
-                </article>
+                {card.panelIndex === 2 ? <AboutEditorialSpread /> : null}
+                {card.panelIndex === 3 ? (
+                  <DailyEditorialSpread isActive={activeChapter === 3} />
+                ) : null}
+                {card.panelIndex === 4 ? <TrendsEditorialSpread /> : null}
+                {card.panelIndex === 5 ? (
+                  <CommunityEditorialSpread isActive={activeChapter === 5} />
+                ) : null}
+                {card.panelIndex === 6 ? (
+                  <SkinEditorialSpread
+                    isActive={activeChapter === 6}
+                    onOpenProfile={openPreview}
+                  />
+                ) : null}
               </div>
 
               {isLast ? (
                 <div className="relative z-10 mx-auto mt-4 flex w-full max-w-5xl flex-col items-center gap-4 xl:px-8">
-                  <footer className="flex w-full flex-col items-start justify-between gap-4 border-t border-chapter-06-accent/30 pt-4 md:flex-row md:items-center">
+                  <footer className="flex w-full flex-col items-start justify-between gap-4 border-t border-sandstone/70 pt-4 md:flex-row md:items-center">
                     <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
                       <SereinLogo compact />
-                      <p className="font-editorial-zh text-xs text-home-muted">
+                      <p className="font-editorial-zh text-xs text-warm-gray">
                         {slogan}
                       </p>
                     </div>
@@ -1466,7 +939,7 @@ export function HomeDeck({
                         e.preventDefault();
                         scrollToPanel(0);
                       }}
-                      className="inline-flex min-h-10 items-center text-xs text-home-muted transition-colors hover:text-home-ink"
+                      className="inline-flex min-h-10 items-center text-xs text-warm-gray transition-colors hover:text-ink-black"
                     >
                       {labels.top} ↑
                     </a>
@@ -1477,14 +950,13 @@ export function HomeDeck({
                   <button
                     type="button"
                     onClick={() => scrollToPanel(card.panelIndex + 1)}
-                    className={`group inline-flex min-h-10 items-center gap-2 rounded-full border px-5 py-2 text-xs font-medium tracking-[0.14em] shadow-soft backdrop-blur-md transition-all ${theme.nextPillClass}`}
+                    className={`group inline-flex min-h-10 items-center gap-2 rounded-full ${cueBg} px-5 py-2 text-xs font-medium tracking-[0.14em] text-ink-black transition-opacity hover:opacity-75`}
                   >
+                    <span>{card.nextLabel}</span>
                     <span
                       aria-hidden="true"
-                      className={`size-1.5 rounded-full ${theme.dotClass}`}
-                    />
-                    <span>{card.nextLabel}</span>
-                    <span aria-hidden="true" className="text-home-muted">
+                      className="transition-transform duration-300 group-hover:translate-y-0.5"
+                    >
                       ↓
                     </span>
                   </button>
@@ -1497,35 +969,15 @@ export function HomeDeck({
                 ref={(el) => {
                   panelScrimRefs.current[card.panelIndex] = el;
                 }}
-                className="panel-scrim"
+                className={scrimClass}
               />
             ) : null}
           </section>
         );
       })}
 
-      {/* Cross-boundary out-of-focus foreground petals bridging 01 Hero -> 02 About Serein (z-[25] > Panel 02 z-[20]) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[25] overflow-hidden"
-      >
-        <Image
-          ref={bridgePetalLeftRef}
-          src="/textures/home/orchid-petal-blur.webp"
-          alt=""
-          width={240}
-          height={226}
-          className="absolute bottom-0 left-[12%] w-44 opacity-0 select-none sm:w-56"
-        />
-        <Image
-          ref={bridgePetalRightRef}
-          src="/textures/home/orchid-petal-blur.webp"
-          alt=""
-          width={220}
-          height={208}
-          className="absolute right-[14%] bottom-0 w-36 opacity-0 select-none sm:w-48"
-        />
-      </div>
+      {/* Choreographed cross-boundary orchid petal bridges across all 6 seams (01->07) */}
+      <SereinPetalBridges />
 
       {/* Interactive right-side 6-chapter dot rail */}
       <nav
@@ -1536,7 +988,7 @@ export function HomeDeck({
           aria-hidden="true"
           className="font-bodoni mb-1 text-[10px] tracking-[0.22em] text-home-muted/75"
         >
-          {CHAPTER_RAIL_ITEMS[activeChapter]?.num ?? "01"} / 06
+          {CHAPTER_RAIL_ITEMS[activeChapter]?.num ?? "01"} / 07
         </span>
 
         <div className="relative flex flex-col items-center gap-2.5 py-1">

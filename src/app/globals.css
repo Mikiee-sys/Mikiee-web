@@ -57,21 +57,39 @@
   --color-home-mist-shadow: #8fa7be;
   --color-home-hairline: rgba(27, 36, 50, 0.14);
 
-  /* 6 章节画册底色与专属点缀色（Serein 6-Chapter Color System） */
-  --color-chapter-01: #f8f6f1;
-  --color-chapter-02: #f2ece4;
+  /* Symbolic.ai 编辑部报纸画册语义变量（大画布 #fdfcf5 + 纯黑墨 + 暖卡其投影） */
+  --color-canvas-cream: #fdfcf5;
+  --color-paper-white: #ffffff;
+  --color-ink-black: #000000;
+  --color-charcoal: #4c4c4a;
+  --color-slate-black: #333231;
+  --color-warm-gray: #7f7e7b;
+  --color-mid-stone: #656562;
+  --color-soft-sand: #f5f3e9;
+  --color-starlight: #f0e4d3;
+  --color-khaki-shadow: #edeadd;
+  --color-sandstone: #e5e2d0;
+  --color-editorial-teal: #10756a;
+  --color-editorial-violet: #6938ef;
+  --color-editorial-stamp: rgba(182, 92, 74, 0.62);
+  --font-editorial-mono: "Geist Mono", "IBM Plex Mono", ui-monospace,
+    SFMono-Regular, Menlo, monospace;
+
+  /* 6 章节画册底色与专属点缀色（统一奶油白大画布 + 保留原有按钮配色） */
+  --color-chapter-01: #fdfcf5;
+  --color-chapter-02: #fdfcf5;
   --color-chapter-02-accent: #c89878;
-  --color-chapter-02-soft: #ece0d3;
-  --color-chapter-03: #edf2ec;
+  --color-chapter-02-soft: #f5f3e9;
+  --color-chapter-03: #fdfcf5;
   --color-chapter-03-accent: #8fa691;
-  --color-chapter-03-soft: #dfe8de;
-  --color-chapter-04: #ebf0f5;
+  --color-chapter-03-soft: #f5f3e9;
+  --color-chapter-04: #fdfcf5;
   --color-chapter-04-accent: #7290ac;
   --color-chapter-04-soft: #dce6f0;
-  --color-chapter-05: #f5ece6;
+  --color-chapter-05: #fdfcf5;
   --color-chapter-05-accent: #c49374;
-  --color-chapter-05-soft: #ecddd3;
-  --color-chapter-06: #e5ebf1;
+  --color-chapter-05-soft: #f5f3e9;
+  --color-chapter-06: #fdfcf5;
   --color-chapter-06-accent: #c89878;
   --color-chapter-06-soft: #efe3d8;
   --font-display-editorial: "Huiwen-mincho", "Noto Serif SC", var(--font-app-serif),
@@ -85,19 +103,36 @@
 }
 
 :root {
-  /* Serein · 静露 品牌核心色板 */
-  --bg-linen: #f8f6f1;
+  /* Symbolic.ai 奶油纸画布与暖卡其投影变量 */
+  --canvas-cream: #fdfcf5;
+  --paper-white: #ffffff;
+  --ink-black: #000000;
+  --charcoal: #4c4c4a;
+  --warm-gray: #7f7e7b;
+  --soft-sand: #f5f3e9;
+  --surface-starlight: #f0e4d3;
+  --khaki-shadow: #edeadd;
+  --sandstone: #e5e2d0;
+  --editorial-teal: #10756a;
+  --editorial-violet: #6938ef;
+  --editorial-stamp: rgba(182, 92, 74, 0.62);
+  --shadow-paper-sm: 0 2px 6px rgba(213, 208, 184, 0.42);
+  --shadow-paper-md: 0 8px 24px rgba(213, 208, 184, 0.34);
+  --shadow-paper-ring: 0 0 0 1px rgba(213, 208, 184, 0.55);
+
+  /* Serein · 静露 品牌核心色板（保留按钮原色） */
+  --bg-linen: #fdfcf5;
   --ink-primary: #1b2432;
   --ink-secondary: #3e4a59;
   --mist-blue: #8fa7be;
   --apricot: #d4ae92;
   --sage: #b9c6b8;
-  --chapter-01: #f8f6f1;
-  --chapter-02: #f2ece4;
-  --chapter-03: #edf2ec;
-  --chapter-04: #ebf0f5;
-  --chapter-05: #f5ece6;
-  --chapter-06: #e5ebf1;
+  --chapter-01: #fdfcf5;
+  --chapter-02: #fdfcf5;
+  --chapter-03: #fdfcf5;
+  --chapter-04: #fdfcf5;
+  --chapter-05: #fdfcf5;
+  --chapter-06: #fdfcf5;
   --chapter-02-accent: #c89878;
   --chapter-03-accent: #8fa691;
   --chapter-04-accent: #7290ac;
@@ -663,7 +698,6 @@ button:focus-visible {
 
 .serein-panel-sheet {
   clip-path: inset(0 2% 0 2% round 36px 36px 0 0);
-  box-shadow: 0 -24px 60px rgba(27, 36, 50, 0.08);
   will-change: clip-path;
 }
 
@@ -677,9 +711,33 @@ button:focus-visible {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: rgba(248, 246, 241, 0.42);
+  background: rgba(253, 252, 245, 0.52);
   opacity: 0;
   z-index: 45;
+}
+
+.panel-scrim-sand {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(245, 243, 233, 0.56);
+  opacity: 0;
+  z-index: 45;
+}
+
+.paper-clip-card {
+  background-color: var(--paper-white);
+  border: 1px solid rgba(213, 208, 184, 0.55);
+  box-shadow: var(--shadow-paper-sm);
+  transition: box-shadow 360ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.paper-clip-card:hover {
+  box-shadow: var(--shadow-paper-md);
+}
+
+.font-editorial-mono {
+  font-family: var(--font-editorial-mono);
 }
 
 @media (prefers-reduced-motion: no-preference) {

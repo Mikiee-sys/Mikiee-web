@@ -33,24 +33,21 @@ interface WaveTheme {
 function getWaveThemeForPath(pathname: string): WaveTheme {
   const clean = pathname.split(/[?#]/)[0] || "/";
   if (clean === "/") {
-    return { fill: "var(--chapter-01)", isDark: false };
+    return { fill: "var(--canvas-cream)", isDark: false };
   }
-  if (clean.startsWith("/daily-log")) {
-    return { fill: "var(--ink-primary)", isDark: true };
+  if (clean.startsWith("/daily-log") || clean.startsWith("/skin") || clean.startsWith("/first-record")) {
+    return { fill: "var(--khaki-shadow)", isDark: false };
   }
   if (clean.startsWith("/daily") || clean.startsWith("/checkin")) {
-    return { fill: "var(--chapter-03)", isDark: false };
+    return { fill: "var(--soft-sand)", isDark: false };
   }
   if (clean.startsWith("/trends")) {
-    return { fill: "var(--chapter-04)", isDark: false };
+    return { fill: "var(--khaki-shadow)", isDark: false };
   }
   if (clean.startsWith("/community")) {
-    return { fill: "var(--chapter-05)", isDark: false };
+    return { fill: "var(--soft-sand)", isDark: false };
   }
-  if (clean.startsWith("/skin") || clean.startsWith("/first-record")) {
-    return { fill: "var(--ink-primary)", isDark: true };
-  }
-  return { fill: "var(--chapter-01)", isDark: false };
+  return { fill: "var(--soft-sand)", isDark: false };
 }
 
 const PATH_BOTTOM_HIDDEN = "M 0 100 V 100 Q 50 100 100 100 V 100 Z";
