@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { slogan } from "../content/original";
 import { labels } from "../content/ui";
+import { PrivacyBoundaryButton } from "./privacy-boundary-button";
 
 export type NavSection = "home" | "skin" | "daily" | "community";
 
@@ -87,11 +88,14 @@ export function SiteFooter({ rightAction }: { rightAction?: ReactNode }) {
           </span>
           <p className="font-serif text-sm text-muted">{slogan}</p>
         </div>
-        {rightAction ?? (
-          <a href="#top" className="inline-flex min-h-11 items-center text-sm text-muted hover:text-primary">
-            {labels.top} ↑
-          </a>
-        )}
+        <div className="flex flex-wrap items-center gap-5">
+          <PrivacyBoundaryButton />
+          {rightAction ?? (
+            <a href="#top" className="inline-flex min-h-11 items-center text-sm text-muted hover:text-primary">
+              {labels.top} ↑
+            </a>
+          )}
+        </div>
       </div>
     </footer>
   );

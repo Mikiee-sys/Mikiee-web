@@ -23,14 +23,19 @@ import {
   type WizardAnswers,
 } from "../lib/profile-wizard";
 import { places } from "@/shared/content/places";
-import { primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
+import {
+  ghostButtonClass,
+  primaryButtonClass,
+  quietLinkClass,
+  trackOpticalGlare,
+} from "@/shared/content/ui";
 
 export type WizardPhase = "intro" | "steps" | "done";
 
 const optionClass =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-line bg-paper px-3 py-2 text-left text-base leading-snug text-ink hover:border-purple";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-black/[0.08] bg-surface px-4 py-2 text-left text-[0.9375rem] font-medium leading-snug text-ink shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-black/[0.03] active:scale-[0.97]";
 const optionSelectedClass =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-purple bg-chip px-3 py-2 text-left text-base font-bold leading-snug text-purple";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-primary/25 bg-mist px-4 py-2 text-left text-[0.9375rem] font-medium leading-snug text-primary ring-1 ring-primary/15 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.97]";
 
 function keepFocusInside(event: KeyboardEvent<HTMLDialogElement>) {
   if (event.key !== "Tab") return;
@@ -84,7 +89,22 @@ function QuestionBlock({
               className={selected ? optionSelectedClass : optionClass}
               onClick={() => onToggle(option.id)}
             >
-              {option.label}
+              {selected ? (
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="size-4 shrink-0"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              ) : null}
+              <span>{option.label}</span>
             </button>
           );
         })}
@@ -99,7 +119,7 @@ function QuestionBlock({
             onChange={(event) => onText(event.target.value)}
             rows={3}
             placeholder={wizardCopy.otherPlaceholder}
-            className="mt-1 w-full rounded-md border border-line bg-cream px-3 py-2 text-base leading-relaxed text-ink"
+            className="mt-1 w-full rounded-xl border border-black/[0.08] bg-black/[0.02] px-3.5 py-2.5 text-[0.9375rem] leading-relaxed text-ink transition-colors duration-200 focus:border-primary/40 focus:bg-surface"
           />
         </label>
       ) : null}
@@ -178,7 +198,7 @@ export function ProfileWizardDialog({
           id={titleId}
           ref={headingRef}
           tabIndex={-1}
-          className="text-[clamp(1.5rem,3vw,1.875rem)] font-bold leading-snug outline-none"
+          className="font-sans text-[clamp(1.375rem,3vw,1.75rem)] font-semibold leading-snug tracking-[-0.02em] outline-none"
         >
           {wizardCopy.title}
         </h2>
@@ -190,21 +210,28 @@ export function ProfileWizardDialog({
           {wizardSteps.map((item, index) => (
             <li
               key={item.id}
-              className="flex items-center gap-3 rounded-2xl bg-chip px-3 py-3"
+              className="flex items-center gap-3 rounded-2xl bg-black/[0.03] px-3.5 py-3"
             >
               <span
                 aria-hidden="true"
-                className="grid size-10 shrink-0 place-items-center rounded-full bg-yellow text-base font-bold text-purple"
+                className="grid size-8 shrink-0 place-items-center rounded-full bg-surface text-sm font-medium tabular-nums text-primary shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.04]"
               >
                 {index + 1}
               </span>
-              <span className="min-w-0 flex-1 font-semibold leading-snug">
+              <span className="min-w-0 flex-1 text-[0.9375rem] font-medium leading-snug text-ink">
                 {item.title}
               </span>
             </li>
           ))}
         </ol>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <div className="mt-6 flex flex-col gap-3 border-t border-black/[0.06] pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <button
+            type="button"
+            className={ghostButtonClass}
+            onClick={closeDialog}
+          >
+            {wizardCopy.close}
+          </button>
           <button
             ref={startRef}
             type="button"
@@ -215,13 +242,6 @@ export function ProfileWizardDialog({
             }}
           >
             {wizardCopy.start}
-          </button>
-          <button
-            type="button"
-            className={quietLinkClass}
-            onClick={closeDialog}
-          >
-            {wizardCopy.close}
           </button>
         </div>
       </>
@@ -236,7 +256,7 @@ export function ProfileWizardDialog({
           id={titleId}
           ref={headingRef}
           tabIndex={-1}
-          className="text-[clamp(1.5rem,3vw,1.875rem)] font-bold leading-snug outline-none"
+          className="font-sans text-[clamp(1.375rem,3vw,1.75rem)] font-semibold leading-snug tracking-[-0.02em] outline-none"
         >
           {wizardCopy.doneTitle}
         </h2>
@@ -278,7 +298,7 @@ export function ProfileWizardDialog({
             className={primaryButtonClass}
             onClick={(event) => {
               event.preventDefault();
-              dialogRef.current?.close();
+              closeDialog();
               router.push("/first-record");
             }}
           >
@@ -291,7 +311,7 @@ export function ProfileWizardDialog({
               className={quietLinkClass}
               onClick={(event) => {
                 event.preventDefault();
-                dialogRef.current?.close();
+                closeDialog();
                 router.push(place.href);
               }}
             >
@@ -317,14 +337,36 @@ export function ProfileWizardDialog({
   } else if (step) {
     body = (
       <>
-        <p className="text-base font-bold text-purple">
-          {wizardCopy.stepProgress(stepIndex + 1, totalSteps)}
-        </p>
+        <div className="flex items-center justify-between gap-3">
+          <span className="inline-flex items-center rounded-full bg-mist px-3 py-1 text-xs font-medium tabular-nums text-primary">
+            {wizardCopy.stepProgress(stepIndex + 1, totalSteps)}
+          </span>
+          <button
+            type="button"
+            aria-label={wizardCopy.close}
+            onPointerMove={trackOpticalGlare}
+            className="optical-glass-orb inline-flex size-9 cursor-pointer items-center justify-center text-ink-muted hover:text-ink"
+            onClick={closeDialog}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="size-4"
+            >
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
         <h2
           id={titleId}
           ref={headingRef}
           tabIndex={-1}
-          className="mt-2 text-[clamp(1.5rem,3vw,1.875rem)] font-bold leading-snug outline-none"
+          className="mt-3 font-sans text-[clamp(1.375rem,3vw,1.75rem)] font-semibold leading-snug tracking-[-0.02em] outline-none"
         >
           {step.title}
         </h2>
@@ -361,20 +403,37 @@ export function ProfileWizardDialog({
         {step.closing ? (
           <p className="mt-6 leading-relaxed">{step.closing}</p>
         ) : null}
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <button
-            type="button"
-            className={quietLinkClass}
-            onClick={() => {
-              if (stepIndex === 0) {
-                setPhase("intro");
-                return;
-              }
-              setStepIndex((value) => value - 1);
-            }}
-          >
-            {wizardCopy.back}
-          </button>
+        <div className="mt-6 flex flex-col gap-3 border-t border-black/[0.06] pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className={`${ghostButtonClass} group`}
+              onClick={() => {
+                if (stepIndex === 0) {
+                  setPhase("intro");
+                  return;
+                }
+                setStepIndex((value) => value - 1);
+              }}
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="size-4 transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:-translate-x-0.5"
+              >
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+              <span>{wizardCopy.back}</span>
+            </button>
+            <button type="button" className={ghostButtonClass} onClick={closeDialog}>
+              {wizardCopy.close}
+            </button>
+          </div>
           <button
             type="button"
             className={primaryButtonClass}
@@ -388,9 +447,6 @@ export function ProfileWizardDialog({
             }}
           >
             {stepIndex >= totalSteps - 1 ? wizardCopy.finish : wizardCopy.next}
-          </button>
-          <button type="button" className={quietLinkClass} onClick={closeDialog}>
-            {wizardCopy.close}
           </button>
         </div>
       </>
@@ -411,8 +467,22 @@ export function ProfileWizardDialog({
       }}
       onKeyDown={(event) => keepFocusInside(event)}
     >
-      <div aria-hidden="true" className="h-1 bg-yellow" />
-      <div className="px-5 py-6 sm:px-7 sm:py-7">{body}</div>
+      <div aria-hidden="true" className="h-1 w-full bg-black/[0.04]">
+        <div
+          className="h-full bg-primary transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
+          style={{
+            width:
+              phase === "intro"
+                ? "12%"
+                : phase === "done"
+                  ? "100%"
+                  : `${Math.round(((stepIndex + 1) / totalSteps) * 100)}%`,
+          }}
+        />
+      </div>
+      <div key={`${phase}-${stepIndex}`} className="apple-enter px-5 py-6 sm:px-7 sm:py-7">
+        {body}
+      </div>
     </dialog>
   );
 }

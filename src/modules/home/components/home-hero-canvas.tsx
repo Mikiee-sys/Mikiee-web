@@ -23,19 +23,8 @@ export function HomeHeroCanvas({ sceneRef }: HomeHeroCanvasProps) {
     ).matches;
 
     let scene: HomeHeroScene | null = null;
-    try {
-      scene = new HomeHeroScene(canvas, {
-        onReady: () => {
-          setReady(true);
-          if (prefersReduced) {
-            scene?.setPlaying(false);
-          }
-        },
-      });
-      if (sceneRef) sceneRef.current = scene;
-    } catch {
-      return;
-    }
+    let cancelled = false;
+    let idleTimer: number | null = null;
 
     const handleResize = () => scene?.resize();
     const handlePointerMove = (event: PointerEvent) => {
@@ -47,11 +36,34 @@ export function HomeHeroCanvas({ sceneRef }: HomeHeroCanvasProps) {
       scene?.setPaused(document.hidden);
     };
 
-    window.addEventListener("resize", handleResize);
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
-    document.addEventListener("visibilitychange", handleVisibility);
+    const boot = () => {
+      if (cancelled) return;
+      try {
+        scene = new HomeHeroScene(canvas, {
+          onReady: () => {
+            if (cancelled) return;
+            setReady(true);
+            if (prefersReduced) {
+              scene?.setPlaying(false);
+            }
+          },
+        });
+        if (sceneRef) sceneRef.current = scene;
+      } catch {
+        return;
+      }
+
+      window.addEventListener("resize", handleResize);
+      window.addEventListener("pointermove", handlePointerMove, { passive: true });
+      document.addEventListener("visibilitychange", handleVisibility);
+    };
+
+    // Defer WebGL shader compilation briefly so hero typography paints first.
+    idleTimer = window.setTimeout(boot, 80);
 
     return () => {
+      cancelled = true;
+      if (idleTimer !== null) window.clearTimeout(idleTimer);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("pointermove", handlePointerMove);
       document.removeEventListener("visibilitychange", handleVisibility);

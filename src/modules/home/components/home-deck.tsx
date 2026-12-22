@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -19,9 +20,13 @@ import {
 } from "./editorial-spreads";
 import { GoopButton } from "./goop-button";
 import { HeroBotanicalBackdrop } from "./hero-botanical-backdrop";
-import { HomeHeroCanvas } from "./home-hero-canvas";
 import { SereinLogo } from "./serein-logo";
 import { SereinPetalBridges } from "./serein-petal-bridges";
+
+const HomeHeroCanvas = dynamic(
+  () => import("./home-hero-canvas").then((m) => m.HomeHeroCanvas),
+  { ssr: false },
+);
 
 const CHAPTER_RAIL_ITEMS = [
   { num: "01", label: "序章", dotClass: "bg-home-azure" },

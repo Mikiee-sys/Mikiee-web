@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCheckinSession } from "@/modules/daily";
 import { primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
+import { compressAndStripPhoto } from "@/shared/lib/local-photo";
 import { useCommunitySession } from "./community-session";
 import type { CommunityDrawerTab } from "./community-floating-dock";
 import {
@@ -13,11 +14,23 @@ import {
   WRITING_PROMPTS,
   buildLatestCheckinSnapshot,
   formatCheckinInlineSummary,
+  type CommunityPostMedia,
   type CommunityTopic,
   type IdentityMode,
   type PostNature,
   type SkinContextTag,
 } from "../lib/community";
+
+const MAX_POST_PHOTOS = 4;
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ""));
+    reader.onerror = () => reject(new Error("read_failed"));
+    reader.readAsDataURL(blob);
+  });
+}
 
 const chipClass =
   "inline-flex min-h-10 cursor-pointer items-center rounded-md border border-line bg-paper px-3 py-1.5 text-left text-sm leading-snug text-ink hover:border-purple";
@@ -57,6 +70,7 @@ export function CommunityDrawer({
   onPublished,
 }: CommunityDrawerProps) {
   const {
+    cloudConfigured,
     topicFilter,
     comfortOnly,
     followedAuthorIds,
@@ -78,12 +92,17 @@ export function CommunityDrawer({
   const [bodyText, setBodyText] = useState("");
   const [selectedTags, setSelectedTags] = useState<SkinContextTag[]>([]);
   const [attachCheckin, setAttachCheckin] = useState(false);
+  const [inviteCode, setInviteCode] = useState("");
+  const [draftMedia, setDraftMedia] = useState<CommunityPostMedia[]>([]);
+  const [uploadingPhotos, setUploadingPhotos] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const [formErrors, setFormErrors] = useState<string[]>([]);
 
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const nickInputId = useId();
   const titleInputId = useId();
   const bodyInputId = useId();
+  const inviteInputId = useId();
 
   const checkinSnapshot = useMemo(
     () => buildLatestCheckinSnapshot(records),
@@ -141,7 +160,40 @@ export function CommunityDrawer({
     setFormErrors([]);
   }
 
-  function handlePublish() {
+  async function handleSelectPhotos(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    const remaining = MAX_POST_PHOTOS - draftMedia.length;
+    if (remaining <= 0) {
+      setFormErrors([`每篇分享最多上传 ${MAX_POST_PHOTOS} 张照片。`]);
+      return;
+    }
+    setUploadingPhotos(true);
+    setFormErrors([]);
+    try {
+      const picks = [...files].slice(0, remaining);
+      const nextItems: CommunityPostMedia[] = [];
+      for (let i = 0; i < picks.length; i += 1) {
+        const processed = await compressAndStripPhoto(picks[i], {
+          maxDimension: 1280,
+          quality: 0.78,
+        });
+        const dataUrl = await blobToDataUrl(processed.blob);
+        nextItems.push({
+          id: `media-${Date.now()}-${i}`,
+          alt: `分享附图 ${draftMedia.length + i + 1}`,
+          previewUrl: dataUrl,
+          blurredByDefault: true,
+        });
+      }
+      setDraftMedia((prev) => [...prev, ...nextItems].slice(0, MAX_POST_PHOTOS));
+    } catch {
+      setFormErrors(["照片处理失败，请换一张图片重试。"]);
+    } finally {
+      setUploadingPhotos(false);
+    }
+  }
+
+  async function handlePublish() {
     const nextErrors: string[] = [];
     if (!title.trim()) {
       nextErrors.push("请填写一个简短的标题，方便同路人了解你的阶段。");
@@ -154,41 +206,100 @@ export function CommunityDrawer({
         "选择了使用社区昵称时，请填写一个临时昵称，或改选匿名参与。",
       );
     }
+    if (cloudConfigured && !inviteCode.trim()) {
+      nextErrors.push("当前为内测云端社区，请填写内测邀请码后再提交审核。");
+    }
     if (nextErrors.length > 0) {
       setFormErrors(nextErrors);
       return;
     }
 
-    addPost({
-      identityMode,
-      nickname,
-      topic,
-      nature,
-      title,
-      bodyText,
-      contextTags: selectedTags,
-      checkinSummary:
-        attachCheckin && latestCheckinSummary
-          ? latestCheckinSummary
-          : undefined,
-    });
+    const bodyParagraphs = bodyText
+      .split(/\n{2,}|\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const checkinSummary =
+      attachCheckin && latestCheckinSummary ? latestCheckinSummary : undefined;
 
-    if (topicFilter !== "all" && topicFilter !== topic) {
-      setTopicFilter("all");
-    }
-    if (comfortOnly && topic === "gentle_progress") {
-      setComfortOnly(false);
-    }
+    setPublishing(true);
+    try {
+      const response = await fetch("/api/community/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          identityMode,
+          nickname,
+          topic,
+          nature,
+          title: title.trim(),
+          bodyParagraphs: bodyParagraphs.length > 0 ? bodyParagraphs : [bodyText.trim()],
+          contextTags: selectedTags,
+          checkinSummary,
+          media: draftMedia,
+          inviteCode: inviteCode.trim(),
+        }),
+      });
+      const result = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        mode?: "cloudbase" | "local";
+        status?: "pending" | "session";
+        error?: string;
+      } | null;
 
-    setTitle("");
-    setBodyText("");
-    setSelectedTags([]);
-    setAttachCheckin(false);
-    setFormErrors([]);
-    onClose();
-    onPublished(
-      "你的经历已出现在下方列表中（仅保存在本次访问内存里，刷新或关闭页面即消失）。",
-    );
+      if (!response.ok || !result?.ok) {
+        setFormErrors([result?.error ?? "提交暂时未成功，请稍后再试。"]);
+        return;
+      }
+
+      if (result.mode === "cloudbase") {
+        setTitle("");
+        setBodyText("");
+        setSelectedTags([]);
+        setAttachCheckin(false);
+        setDraftMedia([]);
+        setInviteCode("");
+        setFormErrors([]);
+        onClose();
+        onPublished(
+          "已提交内测审核，审核通过后会出现在社区公开列表中。",
+        );
+        return;
+      }
+
+      addPost({
+        identityMode,
+        nickname,
+        topic,
+        nature,
+        title,
+        bodyText,
+        contextTags: selectedTags,
+        checkinSummary,
+        media: draftMedia,
+      });
+
+      if (topicFilter !== "all" && topicFilter !== topic) {
+        setTopicFilter("all");
+      }
+      if (comfortOnly && topic === "gentle_progress") {
+        setComfortOnly(false);
+      }
+
+      setTitle("");
+      setBodyText("");
+      setSelectedTags([]);
+      setAttachCheckin(false);
+      setDraftMedia([]);
+      setFormErrors([]);
+      onClose();
+      onPublished(
+        "你的经历已出现在下方列表中（仅保存在本次访问内存里，刷新或关闭页面即消失）。",
+      );
+    } catch {
+      setFormErrors(["网络暂时不太稳定，请稍后再试。"]);
+    } finally {
+      setPublishing(false);
+    }
   }
 
   function handleSelectAuthor(authorId: string) {
@@ -482,6 +593,92 @@ export function CommunityDrawer({
                   )}
                 </div>
 
+                <div className="rounded-md border border-line bg-cream p-3.5">
+                  <p className="text-sm font-bold text-purple">
+                    附图（可选，最多 {MAX_POST_PHOTOS} 张，自动压缩并剥离 EXIF）
+                  </p>
+                  <label className="mt-2 inline-flex min-h-10 cursor-pointer items-center rounded-md border border-line bg-paper px-3 text-sm font-semibold text-ink hover:border-purple">
+                    {uploadingPhotos ? "正在压缩处理…" : "选择图片（默认毛玻璃保护）"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      disabled={uploadingPhotos || draftMedia.length >= MAX_POST_PHOTOS}
+                      className="sr-only"
+                      onChange={(event) => {
+                        void handleSelectPhotos(event.target.files);
+                        event.target.value = "";
+                      }}
+                    />
+                  </label>
+                  {draftMedia.length > 0 ? (
+                    <ul className="mt-3 grid grid-cols-2 gap-2.5 p-0 list-none">
+                      {draftMedia.map((item) => (
+                        <li
+                          key={item.id}
+                          className="overflow-hidden rounded-lg border border-line bg-paper p-1.5"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={item.previewUrl}
+                            alt={item.alt}
+                            className={`h-24 w-full rounded object-cover ${
+                              item.blurredByDefault ? "blur-sm" : ""
+                            }`}
+                          />
+                          <div className="mt-1.5 flex items-center justify-between gap-1 text-xs">
+                            <label className="inline-flex cursor-pointer items-center gap-1 text-ink">
+                              <input
+                                type="checkbox"
+                                checked={item.blurredByDefault}
+                                onChange={(e) => {
+                                  const checked = e.target.checked;
+                                  setDraftMedia((prev) =>
+                                    prev.map((m) =>
+                                      m.id === item.id
+                                        ? { ...m, blurredByDefault: checked }
+                                        : m,
+                                    ),
+                                  );
+                                }}
+                              />
+                              毛玻璃
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDraftMedia((prev) =>
+                                  prev.filter((m) => m.id !== item.id),
+                                )
+                              }
+                              className="cursor-pointer font-semibold text-purple underline"
+                            >
+                              移除
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+
+                <div className="rounded-md border border-line bg-cream p-3.5">
+                  <label
+                    htmlFor={inviteInputId}
+                    className="block text-sm font-bold text-purple"
+                  >
+                    内测邀请码{cloudConfigured ? "（必填）" : "（接入云端后启用）"}
+                  </label>
+                  <input
+                    id={inviteInputId}
+                    type="text"
+                    value={inviteCode}
+                    onChange={(event) => setInviteCode(event.target.value)}
+                    placeholder="填写内测邀请码以提交云端审核"
+                    className="mt-2 min-h-10 w-full rounded-md border border-line bg-paper px-3 text-sm text-ink"
+                  />
+                </div>
+
                 {formErrors.length > 0 ? (
                   <div
                     role="alert"
@@ -501,10 +698,15 @@ export function CommunityDrawer({
                 <div className="flex flex-col gap-2.5 pt-1">
                   <button
                     type="button"
-                    onClick={handlePublish}
-                    className={`${primaryButtonClass} w-full`}
+                    disabled={publishing || uploadingPhotos}
+                    onClick={() => void handlePublish()}
+                    className={`${primaryButtonClass} w-full disabled:opacity-60`}
                   >
-                    发布到本次访问社区
+                    {publishing
+                      ? "提交中…"
+                      : cloudConfigured
+                        ? "提交内测审核"
+                        : "发布到本次访问社区"}
                   </button>
                   <button
                     type="button"

@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { mission, slogan } from "@/shared/content/original";
 import { CheckinSessionProvider } from "@/modules/daily";
 import { CommunitySessionProvider } from "@/modules/community";
+import { BetaFeedbackProvider } from "@/modules/feedback";
 import {
   DailySkinLogProvider,
   PreviewProvider,
@@ -71,9 +72,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <CheckinSessionProvider>
               <CommunitySessionProvider>
                 <PreviewProvider>
-                  <LiquidPageTransitionProvider>
-                    {children}
-                  </LiquidPageTransitionProvider>
+                  <BetaFeedbackProvider>
+                    <LiquidPageTransitionProvider>
+                      {children}
+                    </LiquidPageTransitionProvider>
+                  </BetaFeedbackProvider>
                 </PreviewProvider>
               </CommunitySessionProvider>
             </CheckinSessionProvider>

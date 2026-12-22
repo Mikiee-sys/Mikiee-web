@@ -17,11 +17,12 @@ import {
 import { AreaLesionList, FaceAreaGrid } from "./area-lesion-controls";
 import { useRecordDraft, type LocalPhoto } from "./record-draft";
 import { SkinBackButton } from "../../shared/skin-back-button";
+import { BetaFeedbackButton } from "@/modules/feedback";
 import { OpticalBackLink } from "@/shared/components/optical-back-link";
 import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 
 const lossNote =
-  "刷新或关闭页面后，这次输入可能会丢失。这里没有保存成正式档案。";
+  "你的记录仅保存在本机浏览器中，刷新或关闭页面后仍会保留，不会上传服务器。清理浏览器数据前可到「皮肤管理」导出备份。";
 
 function PhotoPreview({
   photos,
@@ -105,6 +106,7 @@ export function FirstRecord() {
             >
               社区分享
             </Link>
+            <BetaFeedbackButton />
           </nav>
         </div>
       </header>

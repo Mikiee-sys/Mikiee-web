@@ -113,8 +113,8 @@ const PROMISES = [
   },
   {
     num: "03",
-    title: "仅存本次访问，隐私归你",
-    detail: "无需注册、不上传云端，照片仅在本地浏览器预览，刷新即可清空。",
+    title: "仅留本机浏览器，隐私归你",
+    detail: "无需注册、不上传云端，记录保存在本机浏览器中，可随时导出或清除。",
   },
 ] as const;
 
@@ -610,7 +610,7 @@ export function SkinEditorialSpread({
           你的皮肤，值得被温柔记录。
         </h2>
         <p className="mx-auto max-w-md text-[17px] leading-[1.52] text-charcoal">
-          无需注册，所有记录仅保留在本次访问。
+          无需注册，所有记录仅保存在本机浏览器中。
         </p>
       </div>
 

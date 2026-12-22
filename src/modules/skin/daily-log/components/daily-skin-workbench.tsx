@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import { LiquidSegmentedTrack } from "@/shared/components/liquid-pagination";
+import { BetaFeedbackButton } from "@/modules/feedback";
 import { OpticalBackLink } from "@/shared/components/optical-back-link";
 import { labels, primaryButtonClass, quietLinkClass, trackOpticalGlare } from "@/shared/content/ui";
 import {
@@ -188,6 +189,15 @@ function TimelineEntryCard({
   );
 }
 
+function subscribeNoop() {
+  return () => {};
+}
+
+function readClientTodayIso(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
 export function DailySkinWorkbench() {
   const { draft: firstRecordDraft } = useRecordDraft();
   const {
@@ -200,7 +210,16 @@ export function DailySkinWorkbench() {
     deleteTimeEntry,
   } = useDailySkinLog();
 
-  const [selectedDate, setSelectedDate] = useState(DEFAULT_TODAY_ISO);
+  const todayIso = useSyncExternalStore(
+    subscribeNoop,
+    readClientTodayIso,
+    () => DEFAULT_TODAY_ISO,
+  );
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const selectedDate = pickedDate ?? todayIso;
+  const setSelectedDate = (updater: (prev: string) => string) => {
+    setPickedDate((prev) => updater(prev ?? todayIso));
+  };
   const [selectedAreaId, setSelectedAreaId] = useState<AreaId>("chin");
   const [carryNotice, setCarryNotice] = useState<string | null>(null);
 
@@ -225,7 +244,7 @@ export function DailySkinWorkbench() {
     );
     if (!source) {
       setCarryNotice(
-        "本次访问还没有更早的区域记录或首次基线，先直接点选下方各区域记录即可。",
+        "本机还没有更早的区域记录或首次基线，先直接点选下方各区域记录即可。",
       );
       return;
     }
@@ -311,6 +330,7 @@ export function DailySkinWorkbench() {
             >
               社区分享
             </Link>
+            <BetaFeedbackButton />
           </nav>
         </div>
       </header>
@@ -334,7 +354,7 @@ export function DailySkinWorkbench() {
             <SkinBackButton label="← 返回上一页" fallbackHref="/skin" />
           </div>
           <p className="mt-3 rounded-md border border-line bg-chip px-4 py-3 text-sm font-bold leading-relaxed text-ink sm:text-base">
-            仅保存在本次访问内存中，不上传服务器；所有项均可跳过，未填与不确定绝不当作 0。
+            仅保存在本机浏览器中，不上传服务器；所有项均可跳过，未填与不确定绝不当作 0。
           </p>
 
           {/* Date switcher bar */}
@@ -355,7 +375,7 @@ export function DailySkinWorkbench() {
                 className="inline-flex min-h-9 items-center rounded-full bg-surface px-4 text-sm font-semibold tabular-nums text-ink shadow-[0_2px_8px_rgba(0,0,0,0.1)]"
               >
                 {formatChineseDate(selectedDate)}
-                {selectedDate === DEFAULT_TODAY_ISO ? " · 今天" : ""}
+                {selectedDate === todayIso ? " · 今天" : ""}
               </span>
               <button
                 type="button"

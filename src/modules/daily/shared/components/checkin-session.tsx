@@ -4,10 +4,16 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import {
+  readAllDailyCheckins,
+  subscribeLocalDbChange,
+  writeDailyCheckin,
+} from "@/shared/lib/local-db";
 import type { CheckinRecord } from "../lib/types";
 
 type CheckinSessionValue = {
@@ -19,6 +25,8 @@ type CheckinSessionValue = {
 interface MemoryStore {
   records: CheckinRecord[];
   listeners: Set<() => void>;
+  hydratePromise: Promise<void> | null;
+  dbSubscribed: boolean;
 }
 
 const EMPTY_RECORDS: CheckinRecord[] = [];
@@ -31,9 +39,43 @@ function getMemoryStore(): MemoryStore {
     host.__mikieeCheckinStore = {
       records: [],
       listeners: new Set(),
+      hydratePromise: null,
+      dbSubscribed: false,
     };
   }
   return host.__mikieeCheckinStore;
+}
+
+function replaceStoreRecords(nextRecords: CheckinRecord[]): void {
+  const store = getMemoryStore();
+  const sorted = [...nextRecords].sort((a, b) =>
+    a.localDate.localeCompare(b.localDate),
+  );
+  store.records = sorted;
+  store.listeners.forEach((listener) => listener());
+}
+
+async function hydrateCheckinsFromDb(): Promise<void> {
+  const rows = await readAllDailyCheckins<CheckinRecord>();
+  const records = rows
+    .map((row) => row.payload)
+    .filter((item): item is CheckinRecord => Boolean(item?.localDate));
+  replaceStoreRecords(records);
+}
+
+function ensureHydrated(): void {
+  const store = getMemoryStore();
+  if (!store.dbSubscribed) {
+    store.dbSubscribed = true;
+    subscribeLocalDbChange(() => {
+      void hydrateCheckinsFromDb();
+    });
+  }
+  if (!store.hydratePromise) {
+    store.hydratePromise = hydrateCheckinsFromDb().catch(() => {
+      store.hydratePromise = null;
+    });
+  }
 }
 
 function subscribeStore(listener: () => void): () => void {
@@ -55,6 +97,10 @@ function getServerSnapshot(): CheckinRecord[] {
 const CheckinSessionContext = createContext<CheckinSessionValue | null>(null);
 
 export function CheckinSessionProvider({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    ensureHydrated();
+  }, []);
+
   const records = useSyncExternalStore(
     subscribeStore,
     getSnapshot,
@@ -69,11 +115,12 @@ export function CheckinSessionProvider({ children }: { children: ReactNode }) {
 
   const saveRecord = useCallback((record: CheckinRecord) => {
     const store = getMemoryStore();
-    const next = store.records.filter((item) => item.localDate !== record.localDate);
+    const next = store.records.filter(
+      (item) => item.localDate !== record.localDate,
+    );
     next.push(record);
-    next.sort((a, b) => a.localDate.localeCompare(b.localDate));
-    store.records = next;
-    store.listeners.forEach((listener) => listener());
+    replaceStoreRecords(next);
+    void writeDailyCheckin<CheckinRecord>(record.localDate, record);
   }, []);
 
   const value = useMemo(
@@ -91,7 +138,9 @@ export function CheckinSessionProvider({ children }: { children: ReactNode }) {
 export function useCheckinSession() {
   const value = useContext(CheckinSessionContext);
   if (!value) {
-    throw new Error("useCheckinSession must render inside CheckinSessionProvider");
+    throw new Error(
+      "useCheckinSession must render inside CheckinSessionProvider",
+    );
   }
   return value;
 }

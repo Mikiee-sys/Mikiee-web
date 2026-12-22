@@ -29,6 +29,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // CloudBase CommonJS cloud functions deployed separately:
+    "cloudbase/**",
   ]),
 ]);
 

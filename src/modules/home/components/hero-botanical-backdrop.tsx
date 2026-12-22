@@ -124,7 +124,7 @@ export function HeroBotanicalBackdrop({
       ) : null}
 
       {/* ==================== z-2: Lower-Left Magazine Color Swatch Specimen Card ==================== */}
-      <div className="absolute bottom-6 left-6 z-[2] hidden rounded-md border border-home-ink/10 bg-white/72 px-3.5 py-2.5 shadow-soft backdrop-blur-sm md:block">
+      <div className="absolute bottom-6 left-6 z-[4] hidden rounded-md border border-home-ink/10 bg-white/82 px-3.5 py-2.5 shadow-soft backdrop-blur-sm md:block">
         <p className="font-serein-ui mb-2 text-[8.5px] font-medium tracking-[0.18em] text-home-muted uppercase">
           BOTANICAL SPECIMEN
         </p>
