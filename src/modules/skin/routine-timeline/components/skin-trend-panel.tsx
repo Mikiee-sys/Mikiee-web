@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { LiquidSegmentedTrack } from "@/shared/components/liquid-pagination";
 import { primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 import { useDailySkinLog } from "../../daily-log/components/daily-log-provider";
@@ -183,10 +183,13 @@ export function SkinTrendPanel() {
 
   const pointCount = series.points.length;
   const stepX = pointCount <= 1 ? plotWidth : plotWidth / (pointCount - 1);
-  const xFor = (idx: number) =>
-    pointCount <= 1
-      ? padLeft + plotWidth / 2
-      : padLeft + (idx / (pointCount - 1)) * plotWidth;
+  const xFor = useCallback(
+    (idx: number) =>
+      pointCount <= 1
+        ? padLeft + plotWidth / 2
+        : padLeft + (idx / (pointCount - 1)) * plotWidth,
+    [pointCount, padLeft, plotWidth],
+  );
   const yFor = (val: number) =>
     padTop + plotHeight - (val / Math.max(1, series.yMax)) * plotHeight;
   const baselineY = padTop + plotHeight;
@@ -228,7 +231,7 @@ export function SkinTrendPanel() {
       startIdx,
       endIdx,
     };
-  }, [focusedEventId, visibleEvents, dateIndexMap, pointCount]);
+  }, [focusedEventId, visibleEvents, dateIndexMap, pointCount, xFor]);
 
   function handlePointerMove(e: React.PointerEvent<SVGSVGElement>) {
     const svg = svgRef.current;

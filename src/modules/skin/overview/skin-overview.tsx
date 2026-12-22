@@ -19,9 +19,6 @@ import { SkinTrendPanel } from "../routine-timeline/components/skin-trend-panel"
 import { LocalDataCard } from "./local-data-card";
 import { ProfileSummaryCard } from "./profile-summary-card";
 
-const cardClass =
-  "flex h-full flex-col justify-between rounded-2xl border border-black/[0.06] bg-surface p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.04)] transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:shadow-[0_2px_4px_rgba(0,0,0,0.04),0_10px_24px_rgba(0,0,0,0.06)]";
-
 export function SkinOverview() {
   const { draft } = useRecordDraft();
 
@@ -103,9 +100,14 @@ export function SkinOverview() {
                 看清自己的变化，而不是给自己打分。所有记录仅用于个人观察，不是诊断。
               </p>
             </div>
-            <Link href="/skin/daily" className={primaryButtonClass}>
-              进入今日皮肤记录
-            </Link>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link href="/skin/visit-summary" className={quietLinkClass}>
+                看诊一页纸
+              </Link>
+              <Link href="/skin/daily" className={primaryButtonClass}>
+                进入今日皮肤记录
+              </Link>
+            </div>
           </div>
           <p className="mt-4 rounded-md border border-line bg-chip px-4 py-3 text-sm font-bold leading-relaxed text-ink sm:text-base">
             你的皮肤档案、基线与日常记录仅保存在本机浏览器中，刷新或关闭页面后仍会保留，不会上传服务器。

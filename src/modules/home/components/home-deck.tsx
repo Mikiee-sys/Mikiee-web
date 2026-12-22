@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -13,8 +14,12 @@ import { labels } from "@/shared/content/ui";
 import type { HomeHeroScene } from "../lib/hero-scene";
 import { GoopButton } from "./goop-button";
 import { HeroBotanicalBackdrop } from "./hero-botanical-backdrop";
-import { HomeHeroCanvas } from "./home-hero-canvas";
 import { SereinLogo } from "./serein-logo";
+
+const HomeHeroCanvas = dynamic(
+  () => import("./home-hero-canvas").then((m) => m.HomeHeroCanvas),
+  { ssr: false },
+);
 
 function CrystalDrop({
   size,
