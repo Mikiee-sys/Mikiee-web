@@ -2,30 +2,11 @@
 
 import { MOOD_LABEL, type CheckinRecord } from "@/modules/daily";
 
-export type CommunityTopic =
-  | "plateau"
-  | "pitfall"
-  | "medical"
-  | "mindset"
-  | "gentle_progress";
-
-export type TopicFilter = "all" | CommunityTopic;
-
 export type PostNature = "life_note" | "skincare_feel" | "medical_visit";
 
 export type IdentityMode = "anonymous" | "nickname";
 
 export type ReactionKey = "empathy" | "authentic" | "pace";
-
-export type SkinContextTag =
-  | "闭口反复"
-  | "红肿痘期"
-  | "脓包恢复中"
-  | "屏障修护"
-  | "痘印观察"
-  | "规律就医中"
-  | "少照镜子练习"
-  | "作息调整中";
 
 export interface CommunityReply {
   id: string;
@@ -65,11 +46,11 @@ export interface CommunityPost {
   author: string;
   identityMode: IdentityMode;
   isMine?: boolean;
-  topic: CommunityTopic;
+  /** True when the story mentions noticeable recovery progress (used by the comfort toggle). */
+  isProgressPost?: boolean;
   nature: PostNature;
   title: string;
   body: string[];
-  contextTags: SkinContextTag[];
   checkinSummary?: string;
   /** Reserved for future photo attachments with default frosted-glass blur. */
   media?: CommunityPostMedia[];
@@ -108,43 +89,6 @@ export function findCommunityAuthor(
   if (!authorId) return undefined;
   return COMMUNITY_AUTHORS.find((author) => author.id === authorId);
 }
-
-export const TOPIC_ITEMS: {
-  id: TopicFilter;
-  label: string;
-  description: string;
-}[] = [
-  {
-    id: "all",
-    label: "全部经历",
-    description: "按时间平静呈现，不设热榜，不按热度排序。",
-  },
-  {
-    id: "plateau",
-    label: "反复与停滞期",
-    description: "暂时没有好转、甚至反复冒痘的时刻，也值得被好好倾听。",
-  },
-  {
-    id: "pitfall",
-    label: "踩坑与试错",
-    description: "记下没起效或弄巧成拙的真实过程，帮同路人少走弯路。",
-  },
-  {
-    id: "medical",
-    label: "就医与科学探索",
-    description: "记录看诊经过与观察体会，区分个人感受与专业医疗建议。",
-  },
-  {
-    id: "mindset",
-    label: "日常接纳与相处",
-    description: "放下放大镜和完美标准，练习把注意力还给生活本身。",
-  },
-  {
-    id: "gentle_progress",
-    label: "慢节奏恢复",
-    description: "不谈速效奇迹，只记漫长周期里一点点真实的波动与缓和。",
-  },
-];
 
 export const NATURE_META: Record<
   PostNature,
@@ -187,27 +131,14 @@ export const REACTION_META: {
   },
 ];
 
-export const CONTEXT_TAG_OPTIONS: SkinContextTag[] = [
-  "闭口反复",
-  "红肿痘期",
-  "脓包恢复中",
-  "屏障修护",
-  "痘印观察",
-  "规律就医中",
-  "少照镜子练习",
-  "作息调整中",
-];
-
 export const WRITING_PROMPTS: {
   label: string;
-  topic: CommunityTopic;
   nature: PostNature;
   titlePlaceholder: string;
   starter: string;
 }[] = [
   {
     label: "最近反复冒痘时的真实心情",
-    topic: "plateau",
     nature: "life_note",
     titlePlaceholder: "例如：下巴又冒了两颗红肿痘，今天试着不责怪自己",
     starter:
@@ -215,7 +146,6 @@ export const WRITING_PROMPTS: {
   },
   {
     label: "记一次没起效或踩坑的尝试",
-    topic: "pitfall",
     nature: "skincare_feel",
     titlePlaceholder: "例如：跟风叠加猛药翻车后，我停掉了多余步骤",
     starter:
@@ -223,7 +153,6 @@ export const WRITING_PROMPTS: {
   },
   {
     label: "看皮肤科或复诊后的整理",
-    topic: "medical",
     nature: "medical_visit",
     titlePlaceholder: "例如：第一次去正规皮肤科挂号，比想象中踏实很多",
     starter:
@@ -259,7 +188,6 @@ export const SEED_POSTS: CommunityPost[] = [
     authorId: "pear",
     author: "匿名同行者 · 梨子",
     identityMode: "nickname",
-    topic: "plateau",
     nature: "life_note",
     title: "明明早睡了三周，左脸颊还是冒了两颗红肿痘，但这次我没熬夜搜攻略",
     body: [
@@ -267,7 +195,6 @@ export const SEED_POSTS: CommunityPost[] = [
       "这三周其实睡眠比上个月规律很多，但生理期前左脸颊还是如期冒了两颗。沮丧肯定是有的，照镜子的时候还是会叹气。不过今天出门前，我把浴室的十倍放大镜收进了抽屉里，只涂了平时温和的保湿乳和防晒就去上班了。",
       "想在这里记一笔：认真生活不等于皮肤必须立刻给满分反馈。哪怕这周没有好转，我也已经很好地照顾了自己。",
     ],
-    contextTags: ["红肿痘期", "作息调整中", "少照镜子练习"],
     checkinSummary: "近期自选观察：连续记录睡眠与心情，发现紧张感下降比消肿更早出现",
     timeLabel: "示例分享 · 昨天傍晚",
     reactions: { empathy: 18, authentic: 14, pace: 21 },
@@ -291,7 +218,6 @@ export const SEED_POSTS: CommunityPost[] = [
     id: "seed-pitfall-2",
     author: "匿名同行者",
     identityMode: "anonymous",
-    topic: "pitfall",
     nature: "skincare_feel",
     title: "记录一次心急踩坑：同时叠加两种去闭口产品，结果两颊泛红刺痛了半个月",
     body: [
@@ -299,7 +225,6 @@ export const SEED_POSTS: CommunityPost[] = [
       "第四天开始洗脸像针扎一样疼，原本不长痘的颧骨也起了一片细小红疹。停掉所有功效产品、只用温水洗脸加基础保湿霜整整两周，刺痛感才慢慢退下去，闭口其实一颗也没少。",
       "把这段失败经历写出来，是想给同样心急的朋友提个醒：皮肤代谢有自己的生理周期，猛药叠加往往先伤屏障。不确定怎么处理的时候，真的不如先停手观察。",
     ],
-    contextTags: ["闭口反复", "屏障修护"],
     timeLabel: "示例分享 · 2 天前",
     reactions: { empathy: 24, authentic: 29, pace: 15 },
     myReactions: [],
@@ -317,7 +242,6 @@ export const SEED_POSTS: CommunityPost[] = [
     authorId: "zhou",
     author: "记录中的小周",
     identityMode: "nickname",
-    topic: "medical",
     nature: "medical_visit",
     title: "拖了大半年终于去挂了公立医院皮肤科，最大的收获是停止了自我猜测",
     body: [
@@ -325,7 +249,6 @@ export const SEED_POSTS: CommunityPost[] = [
       "真正坐到诊室里其实只有十分钟，医生看了看分布、问了作息和既往外用药，很平静地告诉我这是寻常痤疮的常见反复周期，预期要按月观察而不是按天计算，还交代了外用药初期局部干燥脱屑的应对方式。",
       "走出医院的时候心里特别踏实——不是因为脸马上好了，而是终于不用每天自己当侦探瞎猜了。如果困扰已经持续很久，找专业医生聊一次真的能省下很多心理内耗。",
     ],
-    contextTags: ["规律就医中", "闭口反复"],
     timeLabel: "示例分享 · 4 天前",
     reactions: { empathy: 16, authentic: 26, pace: 19 },
     myReactions: [],
@@ -342,7 +265,6 @@ export const SEED_POSTS: CommunityPost[] = [
     id: "seed-mindset-4",
     author: "匿名同行者",
     identityMode: "anonymous",
-    topic: "mindset",
     nature: "life_note",
     title: "带着没消退的痘印去参加了朋友聚餐，发现大家记得的只有那天的笑声",
     body: [
@@ -350,7 +272,6 @@ export const SEED_POSTS: CommunityPost[] = [
       "结果坐下来聊起近况、分吃热气腾腾的砂锅粥，整晚根本没有人提起皮肤半个字。回家路上吹着晚风突然意识到，过去半年我因为脸上的痘痘推掉了好几次散步和拍照，把生活缩得越来越小。",
       "皮肤还在慢慢恢复中，但我想先恢复正常见朋友、正常晒太阳的生活了。",
     ],
-    contextTags: ["痘印观察", "少照镜子练习"],
     timeLabel: "示例分享 · 5 天前",
     reactions: { empathy: 31, authentic: 22, pace: 25 },
     myReactions: [],
@@ -361,7 +282,7 @@ export const SEED_POSTS: CommunityPost[] = [
     authorId: "ashu",
     author: "阿树",
     identityMode: "nickname",
-    topic: "gentle_progress",
+    isProgressPost: true,
     nature: "life_note",
     title: "不追求「零瑕疵」之后，反而看清了这两个月细微的缓和",
     body: [
@@ -369,7 +290,6 @@ export const SEED_POSTS: CommunityPost[] = [
       "以前只要脸上还有一颗痘，我就会觉得「完全没好、前功尽弃」；现在学会分开看每个区域和每种类型，才发现恢复本来就是进两步、退一步的曲线，不是一键清零。",
       "如果你今天正处在退一步的那几天，请一定别否定自己前面走过的路。",
     ],
-    contextTags: ["脓包恢复中", "痘印观察", "规律就医中"],
     checkinSummary: "近期自选观察：把「没完全清零」改成「发炎疼痛减少」后，记录不再那么焦虑",
     timeLabel: "示例分享 · 1 周前",
     reactions: { empathy: 15, authentic: 20, pace: 23 },
@@ -387,7 +307,6 @@ export const SEED_POSTS: CommunityPost[] = [
 
 export function filterPosts(
   posts: CommunityPost[],
-  topic: TopicFilter,
   comfortOnly: boolean,
   authorId: string | null = null,
 ): CommunityPost[] {
@@ -395,10 +314,7 @@ export function filterPosts(
     if (authorId && post.authorId !== authorId) {
       return false;
     }
-    if (comfortOnly && post.topic === "gentle_progress") {
-      return false;
-    }
-    if (topic !== "all" && post.topic !== topic) {
+    if (comfortOnly && post.isProgressPost) {
       return false;
     }
     return true;

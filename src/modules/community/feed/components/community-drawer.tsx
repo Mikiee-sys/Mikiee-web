@@ -8,26 +8,17 @@ import { useCommunitySession } from "./community-session";
 import type { CommunityDrawerTab } from "./community-floating-dock";
 import {
   COMMUNITY_AUTHORS,
-  CONTEXT_TAG_OPTIONS,
-  TOPIC_ITEMS,
   WRITING_PROMPTS,
   buildLatestCheckinSnapshot,
   formatCheckinInlineSummary,
-  type CommunityTopic,
   type IdentityMode,
   type PostNature,
-  type SkinContextTag,
 } from "../lib/community";
 
 const chipClass =
   "inline-flex min-h-10 cursor-pointer items-center rounded-md border border-line bg-paper px-3 py-1.5 text-left text-sm leading-snug text-ink hover:border-purple";
 const chipSelectedClass =
   "inline-flex min-h-10 cursor-pointer items-center rounded-md border-2 border-purple bg-chip px-3 py-1.5 text-left text-sm font-bold leading-snug text-purple";
-
-const COMPOSE_TOPICS = TOPIC_ITEMS.filter(
-  (item): item is { id: CommunityTopic; label: string; description: string } =>
-    item.id !== "all",
-);
 
 const NATURE_OPTIONS: { id: PostNature; label: string }[] = [
   { id: "life_note", label: "个人生活记录" },
@@ -57,12 +48,10 @@ export function CommunityDrawer({
   onPublished,
 }: CommunityDrawerProps) {
   const {
-    topicFilter,
     comfortOnly,
     followedAuthorIds,
     followerCounts,
     authorFilter,
-    setTopicFilter,
     setComfortOnly,
     toggleFollow,
     selectAuthorFilter,
@@ -72,11 +61,10 @@ export function CommunityDrawer({
 
   const [identityMode, setIdentityMode] = useState<IdentityMode>("anonymous");
   const [nickname, setNickname] = useState("");
-  const [topic, setTopic] = useState<CommunityTopic>("plateau");
   const [nature, setNature] = useState<PostNature>("life_note");
+  const [isProgressPost, setIsProgressPost] = useState(false);
   const [title, setTitle] = useState("");
   const [bodyText, setBodyText] = useState("");
-  const [selectedTags, setSelectedTags] = useState<SkinContextTag[]>([]);
   const [attachCheckin, setAttachCheckin] = useState(false);
   const [formErrors, setFormErrors] = useState<string[]>([]);
 
@@ -121,17 +109,11 @@ export function CommunityDrawer({
 
   if (!open) return null;
 
-  function toggleTag(tag: SkinContextTag) {
-    setSelectedTags((prev) =>
-      prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag],
-    );
-  }
-
   function applyPrompt(index: number) {
     const prompt = WRITING_PROMPTS[index];
     if (!prompt) return;
-    setTopic(prompt.topic);
     setNature(prompt.nature);
+    setIsProgressPost(false);
     if (!title.trim()) {
       setTitle(prompt.titlePlaceholder.replace(/^例如：/, ""));
     }
@@ -162,27 +144,23 @@ export function CommunityDrawer({
     addPost({
       identityMode,
       nickname,
-      topic,
+      isProgressPost,
       nature,
       title,
       bodyText,
-      contextTags: selectedTags,
       checkinSummary:
         attachCheckin && latestCheckinSummary
           ? latestCheckinSummary
           : undefined,
     });
 
-    if (topicFilter !== "all" && topicFilter !== topic) {
-      setTopicFilter("all");
-    }
-    if (comfortOnly && topic === "gentle_progress") {
+    if (comfortOnly && isProgressPost) {
       setComfortOnly(false);
     }
 
     setTitle("");
     setBodyText("");
-    setSelectedTags([]);
+    setIsProgressPost(false);
     setAttachCheckin(false);
     setFormErrors([]);
     onClose();
@@ -347,28 +325,7 @@ export function CommunityDrawer({
 
                 <fieldset className="min-w-0 border-0 p-0">
                   <legend className="text-sm font-bold text-purple">
-                    2. 这段经历更接近哪个阶段？
-                  </legend>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {COMPOSE_TOPICS.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        aria-pressed={topic === item.id}
-                        onClick={() => setTopic(item.id)}
-                        className={
-                          topic === item.id ? chipSelectedClass : chipClass
-                        }
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
-
-                <fieldset className="min-w-0 border-0 p-0">
-                  <legend className="text-sm font-bold text-purple">
-                    3. 内容性质标注（区分个人体验与医疗建议）
+                    2. 内容性质标注（区分个人体验与医疗建议）
                   </legend>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {NATURE_OPTIONS.map((item) => (
@@ -385,6 +342,18 @@ export function CommunityDrawer({
                       </button>
                     ))}
                   </div>
+                  <div className="mt-2.5">
+                    <button
+                      type="button"
+                      aria-pressed={isProgressPost}
+                      onClick={() => setIsProgressPost((prev) => !prev)}
+                      className={isProgressPost ? chipSelectedClass : chipClass}
+                    >
+                      {isProgressPost
+                        ? "已标记：包含近期好转/恢复进展"
+                        : "这篇包含近期好转/恢复进展（供心理舒适开关识别）"}
+                    </button>
+                  </div>
                 </fieldset>
 
                 <div>
@@ -392,7 +361,7 @@ export function CommunityDrawer({
                     htmlFor={titleInputId}
                     className="block text-sm font-bold text-purple"
                   >
-                    4. 一句话标题
+                    3. 一句话标题
                   </label>
                   <input
                     id={titleInputId}
@@ -410,7 +379,7 @@ export function CommunityDrawer({
                     htmlFor={bodyInputId}
                     className="block text-sm font-bold text-purple"
                   >
-                    5. 你的真实经历或感受
+                    4. 你的真实经历或感受
                   </label>
                   <textarea
                     id={bodyInputId}
@@ -423,31 +392,9 @@ export function CommunityDrawer({
                   />
                 </div>
 
-                <fieldset className="min-w-0 border-0 p-0">
-                  <legend className="text-sm font-bold text-purple">
-                    6. 附带阶段标签（选填，可多选）
-                  </legend>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {CONTEXT_TAG_OPTIONS.map((tag) => {
-                      const active = selectedTags.includes(tag);
-                      return (
-                        <button
-                          key={tag}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => toggleTag(tag)}
-                          className={active ? chipSelectedClass : chipClass}
-                        >
-                          # {tag}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </fieldset>
-
                 <div className="rounded-md border border-line bg-cream p-3.5">
                   <p className="text-sm font-bold text-purple">
-                    7. 自选附加生活观察摘要（默认不附带）
+                    5. 自选附加生活观察摘要（默认不附带）
                   </p>
                   {latestCheckinSummary ? (
                     <div className="mt-2">

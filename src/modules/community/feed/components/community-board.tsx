@@ -15,7 +15,6 @@ import {
   NATURE_META,
   QUICK_REPLIES,
   REACTION_META,
-  TOPIC_ITEMS,
   filterPosts,
   findCommunityAuthor,
   type CommunityPost,
@@ -43,8 +42,6 @@ function StoryCard({ post }: { post: CommunityPost }) {
   const replyInputId = useId();
   const replyNickId = useId();
 
-  const topicLabel =
-    TOPIC_ITEMS.find((item) => item.id === post.topic)?.label ?? "真实经历";
   const natureInfo = NATURE_META[post.nature];
   const authorProfile = !post.isMine
     ? findCommunityAuthor(post.authorId)
@@ -72,19 +69,7 @@ function StoryCard({ post }: { post: CommunityPost }) {
       data-post-id={post.id}
       className="min-w-0 rounded-lg border border-line bg-paper p-5 sm:p-7"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-chip px-3 py-1 text-sm font-bold text-purple">
-            {topicLabel}
-          </span>
-          <span className="rounded-full border border-line bg-cream px-3 py-1 text-sm font-bold text-ink">
-            {natureInfo.label}
-          </span>
-        </div>
-        <span className="text-sm font-bold text-ink">{post.timeLabel}</span>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2.5">
           {authorProfile ? (
             <>
@@ -122,41 +107,28 @@ function StoryCard({ post }: { post: CommunityPost }) {
           )}
         </div>
 
-        {authorProfile ? (
-          <button
-            type="button"
-            aria-pressed={isFollowing}
-            onClick={() => toggleFollow(authorProfile.id)}
-            className={
-              isFollowing
-                ? "inline-flex min-h-9 cursor-pointer items-center rounded-md border border-line bg-cream px-3 text-sm font-bold text-ink hover:border-purple hover:text-purple"
-                : "inline-flex min-h-9 cursor-pointer items-center rounded-md border border-purple bg-paper px-3 text-sm font-bold text-purple hover:bg-chip"
-            }
-          >
-            {isFollowing ? "已关注" : "+ 关注"}
-          </button>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm text-ink">{post.timeLabel}</span>
+          {authorProfile ? (
+            <button
+              type="button"
+              aria-pressed={isFollowing}
+              onClick={() => toggleFollow(authorProfile.id)}
+              className={
+                isFollowing
+                  ? "inline-flex min-h-9 cursor-pointer items-center rounded-md border border-line bg-cream px-3 text-sm font-bold text-ink hover:border-purple hover:text-purple"
+                  : "inline-flex min-h-9 cursor-pointer items-center rounded-md border border-purple bg-paper px-3 text-sm font-bold text-purple hover:bg-chip"
+              }
+            >
+              {isFollowing ? "已关注" : "+ 关注"}
+            </button>
+          ) : null}
+        </div>
       </div>
 
-      <h3 className="mt-3 break-words text-[clamp(1.25rem,2.4vw,1.55rem)] leading-snug">
+      <h3 className="mt-4 break-words text-[clamp(1.25rem,2.4vw,1.55rem)] leading-snug">
         {post.title}
       </h3>
-
-      {post.contextTags.length > 0 ? (
-        <ul
-          aria-label="阶段与状态标签"
-          className="mt-3 flex flex-wrap gap-2 p-0 list-none"
-        >
-          {post.contextTags.map((tag) => (
-            <li
-              key={tag}
-              className="rounded-md bg-cream px-2.5 py-1 text-sm font-bold text-ink"
-            >
-              # {tag}
-            </li>
-          ))}
-        </ul>
-      ) : null}
 
       {post.checkinSummary ? (
         <p className="mt-4 rounded-md border-l-4 border-l-yellow bg-cream px-4 py-2.5 text-base font-bold leading-relaxed text-ink">
@@ -376,10 +348,8 @@ function StoryCard({ post }: { post: CommunityPost }) {
 export function CommunityBoard() {
   const {
     posts,
-    topicFilter,
     comfortOnly,
     authorFilter,
-    setTopicFilter,
     setComfortOnly,
     selectAuthorFilter,
   } = useCommunitySession();
@@ -393,12 +363,10 @@ export function CommunityBoard() {
   const feedHeadingRef = useRef<HTMLHeadingElement>(null);
 
   const visiblePosts = useMemo(
-    () => filterPosts(posts, topicFilter, comfortOnly, authorFilter),
-    [posts, topicFilter, comfortOnly, authorFilter],
+    () => filterPosts(posts, comfortOnly, authorFilter),
+    [posts, comfortOnly, authorFilter],
   );
 
-  const activeTopicInfo =
-    TOPIC_ITEMS.find((item) => item.id === topicFilter) ?? TOPIC_ITEMS[0];
   const activeAuthorProfile = findCommunityAuthor(authorFilter);
 
   function handleSelectDockTab(tab: CommunityDrawerTab) {
@@ -551,7 +519,7 @@ export function CommunityBoard() {
                 同行者的真实记录
               </h2>
               <p className="mt-1 text-base leading-relaxed text-ink">
-                {activeTopicInfo.description}
+                按时间平静呈现，不设热榜，不按热度排序。
               </p>
             </div>
 
@@ -565,27 +533,6 @@ export function CommunityBoard() {
                 ? "已开启：只看温和陪伴（隐藏恢复进展）"
                 : "心理舒适开关：隐藏恢复进展，减少对比压力"}
             </button>
-          </div>
-
-          <div
-            role="group"
-            aria-label="按阶段筛选经历"
-            className="mt-5 flex flex-wrap gap-2"
-          >
-            {TOPIC_ITEMS.map((item) => {
-              const selected = topicFilter === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setTopicFilter(item.id)}
-                  className={selected ? chipSelectedClass : chipClass}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
           </div>
 
           {activeAuthorProfile ? (
@@ -621,7 +568,7 @@ export function CommunityBoard() {
                   当前筛选条件下还没有经历记录
                 </p>
                 <p className="mt-2 text-base text-ink">
-                  你可以切换回「全部经历」，或点击右侧「+ 写经历」写下第一篇属于这个阶段的真实记录。
+                  你可以恢复查看全部记录，或点击右侧「+ 写经历」写下你的真实感受。
                 </p>
               </div>
             )}

@@ -16,30 +16,24 @@ import {
   type IdentityMode,
   type PostNature,
   type ReactionKey,
-  type SkinContextTag,
-  type TopicFilter,
-  type CommunityTopic,
 } from "../lib/community";
 
 export interface NewPostInput {
   identityMode: IdentityMode;
   nickname: string;
-  topic: CommunityTopic;
+  isProgressPost?: boolean;
   nature: PostNature;
   title: string;
   bodyText: string;
-  contextTags: SkinContextTag[];
   checkinSummary?: string;
 }
 
 interface CommunitySessionValue {
   posts: CommunityPost[];
-  topicFilter: TopicFilter;
   comfortOnly: boolean;
   followedAuthorIds: string[];
   followerCounts: Record<string, number>;
   authorFilter: string | null;
-  setTopicFilter: (next: TopicFilter) => void;
   setComfortOnly: (next: boolean) => void;
   toggleFollow: (authorId: string) => void;
   selectAuthorFilter: (authorId: string | null) => void;
@@ -74,8 +68,7 @@ export function CommunitySessionProvider({
       replies: post.replies.map((reply) => ({ ...reply })),
     })),
   );
-  const [topicFilter, setTopicFilterState] = useState<TopicFilter>("all");
-  const [comfortOnly, setComfortOnlyState] = useState(false);
+  const [comfortOnly, setComfortOnly] = useState(false);
   const [followedAuthorIds, setFollowedAuthorIds] = useState<string[]>(() => [
     ...INITIAL_FOLLOWED_AUTHOR_IDS,
   ]);
@@ -86,20 +79,6 @@ export function CommunitySessionProvider({
       ),
   );
   const [authorFilter, setAuthorFilter] = useState<string | null>(null);
-
-  const setTopicFilter = useCallback((next: TopicFilter) => {
-    setTopicFilterState(next);
-    if (next === "gentle_progress") {
-      setComfortOnlyState(false);
-    }
-  }, []);
-
-  const setComfortOnly = useCallback((next: boolean) => {
-    setComfortOnlyState(next);
-    if (next) {
-      setTopicFilterState((prev) => (prev === "gentle_progress" ? "all" : prev));
-    }
-  }, []);
 
   const toggleFollow = useCallback(
     (authorId: string) => {
@@ -131,12 +110,11 @@ export function CommunitySessionProvider({
         return;
       }
       setAuthorFilter(authorId);
-      setTopicFilterState("all");
       const hasProgressPost = posts.some(
-        (post) => post.authorId === authorId && post.topic === "gentle_progress",
+        (post) => post.authorId === authorId && post.isProgressPost,
       );
       if (hasProgressPost) {
-        setComfortOnlyState(false);
+        setComfortOnly(false);
       }
     },
     [authorFilter, posts],
@@ -176,11 +154,10 @@ export function CommunitySessionProvider({
       author,
       identityMode: input.identityMode,
       isMine: true,
-      topic: input.topic,
+      isProgressPost: Boolean(input.isProgressPost),
       nature: input.nature,
       title: input.title.trim(),
       body: paragraphs.length > 0 ? paragraphs : [input.bodyText.trim()],
-      contextTags: input.contextTags,
       checkinSummary: input.checkinSummary?.trim() || undefined,
       timeLabel: "刚刚 · 仅本次访问可见",
       reactions: { empathy: 0, authentic: 0, pace: 0 },
@@ -243,12 +220,10 @@ export function CommunitySessionProvider({
   const value = useMemo(
     () => ({
       posts,
-      topicFilter,
       comfortOnly,
       followedAuthorIds,
       followerCounts,
       authorFilter,
-      setTopicFilter,
       setComfortOnly,
       toggleFollow,
       selectAuthorFilter,
@@ -260,13 +235,10 @@ export function CommunitySessionProvider({
     }),
     [
       posts,
-      topicFilter,
       comfortOnly,
       followedAuthorIds,
       followerCounts,
       authorFilter,
-      setTopicFilter,
-      setComfortOnly,
       toggleFollow,
       selectAuthorFilter,
       toggleReaction,
