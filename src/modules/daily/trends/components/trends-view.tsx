@@ -13,6 +13,11 @@ import {
 import { useCheckinSession } from "../../shared/components/checkin-session";
 import { useVisitToday } from "../../shared/components/visit-clock";
 import {
+  readAllDailySkinLogs,
+  subscribeLocalDbChange,
+} from "@/shared/lib/local-db";
+import { LagWindowCard } from "./lag-window-card";
+import {
   MOOD_LABEL,
   RANGE_OPTIONS,
   buildTrends,
@@ -23,6 +28,7 @@ import {
   type TrendsResult,
 } from "../lib/analysis";
 import { formatMinutes } from "../../shared/lib/date";
+import { BetaFeedbackButton } from "@/modules/feedback";
 import { OpticalBackLink } from "@/shared/components/optical-back-link";
 import { labels, quietLinkClass, trackOpticalGlare } from "@/shared/content/ui";
 import {
@@ -137,6 +143,28 @@ function RangeSegmented({
 export function TrendsView() {
   const { records } = useCheckinSession();
   const today = useVisitToday();
+  const [skinDates, setSkinDates] = useState<string[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    const loadSkinDates = async () => {
+      try {
+        const rows = await readAllDailySkinLogs();
+        if (!active) return;
+        setSkinDates(rows.map((row) => row.localDate));
+      } catch {
+        // 忽略本地读取异常
+      }
+    };
+    void loadSkinDates();
+    const unsub = subscribeLocalDbChange(() => {
+      void loadSkinDates();
+    });
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, []);
   const range = useSyncExternalStore(subscribeRange, readRange, () => 7 as RangeKey);
   const data = useMemo(
     () => (today ? buildTrends(records, { range, today }) : null),
@@ -151,10 +179,13 @@ export function TrendsView() {
       <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-canvas/75 backdrop-blur-2xl backdrop-saturate-180 shadow-[inset_0_-1px_0_rgba(255,255,255,0.6)]">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-2.5 sm:px-8">
           <OpticalBackLink href="/checkin" label="回去打卡" />
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/65 px-3.5 py-1 text-xs font-medium text-ink ring-1 ring-black/[0.05] backdrop-blur-xl shadow-[0_1px_2px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.8)]">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
-            趋势
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/65 px-3.5 py-1 text-xs font-medium text-ink ring-1 ring-black/[0.05] backdrop-blur-xl shadow-[0_1px_2px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.8)]">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+              趋势
+            </span>
+            <BetaFeedbackButton />
+          </div>
         </div>
       </header>
 
@@ -169,7 +200,7 @@ export function TrendsView() {
               趋势与对照
             </h1>
             <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-muted">
-              睡眠、运动、心情、饮食与饮水，以及按需补充的周期与环境记录。只看这次访问里记下的日子。
+              睡眠、运动、心情、饮食与饮水，以及按需补充的周期与环境记录。仅展示保存在本机浏览器里的记录。
             </p>
           </div>
           <RangeSegmented range={range} onSelect={chooseRange} />
@@ -178,7 +209,7 @@ export function TrendsView() {
         <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-white/80 bg-white/65 px-4 py-3 text-[0.875rem] leading-relaxed text-ink ring-1 ring-black/[0.05] backdrop-blur-xl shadow-[0_1px_4px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.85)]">
           <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-primary" />
           <p className="font-medium">
-            这些记录只存在这次访问里。刷新或关闭后会消失。缺记录不是 0。
+            这些记录仅保存在本机浏览器中，不上传服务器。缺记录不是 0。
           </p>
         </div>
 
@@ -241,6 +272,8 @@ export function TrendsView() {
             正在按上海时区整理这几天。
           </p>
         )}
+
+        <LagWindowCard records={records} skinDates={skinDates} />
       </main>
     </>
   );

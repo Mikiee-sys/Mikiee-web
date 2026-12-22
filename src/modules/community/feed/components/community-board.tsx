@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useId, useMemo, useRef, useState } from "react";
+import { BetaFeedbackButton } from "@/modules/feedback";
 import { useOpenPreview } from "@/modules/skin";
+import { PrivacyBoundaryButton } from "@/shared/components/privacy-boundary-button";
 import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 import { useCommunitySession } from "./community-session";
 import {
@@ -18,7 +20,57 @@ import {
   filterPosts,
   findCommunityAuthor,
   type CommunityPost,
+  type CommunityPostMedia,
 } from "../lib/community";
+
+function StoryMediaGrid({ media }: { media: CommunityPostMedia[] }) {
+  const [revealedIds, setRevealedIds] = useState<string[]>([]);
+  const validMedia = media.filter((item) => Boolean(item.previewUrl));
+  if (validMedia.length === 0) return null;
+
+  const toggleReveal = (id: string) => {
+    setRevealedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
+  return (
+    <div className="mt-5 grid gap-3 sm:grid-cols-2">
+      {validMedia.map((item) => {
+        const blurred = item.blurredByDefault && !revealedIds.includes(item.id);
+        return (
+          <figure
+            key={item.id}
+            className="relative m-0 overflow-hidden rounded-xl border border-line bg-cream"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={item.previewUrl}
+              alt={item.alt}
+              className={`h-52 w-full object-cover transition-all duration-300 ${
+                blurred ? "scale-105 blur-xl" : "scale-100 blur-0"
+              }`}
+            />
+            {item.blurredByDefault ? (
+              <button
+                type="button"
+                aria-pressed={!blurred}
+                onClick={() => toggleReveal(item.id)}
+                className={
+                  blurred
+                    ? "absolute inset-0 flex cursor-pointer items-center justify-center bg-ink/15 px-4 text-center text-sm font-semibold text-surface backdrop-blur-xs transition-colors hover:bg-ink/25"
+                    : "absolute right-2.5 bottom-2.5 inline-flex min-h-8 cursor-pointer items-center rounded-full border border-line bg-surface/90 px-3 text-xs font-semibold text-ink shadow-soft hover:bg-surface"
+                }
+              >
+                {blurred ? "默认毛玻璃保护 · 轻点查看" : "收起毛玻璃"}
+              </button>
+            ) : null}
+          </figure>
+        );
+      })}
+    </div>
+  );
+}
 
 const chipClass =
   "inline-flex min-h-11 cursor-pointer items-center rounded-md border border-line bg-paper px-3 py-2 text-left text-base leading-snug text-ink hover:border-purple";
@@ -146,6 +198,10 @@ function StoryCard({ post }: { post: CommunityPost }) {
           </p>
         ))}
       </div>
+
+      {post.media && post.media.length > 0 ? (
+        <StoryMediaGrid media={post.media} />
+      ) : null}
 
       {natureInfo.boundaryNote ? (
         <p className="mt-5 rounded-md bg-chip px-4 py-3 text-sm font-bold leading-relaxed text-purple">
@@ -348,6 +404,7 @@ function StoryCard({ post }: { post: CommunityPost }) {
 export function CommunityBoard() {
   const {
     posts,
+    cloudConfigured,
     comfortOnly,
     authorFilter,
     setComfortOnly,
@@ -424,6 +481,7 @@ export function CommunityBoard() {
             >
               社区分享
             </span>
+            <BetaFeedbackButton />
           </nav>
         </div>
       </header>
@@ -431,7 +489,7 @@ export function CommunityBoard() {
       <main
         id="community-main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-4xl px-5 py-10 sm:px-8 sm:py-14"
+        className="mx-auto w-full max-w-4xl px-5 pt-10 pb-28 sm:px-8 md:py-14"
       >
         <section aria-labelledby="community-heading">
           <p className="text-base font-bold text-purple">无焦虑互助社区 · 同行空间</p>
@@ -446,7 +504,9 @@ export function CommunityBoard() {
           </p>
 
           <p className="mt-4 rounded-md bg-chip px-4 py-3 text-base font-bold leading-relaxed text-ink">
-            前端交互原型说明：下方预置故事仅用于呈现社区氛围；你在本页发布的分享、温和回应与留言只存在这次访问里，刷新或关闭页面后会消失，不会上传到服务器。
+            {cloudConfigured
+              ? "内测说明：当前已接入云端互助社区，使用内测邀请码提交的分享经温和审核后公开展示；如暂无已审新帖，下方将先以预置故事呈现社区氛围。"
+              : "前端交互原型说明：下方预置故事仅用于呈现社区氛围；你在本页发布的分享、温和回应与留言只存在这次访问里，刷新或关闭页面后会消失，不会上传到服务器。"}
           </p>
 
           <div className="mt-5 flex flex-wrap gap-3">
@@ -592,12 +652,15 @@ export function CommunityBoard() {
 
       <footer className="mt-10 border-t border-line px-5 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center font-bold text-purple"
-          >
-            返回首页
-          </Link>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link
+              href="/"
+              className="inline-flex min-h-11 items-center font-bold text-purple"
+            >
+              返回首页
+            </Link>
+            <PrivacyBoundaryButton />
+          </div>
           <p className="text-sm font-bold text-ink">
             真正的改变始于理解，而不是焦虑。
           </p>

@@ -3,11 +3,13 @@ import localFont from "next/font/local";
 import { mission, slogan } from "@/shared/content/original";
 import { CheckinSessionProvider } from "@/modules/daily";
 import { CommunitySessionProvider } from "@/modules/community";
+import { BetaFeedbackProvider } from "@/modules/feedback";
 import {
   DailySkinLogProvider,
   PreviewProvider,
   RecordDraftProvider,
 } from "@/modules/skin";
+import { LiquidPageTransitionProvider } from "@/shared/components/liquid-page-transition";
 import "./globals.css";
 
 const sans = localFont({
@@ -37,15 +39,15 @@ const serif = localFont({
 });
 
 export const metadata: Metadata = {
-  title: slogan,
+  title: `Serein · 静露 — ${slogan}`,
   description: mission,
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // Matches --color-canvas in globals.css (meta theme-color requires a literal string).
-  themeColor: "#fcfbf9",
+  // Matches --bg-linen in globals.css (meta theme-color requires a literal string).
+  themeColor: "#f8f6f1",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -56,7 +58,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <DailySkinLogProvider>
             <CheckinSessionProvider>
               <CommunitySessionProvider>
-                <PreviewProvider>{children}</PreviewProvider>
+                <PreviewProvider>
+                  <BetaFeedbackProvider>
+                    <LiquidPageTransitionProvider>
+                      {children}
+                    </LiquidPageTransitionProvider>
+                  </BetaFeedbackProvider>
+                </PreviewProvider>
               </CommunitySessionProvider>
             </CheckinSessionProvider>
           </DailySkinLogProvider>

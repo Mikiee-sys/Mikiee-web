@@ -44,11 +44,91 @@
   --color-skin-amber: #c47f35;
   --color-skin-amber-soft: #fdf4e7;
 
+  /* 金属珐琅奖牌语义色（香槟金 / 玫瑰铜 / 曜银 / 烤漆珐琅） */
+  --medal-gold-light: #fff3cf;
+  --medal-gold-mid: #e6b85c;
+  --medal-gold-dark: #9e6f21;
+  --medal-rose-light: #ffe7dc;
+  --medal-rose-mid: #dfa084;
+  --medal-rose-dark: #94563d;
+  --medal-silver-light: #f6f8fb;
+  --medal-silver-mid: #c5ced9;
+  --medal-silver-dark: #6e7a8a;
+  --enamel-cobalt-light: #4b8bf5;
+  --enamel-cobalt-dark: #1644a8;
+  --enamel-coral-light: #f09575;
+  --enamel-coral-dark: #b65336;
+  --enamel-jade-light: #4ca39b;
+  --enamel-jade-dark: #235c57;
+  --enamel-twilight-light: #7c74d6;
+  --enamel-twilight-dark: #3f378c;
+  --enamel-amber-light: #f0b95b;
+  --enamel-amber-dark: #a66914;
+  --enamel-locked-light: #e5e7ec;
+  --enamel-locked-dark: #cfd4dd;
+
+  /* 首页 Serein · 静露 画册独立配色语义变量 */
+  --color-home-linen: #f8f6f1;
+  --color-home-ink: #1b2432;
+  --color-home-muted: #3e4a59;
+  --color-home-azure: #8fa7be;
+  --color-home-azure-soft: #eef3f7;
+  --color-home-apricot: #d4ae92;
+  --color-home-apricot-soft: #f7efe9;
+  --color-home-sage: #b9c6b8;
+  --color-home-sage-soft: #eff3ef;
+  --color-home-mist-shadow: #8fa7be;
+  --color-home-hairline: rgba(27, 36, 50, 0.14);
+
+  /* 6 章节画册底色与专属点缀色（Serein 6-Chapter Color System） */
+  --color-chapter-01: #f8f6f1;
+  --color-chapter-02: #f2ece4;
+  --color-chapter-02-accent: #c89878;
+  --color-chapter-02-soft: #ece0d3;
+  --color-chapter-03: #edf2ec;
+  --color-chapter-03-accent: #8fa691;
+  --color-chapter-03-soft: #dfe8de;
+  --color-chapter-04: #ebf0f5;
+  --color-chapter-04-accent: #7290ac;
+  --color-chapter-04-soft: #dce6f0;
+  --color-chapter-05: #f5ece6;
+  --color-chapter-05-accent: #c49374;
+  --color-chapter-05-soft: #ecddd3;
+  --color-chapter-06: #e5ebf1;
+  --color-chapter-06-accent: #c89878;
+  --color-chapter-06-soft: #efe3d8;
+  --font-display-editorial: "Huiwen-mincho", "Noto Serif SC", var(--font-app-serif),
+    "Songti SC", "STSong", serif;
+  --font-bodoni: "Bodoni Moda", Georgia, "Times New Roman", serif;
+  --font-dm-sans: "DM Sans", var(--font-app-sans), "PingFang SC",
+    "Noto Sans SC", sans-serif;
+
   --shadow-soft: 0 1px 3px rgb(0 0 0 / 4%), 0 4px 12px rgb(0 0 0 / 3%);
   --shadow-card: 0 1px 3px rgb(0 0 0 / 4%), 0 8px 24px rgb(0 0 0 / 3%);
 }
 
 :root {
+  /* Serein · 静露 品牌核心色板 */
+  --bg-linen: #f8f6f1;
+  --ink-primary: #1b2432;
+  --ink-secondary: #3e4a59;
+  --mist-blue: #8fa7be;
+  --apricot: #d4ae92;
+  --sage: #b9c6b8;
+  --chapter-01: #f8f6f1;
+  --chapter-02: #f2ece4;
+  --chapter-03: #edf2ec;
+  --chapter-04: #ebf0f5;
+  --chapter-05: #f5ece6;
+  --chapter-06: #e5ebf1;
+  --chapter-02-accent: #c89878;
+  --chapter-03-accent: #8fa691;
+  --chapter-04-accent: #7290ac;
+  --chapter-04-soft: #dce6f0;
+  --chapter-05-accent: #c49374;
+  --chapter-06-accent: #c89878;
+  --chapter-06-soft: #efe3d8;
+
   --glass-blur: 20px;
   --glass-saturate: 185%;
   --glass-brightness: 1.06;
@@ -521,10 +601,604 @@ button:focus-visible {
   transition-duration: 90ms;
 }
 
+@font-face {
+  font-family: "Huiwen-mincho";
+  src: local("Huiwen-mincho"), local("汇文明朝体");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-editorial-zh {
+  font-family: var(--font-display-editorial);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.28;
+}
+
+.font-bodoni {
+  font-family: var(--font-bodoni);
+}
+
+.font-serein-ui {
+  font-family: var(--font-dm-sans);
+}
+
+@keyframes watercolor-breathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14px, -10px, 0) scale(1.045);
+  }
+}
+
+@keyframes ripple-breathe {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.42;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.68;
+  }
+}
+
+@keyframes hover-ripple-burst {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.58;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+.watercolor-breathe {
+  animation: watercolor-breathe 14s ease-in-out infinite;
+}
+
+.ripple-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple-breathe 6s ease-in-out infinite;
+}
+
+.hover-ripple-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hover-ripple-burst 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 全屏粘性卡片堆叠与柔和覆盖阴影（isolation + backface-visibility 彻底杜绝多层重影闪烁） */
+.serein-panel {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  backface-visibility: hidden;
+}
+
+.serein-panel-sheet {
+  clip-path: inset(0 2% 0 2% round 36px 36px 0 0);
+  box-shadow: 0 -24px 60px rgba(27, 36, 50, 0.08);
+  will-change: clip-path;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .serein-panel-sheet {
+    clip-path: inset(0 0% 0 0% round 0px 0px 0 0);
+  }
+}
+
+.panel-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(248, 246, 241, 0.42);
+  opacity: 0;
+  z-index: 45;
+}
+
+/* Skin Trend Chart Animations (Apple Health / Oura / Linear / Day One) */
+@keyframes skinTrendDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes skinTrendAreaFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes skinTrendDotPop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes skinTrendRipple {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+.skin-trend-stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: skinTrendDraw 760ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+.skin-trend-area {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: skinTrendAreaFade 680ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+.skin-trend-dot {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: skinTrendDotPop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.skin-trend-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: skinTrendRipple 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.skin-trend-tooltip {
+  background: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 78%) 0%,
+    rgb(255 255 255 / 58%) 100%
+  );
+  backdrop-filter: blur(20px) saturate(185%) brightness(1.06);
+  -webkit-backdrop-filter: blur(20px) saturate(185%) brightness(1.06);
+  box-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 92%),
+    inset 0 -1px 1px rgb(255 255 255 / 35%),
+    0 8px 24px rgb(0 0 0 / 10%),
+    0 1px 3px rgb(0 0 0 / 6%);
+  border: 1px solid rgb(255 255 255 / 85%);
+  transition:
+    left 140ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skin-trend-stroke {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .skin-trend-area,
+  .skin-trend-dot {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  .skin-trend-ripple {
+    animation: none;
+    opacity: 0;
+  }
+  .skin-trend-tooltip {
+    transition: opacity 120ms ease;
+  }
+}
+
+/* Optical Glass Badge 3D Flip & Unlock Condensation */
+@keyframes badgeUnlockPop {
+  0% {
+    filter: blur(8px) saturate(120%);
+    transform: scale(0.86);
+    opacity: 0.45;
+  }
+  60% {
+    filter: blur(0px) saturate(200%) brightness(1.12);
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    filter: blur(0px) saturate(185%) brightness(1.04);
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes badgeHaloExpand {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+.badge-stage {
+  perspective: 960px;
+}
+
+.badge-flipper {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 620ms cubic-bezier(0.34, 1.42, 0.64, 1);
+}
+
+.badge-flipper.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.badge-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.badge-face--back {
+  transform: rotateY(180deg);
+}
+
+.badge-coin-unlocked {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  backdrop-filter: blur(20px) saturate(185%) brightness(1.06);
+  -webkit-backdrop-filter: blur(20px) saturate(185%) brightness(1.06);
+  box-shadow:
+    inset 0 1.5px 1px rgb(255 255 255 / 92%),
+    inset 0 -2px 4px rgb(255 255 255 / 32%),
+    0 10px 28px rgb(0 0 0 / 10%),
+    0 2px 6px rgb(0 0 0 / 5%);
+  transition:
+    transform 180ms cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.badge-coin-unlocked::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 95%) 0%,
+    rgb(255 255 255 / 18%) 48%,
+    rgb(255 255 255 / 62%) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.badge-coin-unlocked::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    120px circle at var(--mx, 35%) var(--my, 30%),
+    rgb(255 255 255 / 62%),
+    transparent 65%
+  );
+  opacity: 0.75;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.badge-coin-tone-primary {
+  background: linear-gradient(
+    145deg,
+    rgb(238 245 255 / 88%) 0%,
+    rgb(255 255 255 / 42%) 52%,
+    rgb(0 113 227 / 18%) 100%
+  );
+}
+
+.badge-coin-tone-accent {
+  background: linear-gradient(
+    145deg,
+    rgb(253 242 238 / 90%) 0%,
+    rgb(255 255 255 / 44%) 52%,
+    rgb(224 122 95 / 20%) 100%
+  );
+}
+
+.badge-coin-locked {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: linear-gradient(
+    145deg,
+    rgb(29 29 31 / 5%) 0%,
+    rgb(255 255 255 / 35%) 100%
+  );
+  border: 1.5px dashed rgb(29 29 31 / 14%);
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / 70%);
+}
+
+.badge-unlock-anim {
+  animation: badgeUnlockPop 640ms cubic-bezier(0.34, 1.42, 0.64, 1) both;
+}
+
+.badge-halo-ring {
+  animation: badgeHaloExpand 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-flipper {
+    transition: none;
+  }
+  .badge-unlock-anim,
+  .badge-halo-ring {
+    animation: none;
+  }
+}
+
+/* Enamel Medal Collectibles & Minimalist Celebration */
+@keyframes medalCelebrateIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.55) translateY(16px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes confettiDrift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
+  }
+  18% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx, 0px), var(--ty, 80px)) scale(1) rotate(var(--rot, 160deg));
+  }
+}
+
+@keyframes medalAuraPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.05);
+  }
+}
+
+.enamel-medal-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.enamel-medal-wrap--locked {
+  opacity: 0.96;
+}
+
+.enamel-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: radial-gradient(
+    90px circle at var(--mx, 30%) var(--my, 25%),
+    rgb(255 255 255 / 58%),
+    transparent 65%
+  );
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.medal-celebrate-in {
+  animation: medalCelebrateIn 620ms cubic-bezier(0.34, 1.42, 0.64, 1) both;
+}
+
+.medal-aura-pulse {
+  animation: medalAuraPulse 3.2s ease-in-out infinite;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+  animation: confettiDrift 1350ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+
+/* Secret Blind-Box Mystery Seal */
+@keyframes mysteryPulse {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 1px 1px rgb(255 255 255 / 45%),
+      0 0 0 0 rgb(230 184 92 / 0%);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 2px rgb(255 255 255 / 70%),
+      0 0 22px 2px rgb(230 184 92 / 22%);
+  }
+}
+
+.secret-mystery-seal {
+  position: relative;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 32% 28%,
+    rgb(62 66 82 / 92%) 0%,
+    rgb(29 29 35 / 96%) 62%,
+    rgb(18 18 24 / 100%) 100%
+  );
+  border: 1.5px solid rgb(230 184 92 / 42%);
+  animation: mysteryPulse 3.2s ease-in-out infinite;
+}
+
+.secret-mystery-seal::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: inherit;
+  border: 1px dashed rgb(255 243 207 / 32%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .medal-celebrate-in,
+  .medal-aura-pulse,
+  .confetti-piece,
+  .secret-mystery-seal {
+    animation: none;
+  }
+  .confetti-piece {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
+}
+
+@keyframes water-stream-glide {
+  from {
+    stroke-dashoffset: 360;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes petal-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-14deg);
+  }
+  50% {
+    transform: translate3d(10px, -16px, 0) rotate(-6deg);
+  }
+}
+
+@keyframes petal-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(18deg);
+  }
+  50% {
+    transform: translate3d(-12px, -14px, 0) rotate(28deg);
+  }
+}
+
+@keyframes petal-drift-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(8deg);
+  }
+  50% {
+    transform: translate3d(8px, 14px, 0) rotate(-4deg);
+  }
+}
+
+.water-stream-flow {
+  stroke-dasharray: 96 264;
+  animation: water-stream-glide 5.5s linear infinite;
+}
+
+.petal-drift-a {
+  animation: petal-drift-a 6.8s ease-in-out infinite;
+}
+
+.petal-drift-b {
+  animation: petal-drift-b 7.6s ease-in-out infinite;
+}
+
+.petal-drift-c {
+  animation: petal-drift-c 8.4s ease-in-out infinite;
+}
+
+@keyframes transition-petal-sweep-a {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18vw, 32vh, 0) rotate(-32deg) scale(0.82);
+  }
+  28% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(52vw, -36vh, 0) rotate(28deg) scale(1.12);
+  }
+}
+
+@keyframes transition-petal-sweep-b {
+  0% {
+    opacity: 0;
+    transform: translate3d(-8vw, 42vh, 0) rotate(24deg) scale(0.76);
+  }
+  35% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(46vw, -28vh, 0) rotate(-36deg) scale(1.06);
+  }
+}
+
+.transition-petal-a {
+  animation: transition-petal-sweep-a 0.78s cubic-bezier(0.22, 1, 0.36, 1)
+    forwards;
+}
+
+.transition-petal-b {
+  animation: transition-petal-sweep-b 0.86s cubic-bezier(0.22, 1, 0.36, 1)
+    0.05s forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

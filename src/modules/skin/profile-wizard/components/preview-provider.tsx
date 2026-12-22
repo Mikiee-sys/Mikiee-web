@@ -20,7 +20,18 @@ import {
   type WizardAnswers,
 } from "../lib/profile-wizard";
 import { primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
+import {
+  clearSkinProfile,
+  readSkinProfile,
+  subscribeLocalDbChange,
+  writeSkinProfile,
+} from "@/shared/lib/local-db";
 import { ProfileWizardDialog, type WizardPhase } from "./profile-wizard";
+
+interface PersistedSkinProfile {
+  answers: WizardAnswers;
+  hasCompleted: boolean;
+}
 
 type PreviewContextValue = {
   status: ProfileStatus;
@@ -79,10 +90,56 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<WizardAnswers>(() => emptyAnswers());
   const [hasCompleted, setHasCompleted] = useState(false);
+  const isHydratedRef = useRef(false);
+  const skipNextWriteRef = useRef(false);
   const pathname = usePathname();
   const previousPathRef = useRef<string | null>(pathname);
 
   useEffect(() => {
+    let active = true;
+    const hydrate = async () => {
+      try {
+        const stored = await readSkinProfile<PersistedSkinProfile>();
+        if (!active) return;
+        if (stored?.payload?.answers) {
+          skipNextWriteRef.current = true;
+          setAnswers(stored.payload.answers);
+          setHasCompleted(Boolean(stored.payload.hasCompleted));
+        }
+      } finally {
+        if (active) isHydratedRef.current = true;
+      }
+    };
+    void hydrate();
+    const unsubscribe = subscribeLocalDbChange(() => {
+      void hydrate();
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isHydratedRef.current) return;
+    if (skipNextWriteRef.current) {
+      skipNextWriteRef.current = false;
+      return;
+    }
+    const answered = countAnsweredQuestions(answers);
+    if (answered === 0 && !hasCompleted) return;
+    void writeSkinProfile<PersistedSkinProfile>({ answers, hasCompleted });
+  }, [answers, hasCompleted]);
+
+  useEffect(() => {
+    if (
+      previousPathRef.current !== null &&
+      previousPathRef.current !== pathname &&
+      pathname !== "/"
+    ) {
+      setIsOpen(false);
+      dialogRef.current?.close();
+    }
     previousPathRef.current = pathname;
   }, [pathname]);
 
@@ -118,10 +175,12 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resetProfile = useCallback(() => {
+    skipNextWriteRef.current = true;
     setAnswers(emptyAnswers());
     setHasCompleted(false);
     setPhase("intro");
     setStepIndex(0);
+    void clearSkinProfile();
   }, []);
 
   const markCompleted = useCallback(() => {

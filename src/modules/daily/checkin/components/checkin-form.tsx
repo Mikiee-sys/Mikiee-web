@@ -35,6 +35,7 @@ import {
   TriggersSection,
   type TriggerMode,
 } from "./optional-checkin-sections";
+import { BetaFeedbackButton } from "@/modules/feedback";
 import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 
 const FEELINGS: { key: SleepFeeling; label: string; isAlt?: boolean }[] = [
@@ -398,12 +399,15 @@ export function CheckinForm() {
             <span aria-hidden="true" className="size-2 rounded-full bg-yellow" />
             <span>返回首页</span>
           </Link>
-          <Link
-            href="/trends"
-            className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-bold text-purple hover:bg-chip"
-          >
-            查看趋势
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/trends"
+              className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-bold text-purple hover:bg-chip"
+            >
+              查看趋势
+            </Link>
+            <BetaFeedbackButton />
+          </div>
         </div>
       </header>
       <main id="checkin-main" tabIndex={-1} className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-8 sm:py-10">
@@ -420,7 +424,7 @@ export function CheckinForm() {
           </p>
           <p className="mt-4 rounded-xl border border-line bg-chip/70 px-4 py-3 text-sm leading-relaxed text-ink">
             <span className="font-bold text-purple">隐私说明：</span>
-            记录只存在这次访问里。刷新或关闭页面后会消失，不会上传，也不会写成档案。留空表示没填，不会当成 0。
+            记录仅保存在本机浏览器中，不上传服务器。留空表示没填，不会当成 0。
           </p>
         </div>
 

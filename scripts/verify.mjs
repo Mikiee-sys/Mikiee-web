@@ -22,25 +22,10 @@ const chrome =
 const original = [
   "真正的改变始于理解，而不是焦虑。",
   "让每一个有皮肤困扰的人，都能找到理解、支持与科学探索的力量",
-  "我们不认为皮肤问题应该成为一个人的标签，也不认为完美的皮肤才值得被欣赏。",
-  "我们希望建立一个没有容貌焦虑、没有恶意比较、没有虚假承诺的空间。",
-  "在这里，人们可以坦然分享自己的经历，了解自己的皮肤，倾听别人的故事，也可以在暂时没有改善的时候，依然获得尊重。",
-  "我们相信，真正的改变始于理解，而不是焦虑。",
-  "01. Acceptance · 接纳",
-  "不制造容貌焦虑，不定义完美皮肤。",
-  "我们尊重每一种皮肤状态。一个人不需要先变得完美，才值得被接纳。",
-  "02. Authenticity · 真实",
-  "不虚构经历，不包装效果，不做虚假种草。",
-  "分享真实的使用过程、改善过程和失败经历。真实比完美更有价值。",
-  "03. Science · 科学",
-  "尊重科学，不夸大功效。",
-  "区分个人体验、科学证据和专业医疗建议。不把相关性当作因果，不用未经证实的信息误导用户。",
-  "04. Equality · 平等",
-  "不歧视，不羞辱，不进行皮肤状态比较。",
-  "无论是轻微闭口、严重痤疮，还是正在恢复的痘印，每个人都拥有平等表达和交流的权利。",
-  "05. Support · 互助",
-  "我们不是竞争者，而是同行者。",
-  "分享经验、给予鼓励、尊重不同的改善速度。一个人的进步，不应该成为另一个人的压力。",
+  "记下今天的风与作息。",
+  "让时间替你看见规律。",
+  "你不必独自面对皮肤困扰。",
+  "从一份温柔的皮肤档案开始。",
 ];
 
 function luminance(hex) {
@@ -158,18 +143,31 @@ try {
       return getComputedStyle(document.body).backgroundColor;
     }
     const slogan = document.querySelector("h1");
-    const mission = document.querySelector("main section p");
+    const mission = document.querySelector("main section p:nth-of-type(2)") ?? document.querySelector("main section p");
     const button = document.querySelector("main button");
-    const link = document.querySelector('main a[href="#philosophy"]');
+    const link = document.querySelector('main a[href="#explore"]');
     return [slogan, mission, button, link].map((element) => {
       const style = getComputedStyle(element);
       const own = style.backgroundColor;
       const opaque = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/.exec(own);
       const useOwn = opaque && Number(opaque[4] ?? 1) > 0.9;
+      let resolvedBg = useOwn ? own : bgOf(element);
+      if (!useOwn) {
+        const goopToken = style.getPropertyValue("--goop-color").trim();
+        if (goopToken) {
+          const probe = document.createElement("span");
+          probe.style.backgroundColor = goopToken;
+          probe.style.position = "absolute";
+          probe.style.visibility = "hidden";
+          document.body.appendChild(probe);
+          resolvedBg = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+        }
+      }
       return {
         name: element.tagName,
         color: style.color,
-        background: useOwn ? own : bgOf(element),
+        background: resolvedBg,
         size: style.fontSize,
       };
     });
@@ -197,27 +195,21 @@ try {
   const afterSkip = await page.evaluate(() => document.activeElement?.id);
   check("skip link moves to main", afterSkip === "main", afterSkip ?? "");
 
-  const valueCard = await page.$("#values article");
-  await valueCard.evaluate((element) =>
+  const showcaseCard = await page.$("#explore article");
+  await showcaseCard.evaluate((element) =>
     element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" }),
   );
-  const valueText = await page.$eval("#values article", (element) => element.innerText);
+  const cardText = await page.$eval("#explore article", (element) => element.innerText);
   check(
-    "value card shows full original text",
-    valueText.includes("01. Acceptance · 接纳") &&
-      valueText.includes("不制造容貌焦虑，不定义完美皮肤。") &&
-      valueText.includes(
-        "我们尊重每一种皮肤状态。一个人不需要先变得完美，才值得被接纳。",
-      ),
-    valueText?.slice(0, 60) ?? "",
+    "showcase card shows daily rhythm copy",
+    cardText.includes("DAILY") && cardText.includes("记下今天的风与作息。"),
+    cardText?.slice(0, 60) ?? "",
   );
-  check("value cards have no expand control", (await page.$$("summary")).length === 0);
+  check("showcase cards have no expand control", (await page.$$("summary")).length === 0);
   await page.screenshot({ path: `${outDir}/mobile-value.png` });
 
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   const heroButton = await page.$("main button");
-  await heroButton.evaluate((element) =>
-    element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" }),
-  );
   await heroButton.click();
   await page.waitForSelector("dialog[open]");
   await page.waitForFunction(() =>
@@ -309,16 +301,16 @@ try {
     (await page.$$("dialog textarea, dialog input, dialog select")).length === 0,
   );
 
-  await page.$eval('main a[href="#philosophy"]', (element) => {
+  await page.$eval('main a[href="#explore"]', (element) => {
     element.scrollIntoView({ block: "center", behavior: "instant" });
     element.click();
   });
   await page.waitForFunction(() => {
-    const rect = document.getElementById("philosophy").getBoundingClientRect();
+    const rect = document.getElementById("explore").getBoundingClientRect();
     return rect.top < 180 && rect.top > -40;
   });
-  check("philosophy anchor scrolls", true);
-  await page.screenshot({ path: `${outDir}/mobile-philosophy.png` });
+  check("explore anchor scrolls", true);
+  await page.screenshot({ path: `${outDir}/mobile-explore.png` });
 
   await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
   await page.goto(baseUrl, { waitUntil: "networkidle0" });
@@ -448,9 +440,10 @@ try {
   });
   await record.click('dialog a[href="/first-record"]');
   await record.waitForFunction(() => location.pathname === "/first-record");
+  await new Promise((r) => setTimeout(r, 1800));
   check("record page is its own url", record.url().includes("/first-record"));
   const recordIntro = await record.evaluate(() => document.body.innerText);
-  check("record page says it is not a saved archive", recordIntro.includes("没有保存成正式档案"));
+  check("record page says it is stored locally", recordIntro.includes("仅保存在本机浏览器中"));
   check("record page says left is the user's left", recordIntro.includes("画面左侧是你的左脸颊"));
   check("record page lists five areas", ["额头", "鼻子", "左脸颊", "右脸颊", "下巴"].every((label) => recordIntro.includes(label)));
   check("record starts unfilled", recordIntro.includes("未填") && !recordIntro.includes("明确记为 0"));
@@ -577,13 +570,21 @@ try {
   check("t-zone pustule sums both explicit counts", tPustule.includes("合计 3"), tPustule);
   await record.screenshot({ path: `${outDir}/mobile-record-summary.png` });
 
-  const foreheadEdit = await record.$("article button");
-  await foreheadEdit.click();
+  await record.$eval("article button", (el) => {
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+    el.click();
+  });
   await record.waitForFunction(() => document.body.innerText.includes("开始时不会替你填 0"));
   const stillZero = await cellStatus("额头", "囊肿痘");
   check("edit keeps explicit zero", stillZero.value === "0", JSON.stringify(stillZero));
 
-  await record.click("text=← 返回上一页");
+  await record.evaluate(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    const backBtn = [...document.querySelectorAll("button")].find((b) =>
+      b.textContent?.includes("← 返回上一页"),
+    );
+    backBtn?.click();
+  });
   await record.waitForSelector("dialog[open]");
   await record.waitForFunction(() =>
     document.querySelector("dialog")?.innerText.includes("先到这里就很好"),
@@ -620,6 +621,7 @@ try {
   );
   await record.click('dialog a[href="/first-record"]');
   await record.waitForFunction(() => location.pathname === "/first-record");
+  await new Promise((r) => setTimeout(r, 1800));
   const keptZero = await cellStatus("额头", "囊肿痘");
   check("record count survives the round trip", keptZero.status === "count" && keptZero.value === "0", JSON.stringify(keptZero));
 
@@ -634,16 +636,56 @@ try {
   await record.screenshot({ path: `${outDir}/desktop-record.png` });
 
   await record.goto(`${baseUrl}/first-record`, { waitUntil: "networkidle0" });
-  const reloaded = await record.evaluate(() => document.body.innerText);
-  check("reload does not restore the record", reloaded.includes("未填") && !reloaded.includes("明确记为 0"));
+  let restoredOk = true;
+  try {
+    await record.waitForFunction(
+      () => {
+        const el = document.querySelector('[data-record-cell="额头:囊肿痘"]');
+        return (
+          el?.getAttribute("data-status") === "count" &&
+          el?.getAttribute("data-value") === "0"
+        );
+      },
+      { timeout: 10000 },
+    );
+  } catch {
+    restoredOk = false;
+  }
+  const persistedZero = restoredOk
+    ? await cellStatus("额头", "囊肿痘")
+    : await record.evaluate(() => ({
+        status:
+          document
+            .querySelector('[data-record-cell="额头:囊肿痘"]')
+            ?.getAttribute("data-status") ?? "missing",
+        value:
+          document
+            .querySelector('[data-record-cell="额头:囊肿痘"]')
+            ?.getAttribute("data-value") ?? "missing",
+        snippet: document.body.innerText.slice(0, 260),
+      }));
+  check(
+    "reload restores the record from IndexedDB",
+    persistedZero.status === "count" && persistedZero.value === "0",
+    JSON.stringify(persistedZero),
+  );
+
+  await record.goto(`${baseUrl}/skin`, { waitUntil: "networkidle0" });
+  const skinOverviewText = await record.evaluate(() => document.body.innerText);
+  check(
+    "skin overview shows local backup controls",
+    skinOverviewText.includes("本机记录与备份") &&
+      skinOverviewText.includes("导出本地备份（.json）") &&
+      skinOverviewText.includes("导入备份恢复"),
+  );
 
   const checkin = await browser.newPage();
   await checkin.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
   await checkin.goto(`${baseUrl}/checkin`, { waitUntil: "networkidle0" });
   const checkinText = await checkin.evaluate(() => document.body.innerText);
   check("checkin asks this day's feelings", checkinText.includes("这天你有哪些感受？"));
-  check("checkin says this visit only", checkinText.includes("只存在这次访问里"));
-  check("checkin does not say local save", !checkinText.includes("本地保存"));
+  check("checkin says local browser only", checkinText.includes("仅保存在本机浏览器中"));
+  check("checkin says no upload", checkinText.includes("不上传服务器"));
   const moodLabels = await checkin.$$eval('[aria-label="心情标签"] button', (nodes) =>
     nodes.map((node) => node.textContent?.trim()),
   );
@@ -700,8 +742,13 @@ try {
   check("saved visit still says gaps are not zero", saved.includes("缺记录不是 0"));
   await checkin.screenshot({ path: `${outDir}/mobile-trends-saved.png` });
   await checkin.reload({ waitUntil: "networkidle0" });
-  const forgotten = await checkin.evaluate(() => document.body.innerText);
-  check("reload forgets the check-in", forgotten.includes("这段时间还没有记录"));
+  await checkin.waitForFunction(() => document.body.innerText.includes("平静"));
+  const persistedCheckin = await checkin.evaluate(() => document.body.innerText);
+  check(
+    "reload retains the check-in from IndexedDB",
+    persistedCheckin.includes("平静") &&
+      !persistedCheckin.includes("这段时间还没有记录"),
+  );
 
   const community = await browser.newPage();
   await community.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
@@ -816,9 +863,18 @@ try {
   );
   check("session reply is added to story", true);
 
-  await community.click('header a[href="/skin"]');
+  await community.evaluate(() => {
+    const link = document.querySelector('header a[href="/skin"]');
+    link?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  });
   await community.waitForFunction(() => location.pathname === "/skin");
-  await community.click('a[href="/community"]');
+  await community.waitForSelector('header a[href="/community"]');
+  await community.waitForFunction(
+    () => document.body.innerText.includes("本机记录与备份"),
+    { timeout: 10000 },
+  );
+  await new Promise((r) => setTimeout(r, 1800));
+  await community.click('header a[href="/community"]');
   await community.waitForFunction(() => location.pathname === "/community");
   const survivedNav = await community.evaluate(() => document.body.innerText);
   check(

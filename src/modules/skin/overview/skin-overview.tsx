@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
+import { BetaFeedbackButton } from "@/modules/feedback";
 import { OpticalBackLink } from "@/shared/components/optical-back-link";
+import { PrivacyBoundaryButton } from "@/shared/components/privacy-boundary-button";
 import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 import { useRecordDraft } from "../first-record/components/record-draft";
 import {
@@ -14,6 +16,7 @@ import {
   tZoneRollup,
 } from "../first-record/lib/first-record";
 import { SkinTrendPanel } from "../routine-timeline/components/skin-trend-panel";
+import { LocalDataCard } from "./local-data-card";
 import { ProfileSummaryCard } from "./profile-summary-card";
 
 export function SkinOverview() {
@@ -73,6 +76,7 @@ export function SkinOverview() {
             >
               社区分享
             </Link>
+            <BetaFeedbackButton />
           </nav>
         </div>
       </header>
@@ -96,12 +100,17 @@ export function SkinOverview() {
                 看清自己的变化，而不是给自己打分。所有记录仅用于个人观察，不是诊断。
               </p>
             </div>
-            <Link href="/skin/daily" className={primaryButtonClass}>
-              进入今日皮肤记录
-            </Link>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link href="/skin/visit-summary" className={quietLinkClass}>
+                看诊一页纸
+              </Link>
+              <Link href="/skin/daily" className={primaryButtonClass}>
+                进入今日皮肤记录
+              </Link>
+            </div>
           </div>
           <p className="mt-4 rounded-md border border-line bg-chip px-4 py-3 text-sm font-bold leading-relaxed text-ink sm:text-base">
-            前端交互原型：皮肤档案、基线与趋势仅保存在本次访问内存中，刷新或关闭页面后会清除，不会上传服务器。
+            你的皮肤档案、基线与日常记录仅保存在本机浏览器中，刷新或关闭页面后仍会保留，不会上传服务器。
           </p>
         </section>
 
@@ -183,6 +192,11 @@ export function SkinOverview() {
         <div className="mt-8">
           <SkinTrendPanel />
         </div>
+
+        {/* Local Data Backup & Restore */}
+        <div className="mt-8">
+          <LocalDataCard />
+        </div>
       </main>
 
       <footer className="mt-10 border-t border-line px-5 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8">
@@ -206,6 +220,7 @@ export function SkinOverview() {
             >
               去记录今日生活
             </Link>
+            <PrivacyBoundaryButton />
           </div>
           <p className="text-sm font-bold text-ink">
             真正的改变始于理解，而不是焦虑。
