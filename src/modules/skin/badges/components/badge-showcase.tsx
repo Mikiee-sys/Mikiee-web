@@ -1,12 +1,17 @@
 "use client";
 
-import { useId, useMemo, useState, type CSSProperties } from "react";
+import Link from "next/link";
+import { useId, useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useCheckinSession } from "@/modules/daily";
 import { LiquidSegmentedTrack } from "@/shared/components/liquid-pagination";
 import {
   primaryButtonClass,
   quietLinkClass,
   trackOpticalGlare,
 } from "@/shared/content/ui";
+import { useDailySkinLog } from "../../daily-log/components/daily-log-provider";
+import { useRecordDraft } from "../../first-record/components/record-draft";
+import { countFilledCells } from "../../first-record/lib/first-record";
 import {
   DEMO_BADGES,
   DEMO_MONTH,
@@ -40,6 +45,20 @@ const CONFETTI_SPECS = [
   { tx: "-35px", ty: "135px", rot: "90deg", delay: "160ms", color: "bg-[var(--medal-gold-mid)]", size: "w-2 h-2 rounded-sm" },
   { tx: "38px", ty: "132px", rot: "-80deg", delay: "150ms", color: "bg-accent/70", size: "w-2.5 h-1.5 rounded-full" },
 ];
+
+function formatCompactBadgeDate(dateStr: string): string {
+  const match = /^\d{4}-(\d{2}-\d{2})$/.exec(dateStr.trim());
+  return match ? match[1] : dateStr;
+}
+
+function subscribeNoop() {
+  return () => {};
+}
+
+function readRealTodayIso(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
 
 /**
  * Sculpted Hard-Enamel Lapel Pin artwork for the 4 mischievous secret badges
@@ -264,7 +283,7 @@ function MedalCard({
               {hiddenSealed ? "✦ 隐藏款" : badge.series}
             </span>
             <span className="truncate tabular-nums text-ink-muted">
-              {unlocked ? unlockedDate : hiddenSealed ? "神秘封存" : "待解锁"}
+              {unlocked ? formatCompactBadgeDate(unlockedDate) : hiddenSealed ? "神秘封存" : "待解锁"}
             </span>
           </div>
 
@@ -526,18 +545,72 @@ function BadgeCelebrationModal({
 }
 
 export function BadgeShowcase() {
-  const [recordedDays, setRecordedDays] = useState<Set<number>>(
+  const { records: checkinRecords } = useCheckinSession();
+  const { daysByDate } = useDailySkinLog();
+  const { draft: firstRecordDraft } = useRecordDraft();
+
+  const realTodayIso = useSyncExternalStore(
+    subscribeNoop,
+    readRealTodayIso,
+    () => `${DEMO_YEAR}-${String(DEMO_MONTH).padStart(2, "0")}-${String(DEMO_TODAY_DAY).padStart(2, "0")}`,
+  );
+  const [activeYear, activeMonth, activeTodayDay] = useMemo(() => {
+    const [y, m, d] = realTodayIso.split("-").map(Number);
+    return [y || DEMO_YEAR, m || DEMO_MONTH, d || DEMO_TODAY_DAY];
+  }, [realTodayIso]);
+
+  const realStats = useMemo(() => {
+    const dateSet = new Set<string>();
+    let hasHonestUncertain = false;
+
+    for (const rec of checkinRecords) {
+      dateSet.add(rec.localDate);
+      if (rec.mood?.unclear || rec.mood?.declined) {
+        hasHonestUncertain = true;
+      }
+      if (rec.exercise?.status === "unclear") {
+        hasHonestUncertain = true;
+      }
+    }
+
+    for (const [date, dayObj] of Object.entries(daysByDate)) {
+      const stats = countFilledCells(dayObj.cells);
+      if (stats.counted > 0 || stats.uncertain > 0 || dayObj.entries.length > 0) {
+        dateSet.add(date);
+      }
+      if (stats.uncertain > 0) hasHonestUncertain = true;
+    }
+
+    const firstStats = countFilledCells(firstRecordDraft.cells);
+    const hasFirstRecord = firstStats.counted > 0 || firstStats.uncertain > 0;
+    if (firstStats.uncertain > 0) hasHonestUncertain = true;
+
+    const monthPrefix = `${activeYear}-${String(activeMonth).padStart(2, "0")}-`;
+    const monthDays = new Set<number>();
+    const sortedDates = [...dateSet].sort();
+    for (const date of sortedDates) {
+      if (date.startsWith(monthPrefix)) {
+        const dayNum = Number(date.slice(8, 10));
+        if (Number.isFinite(dayNum)) monthDays.add(dayNum);
+      }
+    }
+
+    return {
+      hasRealData: dateSet.size > 0 || hasFirstRecord,
+      sortedDates,
+      monthDays,
+      totalUniqueDays: dateSet.size,
+      firstDate: sortedDates[0] ?? realTodayIso,
+      hasHonestUncertain,
+    };
+  }, [checkinRecords, daysByDate, firstRecordDraft.cells, activeYear, activeMonth, realTodayIso]);
+
+  const [demoRecordedDays, setRecordedDays] = useState<Set<number>>(
     () => new Set(INITIAL_RECORDED_DAYS),
   );
   const [manualUnlocked, setManualUnlocked] = useState<
     Partial<Record<BadgeId, string>>
-  >(() => {
-    const initial: Partial<Record<BadgeId, string>> = {};
-    for (const b of DEMO_BADGES) {
-      if (b.defaultUnlockedDate) initial[b.id] = b.defaultUnlockedDate;
-    }
-    return initial;
-  });
+  >({});
   const [filter, setFilter] = useState<"all" | "unlocked" | "locked" | "secret">("all");
   const [flippedReadIds, setFlippedReadIds] = useState<Set<BadgeId>>(() => new Set());
   const [pokeCount, setPokeCount] = useState(0);
@@ -548,33 +621,44 @@ export function BadgeShowcase() {
     date: string;
   } | null>(null);
 
+  const recordedDays = realStats.hasRealData ? realStats.monthDays : demoRecordedDays;
+  const displayTodayDay = realStats.hasRealData ? activeTodayDay : DEMO_TODAY_DAY;
+  const displayYear = realStats.hasRealData ? activeYear : DEMO_YEAR;
+  const displayMonth = realStats.hasRealData ? activeMonth : DEMO_MONTH;
+
   const calendarCells = useMemo(
-    () => buildMonthCalendar(DEMO_YEAR, DEMO_MONTH, DEMO_TODAY_DAY),
-    [],
+    () => buildMonthCalendar(displayYear, displayMonth, displayTodayDay),
+    [displayYear, displayMonth, displayTodayDay],
   );
 
   const streak = useMemo(
-    () => computeCurrentStreak(recordedDays, DEMO_TODAY_DAY),
-    [recordedDays],
+    () => computeCurrentStreak(recordedDays, displayTodayDay),
+    [recordedDays, displayTodayDay],
   );
-  const totalDays = recordedDays.size;
+  const totalDays = realStats.hasRealData ? realStats.totalUniqueDays : recordedDays.size;
 
-  // Derive unlocked map from both calendar thresholds + event/manual unlocks
+  // Derive unlocked map from real IndexedDB records (or interactive demo days when empty)
   const unlockedMap = useMemo(() => {
     const map = {} as Record<BadgeId, string | null>;
     for (const b of DEMO_BADGES) {
       if (manualUnlocked[b.id]) {
         map[b.id] = manualUnlocked[b.id] ?? null;
+      } else if (realStats.hasRealData && b.id === "first-glimpse") {
+        map[b.id] = realStats.firstDate;
+      } else if (realStats.hasRealData && b.id === "honest-mirror" && realStats.hasHonestUncertain) {
+        map[b.id] = realTodayIso;
+      } else if (!realStats.hasRealData && b.defaultUnlockedDate) {
+        map[b.id] = b.defaultUnlockedDate;
       } else if (b.goalKind === "streak" && b.goalTarget && streak >= b.goalTarget) {
-        map[b.id] = formatDemoDate(DEMO_TODAY_DAY);
+        map[b.id] = realStats.hasRealData ? realTodayIso : formatDemoDate(DEMO_TODAY_DAY);
       } else if (b.goalKind === "total" && b.goalTarget && totalDays >= b.goalTarget) {
-        map[b.id] = formatDemoDate(DEMO_TODAY_DAY);
+        map[b.id] = realStats.hasRealData ? realTodayIso : formatDemoDate(DEMO_TODAY_DAY);
       } else {
         map[b.id] = null;
       }
     }
     return map;
-  }, [manualUnlocked, streak, totalDays]);
+  }, [manualUnlocked, realStats, realTodayIso, streak, totalDays]);
 
   const unlockedIds = useMemo(
     () =>
@@ -826,23 +910,36 @@ export function BadgeShowcase() {
           )}
 
           <div className="mt-5 flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              className={`${primaryButtonClass} flex-1`}
-              onClick={handleQuickCheckin}
-            >
-              {recordedDays.has(DEMO_TODAY_DAY)
-                ? "补记 1 天推进连签 (+1)"
-                : "模拟今日打卡 (+1 天)"}
-            </button>
-            <button
-              type="button"
-              onPointerMove={trackOpticalGlare}
-              className={quietLinkClass}
-              onClick={handleReset}
-            >
-              <span>重置</span>
-            </button>
+            {realStats.hasRealData ? (
+              <>
+                <Link href="/skin/daily" className={`${primaryButtonClass} flex-1 justify-center`}>
+                  记录今日皮肤
+                </Link>
+                <Link href="/checkin" className={quietLinkClass}>
+                  <span>日常打卡</span>
+                </Link>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className={`${primaryButtonClass} flex-1`}
+                  onClick={handleQuickCheckin}
+                >
+                  {recordedDays.has(DEMO_TODAY_DAY)
+                    ? "补记 1 天推进连签 (+1)"
+                    : "模拟今日打卡 (+1 天)"}
+                </button>
+                <button
+                  type="button"
+                  onPointerMove={trackOpticalGlare}
+                  className={quietLinkClass}
+                  onClick={handleReset}
+                >
+                  <span>重置</span>
+                </button>
+              </>
+            )}
           </div>
         </section>
 
@@ -856,9 +953,11 @@ export function BadgeShowcase() {
               id="month-calendar-heading"
               className="font-sans text-[1.0625rem] font-semibold tracking-[-0.015em] text-ink"
             >
-              {DEMO_YEAR} 年 {DEMO_MONTH} 月打卡日历
+              {displayYear} 年 {displayMonth} 月打卡日历
             </h2>
-            <span className="text-xs text-ink-muted">点击日期可模拟补记</span>
+            <span className="text-xs text-ink-muted">
+              {realStats.hasRealData ? "已同步本机真实记录" : "示例预览 · 点击日期可模拟补记"}
+            </span>
           </div>
 
           <div className="mt-4 grid grid-cols-7 gap-1.5 text-center">
