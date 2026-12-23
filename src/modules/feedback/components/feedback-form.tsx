@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { OpticalBackLink } from "@/shared/components/optical-back-link";
+import { SiteTopBar } from "@/shared/components/site-top-bar";
 import {
   FEEDBACK_CATEGORIES,
   FEEDBACK_CATEGORY_LABELS,
@@ -84,11 +84,10 @@ export function FeedbackForm({
   }
 
   return (
-    <main className="min-h-screen bg-canvas px-4 py-10 text-ink sm:px-6 sm:py-16">
-      <div className="mx-auto w-full max-w-xl">
-        <div className="mb-8">
-          <OpticalBackLink href="/" label="返回首页" />
-        </div>
+    <>
+      <SiteTopBar backHref="/" />
+      <main className="apple-enter min-h-screen px-5 py-10 text-ink sm:px-8 lg:py-14">
+        <div className="mx-auto w-full max-w-2xl">
 
         <section className="rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-card)] sm:p-10">
           <header className="mb-8 space-y-2">
@@ -259,5 +258,6 @@ export function FeedbackForm({
         </section>
       </div>
     </main>
+    </>
   );
 }

@@ -7,7 +7,7 @@ const cardClass =
 
 export function DailyOverview() {
   return (
-    <PlaceFrame title="日常生活" kicker="日常生活">
+    <PlaceFrame title="日常生活" kicker="日常生活" backHref="/" activeNav="daily">
       <p className="mt-3 max-w-2xl text-[0.9375rem] leading-relaxed text-ink-muted">
         记录睡眠、运动、心情、饮食与饮水量，按需补充周期与环境变化。所有记录仅保存在本机浏览器中，不上传服务器。
       </p>

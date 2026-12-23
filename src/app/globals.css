@@ -7,40 +7,40 @@
   --font-serif: var(--font-app-serif), "Songti SC", "STSong", "SimSun",
     "Noto Serif CJK SC", "Source Han Serif SC", serif;
 
-  /* Apple UI Craft 中性色阶 + 克制语义色（确保 WCAG AA 对比度） */
-  --color-canvas: #f5f5f7;
+  /* 统一同步首页 Serein 暖奶油画布 + Apple 设计规范语义色 */
+  --color-canvas: #fdfcf5;
   --color-surface: #ffffff;
-  --color-mist: #eef5ff;
-  --color-primary: #0066cc;
+  --color-mist: #eef3f7;
+  --color-primary: #0071e3;
   --color-primary-hover: #0055b3;
-  --color-accent: #d96b4e;
-  --color-accent-soft: #fdf2ee;
+  --color-accent: #c89878;
+  --color-accent-soft: #f7efe9;
   --color-ink: #1d1d1f;
-  --color-ink-muted: #6e6e73;
-  --color-muted: #6e6e73;
-  --color-line: #e5e5ea;
+  --color-ink-muted: #656562;
+  --color-muted: #656562;
+  --color-line: #e5e2d0;
 
   /* 兼容既有模块语义别名 */
-  --color-cream: #f5f5f7;
-  --color-sand: #eef5ff;
+  --color-cream: #fdfcf5;
+  --color-sand: #f5f3e9;
   --color-paper: #ffffff;
   --color-purple: #0066cc;
   --color-purple-deep: #0055b3;
-  --color-yellow: #d96b4e;
-  --color-chip: #eef5ff;
+  --color-yellow: #c89878;
+  --color-chip: #f5f3e9;
 
   /* 素肌观察 /skin 兼容语义变量 */
-  --color-skin-canvas: #f5f5f7;
+  --color-skin-canvas: #fdfcf5;
   --color-skin-surface: #ffffff;
-  --color-skin-mist: #eef5ff;
+  --color-skin-mist: #eef3f7;
   --color-skin-primary: #0066cc;
   --color-skin-primary-hover: #0055b3;
-  --color-skin-primary-soft: #eef5ff;
-  --color-skin-accent: #d96b4e;
-  --color-skin-accent-soft: #fdf2ee;
+  --color-skin-primary-soft: #eef3f7;
+  --color-skin-accent: #c89878;
+  --color-skin-accent-soft: #f7efe9;
   --color-skin-ink: #1d1d1f;
-  --color-skin-muted: #6e6e73;
-  --color-skin-line: #e5e5ea;
+  --color-skin-muted: #656562;
+  --color-skin-line: #e5e2d0;
   --color-skin-amber: #c47f35;
   --color-skin-amber-soft: #fdf4e7;
 
@@ -208,8 +208,8 @@ body {
   line-height: 1.75;
   background-color: var(--color-canvas);
   background-image:
-    radial-gradient(60% 38% at 12% 0%, rgb(0 102 204 / 5.5%), transparent 70%),
-    radial-gradient(50% 34% at 88% 4%, rgb(217 107 78 / 5%), transparent 70%);
+    radial-gradient(60% 38% at 12% 0%, rgb(143 167 190 / 11%), transparent 70%),
+    radial-gradient(50% 34% at 88% 4%, rgb(212 174 146 / 10%), transparent 70%);
   background-attachment: fixed;
   color: var(--color-ink);
 }

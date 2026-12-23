@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { BetaFeedbackButton } from "@/modules/feedback";
-import { OpticalBackLink } from "@/shared/components/optical-back-link";
+import { SiteTopBar } from "@/shared/components/site-top-bar";
 import { PrivacyBoundaryButton } from "@/shared/components/privacy-boundary-button";
 import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 import { useRecordDraft } from "../first-record/components/record-draft";
@@ -51,40 +51,16 @@ export function SkinOverview() {
       <a className="skip-link" href="#skin-main">
         {labels.skip}
       </a>
-      <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-canvas/75 backdrop-blur-2xl backdrop-saturate-180 shadow-[inset_0_-1px_0_rgba(255,255,255,0.6)]">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-2.5 sm:px-8">
-          <OpticalBackLink href="/" label="返回首页" />
-          <nav
-            aria-label="站内页面导航"
-            className="flex flex-wrap items-center gap-1.5"
-          >
-            <span
-              aria-current="page"
-              className="inline-flex min-h-9 items-center rounded-full bg-mist px-3.5 text-sm font-semibold text-primary ring-1 ring-primary/15"
-            >
-              皮肤管理
-            </span>
-            <Link
-              href="/checkin"
-              className="inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium text-ink-muted transition-colors hover:bg-black/[0.045] hover:text-ink"
-            >
-              日常生活
-            </Link>
-            <Link
-              href="/community"
-              className="inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium text-ink-muted transition-colors hover:bg-black/[0.045] hover:text-ink"
-            >
-              社区分享
-            </Link>
-            <BetaFeedbackButton />
-          </nav>
-        </div>
-      </header>
+      <SiteTopBar
+        activeNav="skin"
+        backHref="/"
+        rightSlot={<BetaFeedbackButton />}
+      />
 
       <main
         id="skin-main"
         tabIndex={-1}
-        className="apple-enter mx-auto w-full max-w-5xl px-5 py-9 sm:px-8 sm:py-11"
+        className="apple-enter mx-auto w-full max-w-6xl px-5 py-9 sm:px-8 lg:px-10 lg:py-12"
       >
         <section aria-labelledby="skin-page-heading">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -200,13 +176,13 @@ export function SkinOverview() {
       </main>
 
       <footer className="mt-10 border-t border-line px-5 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-5">
             <Link
               href="/"
               className="inline-flex min-h-11 items-center font-bold text-purple"
             >
-              返回首页
+              返回
             </Link>
             <Link
               href="/community"

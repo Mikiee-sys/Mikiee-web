@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function AdminReviewPage() {
   return (
-    <PlaceFrame title="社区内测审核台" kicker="密钥保护">
+    <PlaceFrame title="社区内测审核台" kicker="密钥保护" backHref="/community" activeNav="community">
       <AdminReviewBoard />
     </PlaceFrame>
   );

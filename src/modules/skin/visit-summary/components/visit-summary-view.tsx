@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo } from "react";
 import { useCheckinSession } from "@/modules/daily";
-import { primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
+import { SiteTopBar } from "@/shared/components/site-top-bar";
+import { primaryButtonClass } from "@/shared/content/ui";
 import { useDailySkinLog } from "../../daily-log/components/daily-log-provider";
 import { extractRoutineEventsFromDaily } from "../../daily-log/lib/daily-log";
 import { useRecordDraft } from "../../first-record/components/record-draft";
@@ -41,21 +41,29 @@ export function VisitSummaryView() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-5 py-8 sm:px-8 print:max-w-none print:px-0 print:py-0">
-      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href="/skin" className={quietLinkClass}>
-          ← 返回皮肤管理
-        </Link>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className={primaryButtonClass}
-        >
-          打印 / 存为 PDF
-        </button>
+    <>
+      <div className="print:hidden">
+        <SiteTopBar
+          activeNav="skin"
+          backHref="/skin"
+          rightSlot={
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className={primaryButtonClass}
+            >
+              打印 / 存为 PDF
+            </button>
+          }
+        />
       </div>
 
-      <article className="mt-6 rounded-2xl border border-line bg-surface p-6 shadow-soft sm:p-8 print:mt-0 print:rounded-none print:border-0 print:p-0 print:shadow-none">
+      <main
+        id="visit-summary-main"
+        tabIndex={-1}
+        className="apple-enter mx-auto w-full max-w-5xl px-5 py-9 sm:px-8 lg:px-10 print:max-w-none print:px-0 print:py-0"
+      >
+        <article className="rounded-[28px] border border-line bg-surface p-6 shadow-soft sm:p-10 print:mt-0 print:rounded-none print:border-0 print:p-0 print:shadow-none">
         <header className="border-b border-line pb-4">
           <p className="text-xs font-semibold text-primary">Serein · 静露 · 看诊一页纸</p>
           <h1 className="mt-1 font-sans text-2xl font-semibold text-ink sm:text-3xl">
@@ -200,6 +208,7 @@ export function VisitSummaryView() {
           )}
         </section>
       </article>
-    </div>
+      </main>
+    </>
   );
 }

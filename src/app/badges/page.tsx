@@ -12,6 +12,8 @@ export default function BadgesDemoPage() {
     <PlaceFrame
       title="打卡日历与珐琅徽章"
       kicker="真实足迹"
+      backHref="/skin"
+      activeNav="badges"
       rightAction={<BetaFeedbackButton />}
     >
       <BadgeShowcase />

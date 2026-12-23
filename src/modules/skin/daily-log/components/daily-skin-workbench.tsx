@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import { LiquidSegmentedTrack } from "@/shared/components/liquid-pagination";
 import { BetaFeedbackButton } from "@/modules/feedback";
-import { OpticalBackLink } from "@/shared/components/optical-back-link";
+import { SiteTopBar } from "@/shared/components/site-top-bar";
 import { labels, primaryButtonClass, quietLinkClass, trackOpticalGlare } from "@/shared/content/ui";
 import {
   AreaLesionList,
@@ -305,35 +305,11 @@ export function DailySkinWorkbench() {
       <a className="skip-link" href="#daily-skin-main">
         {labels.skip}
       </a>
-      <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-canvas/75 backdrop-blur-2xl backdrop-saturate-180 shadow-[inset_0_-1px_0_rgba(255,255,255,0.6)]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-2.5 sm:px-8">
-          <OpticalBackLink href="/" label="返回首页" />
-          <nav
-            aria-label="站内页面导航"
-            className="flex flex-wrap items-center gap-1.5"
-          >
-            <Link
-              href="/skin"
-              className="inline-flex min-h-9 items-center rounded-full bg-mist px-3.5 text-sm font-semibold text-primary ring-1 ring-primary/15"
-            >
-              皮肤管理
-            </Link>
-            <Link
-              href="/checkin"
-              className="inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium text-ink-muted transition-colors hover:bg-black/[0.045] hover:text-ink"
-            >
-              日常生活
-            </Link>
-            <Link
-              href="/community"
-              className="inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium text-ink-muted transition-colors hover:bg-black/[0.045] hover:text-ink"
-            >
-              社区分享
-            </Link>
-            <BetaFeedbackButton />
-          </nav>
-        </div>
-      </header>
+      <SiteTopBar
+        activeNav="skin"
+        backHref="/skin"
+        rightSlot={<BetaFeedbackButton />}
+      />
 
       <main
         id="daily-skin-main"
@@ -341,17 +317,14 @@ export function DailySkinWorkbench() {
         className="apple-enter mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10"
       >
         <section aria-labelledby="daily-skin-heading">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <p className="text-sm font-bold text-purple">皮肤管理 · 每日记录</p>
-              <h1
-                id="daily-skin-heading"
-                className="mt-1.5 text-[clamp(1.8rem,4vw,2.6rem)] leading-snug"
-              >
-                今日皮肤记录
-              </h1>
-            </div>
-            <SkinBackButton label="← 返回上一页" fallbackHref="/skin" />
+          <div>
+            <p className="text-sm font-bold text-purple">皮肤管理 · 每日记录</p>
+            <h1
+              id="daily-skin-heading"
+              className="mt-1.5 text-[clamp(1.8rem,4vw,2.6rem)] leading-snug"
+            >
+              今日皮肤记录
+            </h1>
           </div>
           <p className="mt-3 rounded-md border border-line bg-chip px-4 py-3 text-sm font-bold leading-relaxed text-ink sm:text-base">
             仅保存在本机浏览器中，不上传服务器；所有项均可跳过，未填与不确定绝不当作 0。

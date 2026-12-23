@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useMemo, useRef, useState } from "react";
-import { BetaFeedbackButton } from "@/modules/feedback";
+import { SiteTopBar } from "@/shared/components/site-top-bar";
 import { useOpenPreview } from "@/modules/skin";
 import { PrivacyBoundaryButton } from "@/shared/components/privacy-boundary-button";
 import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
@@ -34,20 +34,32 @@ function StoryMediaGrid({ media }: { media: CommunityPostMedia[] }) {
     );
   };
 
+  const single = validMedia.length === 1;
+
   return (
-    <div className="mt-5 grid gap-3 sm:grid-cols-2">
+    <div
+      className={
+        single
+          ? "mt-6 grid gap-4"
+          : "mt-6 grid gap-4 sm:grid-cols-2"
+      }
+    >
       {validMedia.map((item) => {
         const blurred = item.blurredByDefault && !revealedIds.includes(item.id);
         return (
           <figure
             key={item.id}
-            className="relative m-0 overflow-hidden rounded-xl border border-line bg-cream"
+            className="relative m-0 overflow-hidden rounded-2xl border border-line bg-cream"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={item.previewUrl}
               alt={item.alt}
-              className={`h-52 w-full object-cover transition-all duration-300 ${
+              className={`w-full object-cover transition-all duration-300 ${
+                single
+                  ? "h-72 sm:h-96 lg:h-[440px]"
+                  : "h-64 sm:h-72 lg:h-80"
+              } ${
                 blurred ? "scale-105 blur-xl" : "scale-100 blur-0"
               }`}
             />
@@ -119,7 +131,7 @@ function StoryCard({ post }: { post: CommunityPost }) {
   return (
     <article
       data-post-id={post.id}
-      className="min-w-0 rounded-lg border border-line bg-paper p-5 sm:p-7"
+      className="min-w-0 rounded-[24px] border border-line bg-paper p-6 shadow-soft sm:p-8 lg:p-10"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2.5">
@@ -178,7 +190,7 @@ function StoryCard({ post }: { post: CommunityPost }) {
         </div>
       </div>
 
-      <h3 className="mt-4 break-words text-[clamp(1.25rem,2.4vw,1.55rem)] leading-snug">
+      <h3 className="mt-4 break-words text-[clamp(1.3rem,2.4vw,1.7rem)] leading-snug">
         {post.title}
       </h3>
 
@@ -450,46 +462,15 @@ export function CommunityBoard() {
       <a className="skip-link" href="#community-main">
         {labels.skip}
       </a>
-      <header className="sticky top-0 z-30 border-b border-line bg-cream">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 sm:px-8">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center gap-2 font-bold text-purple"
-          >
-            <span aria-hidden="true" className="size-2.5 bg-yellow" />
-            <span>返回首页</span>
-          </Link>
-          <nav
-            aria-label="站内页面导航"
-            className="flex flex-wrap items-center gap-1 sm:gap-2"
-          >
-            <Link
-              href="/skin"
-              className="inline-flex min-h-11 items-center rounded-full px-3 font-bold text-ink hover:bg-chip"
-            >
-              皮肤管理
-            </Link>
-            <Link
-              href="/checkin"
-              className="inline-flex min-h-11 items-center rounded-full px-3 font-bold text-ink hover:bg-chip"
-            >
-              日常生活
-            </Link>
-            <span
-              aria-current="page"
-              className="inline-flex min-h-11 items-center rounded-full bg-chip px-3 font-bold text-purple"
-            >
-              社区分享
-            </span>
-            <BetaFeedbackButton />
-          </nav>
-        </div>
-      </header>
+      <SiteTopBar
+        activeNav="community"
+        backHref="/"
+      />
 
       <main
         id="community-main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-4xl px-5 pt-10 pb-28 sm:px-8 md:py-14"
+        className="mx-auto w-full max-w-6xl px-5 pt-10 pb-28 sm:px-8 lg:px-10 md:py-14"
       >
         <section aria-labelledby="community-heading">
           <p className="text-base font-bold text-purple">无焦虑互助社区 · 同行空间</p>
@@ -499,7 +480,7 @@ export function CommunityBoard() {
           >
             在这里，真实比完美更有价值
           </h1>
-          <p className="mt-4 max-w-3xl text-lg leading-9 text-ink">
+          <p className="mt-4 max-w-4xl text-lg leading-9 text-ink">
             我们不是竞争者，而是同行者。这里没有热门排行榜、没有容貌比较，也不要求你先「战痘成功」才能发言——无论是踩坑、停滞期，还是暂时没有改善的日子，都可以坦然写下。
           </p>
 
@@ -617,7 +598,7 @@ export function CommunityBoard() {
             </p>
           ) : null}
 
-          <div className="mt-6 grid gap-6">
+          <div className="mt-7 grid gap-7">
             {visiblePosts.length > 0 ? (
               visiblePosts.map((post) => (
                 <StoryCard key={post.id} post={post} />
@@ -651,13 +632,13 @@ export function CommunityBoard() {
       />
 
       <footer className="mt-10 border-t border-line px-5 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-5">
             <Link
               href="/"
               className="inline-flex min-h-11 items-center font-bold text-purple"
             >
-              返回首页
+              返回
             </Link>
             <PrivacyBoundaryButton />
           </div>

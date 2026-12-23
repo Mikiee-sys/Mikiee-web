@@ -35,7 +35,7 @@ import {
   TriggersSection,
   type TriggerMode,
 } from "./optional-checkin-sections";
-import { BetaFeedbackButton } from "@/modules/feedback";
+import { SiteTopBar } from "@/shared/components/site-top-bar";
 import { labels, primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 
 const FEELINGS: { key: SleepFeeling; label: string; isAlt?: boolean }[] = [
@@ -392,25 +392,19 @@ export function CheckinForm() {
       <a className="skip-link" href="#checkin-main">
         {labels.skip}
       </a>
-      <header className="sticky top-0 z-30 border-b border-line bg-cream/80 shadow-soft backdrop-blur-xl">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
-          <Link href="/" className="inline-flex min-h-11 items-center gap-2 font-bold text-ink">
-            <span aria-hidden="true" className="size-2 rounded-full bg-purple" />
-            <span aria-hidden="true" className="size-2 rounded-full bg-yellow" />
-            <span>返回首页</span>
+      <SiteTopBar
+        activeNav="daily"
+        backHref="/daily"
+        rightSlot={
+          <Link
+            href="/trends"
+            className="optical-glass-btn inline-flex min-h-9 items-center px-3.5 text-sm font-medium text-primary"
+          >
+            <span>查看趋势</span>
           </Link>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/trends"
-              className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-bold text-purple hover:bg-chip"
-            >
-              查看趋势
-            </Link>
-            <BetaFeedbackButton />
-          </div>
-        </div>
-      </header>
-      <main id="checkin-main" tabIndex={-1} className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-8 sm:py-10">
+        }
+      />
+      <main id="checkin-main" tabIndex={-1} className="apple-enter mx-auto w-full max-w-6xl px-5 py-9 sm:px-8 lg:px-10 lg:py-12">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full bg-sand px-3.5 py-1 text-xs font-medium text-purple shadow-soft">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-yellow" />
