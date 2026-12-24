@@ -258,6 +258,153 @@ const ROUTINE_EVENT_MAP: Record<
   使用功效类: { category: "active_ingredient", defaultTitle: "使用功效类" },
 };
 
+export type SkinDayDigest = {
+  date: string;
+  hasAnyRecord: boolean;
+  lesionTotal: number | null;
+  comedoneTotal: number | null;
+  inflammatoryTotal: number | null;
+  countedCellCount: number;
+  uncertainCellCount: number;
+  lesionCounts: {
+    closed: number | null;
+    blackhead: number | null;
+    red: number | null;
+    pustule: number | null;
+    cyst: number | null;
+  };
+  oilSummary: string | null;
+  hasObviousOil: boolean;
+  drynessSummary: string | null;
+  hasTightOrPeeling: boolean;
+  sensitivityTags: string[];
+  hasSensitivity: boolean;
+  explicitlyNoSensitivity: boolean;
+};
+
+const OIL_RANK: Record<string, number> = {
+  几乎不出油: 1,
+  比较平衡: 2,
+  轻微出油: 3,
+  出油明显: 4,
+};
+
+const DRYNESS_RANK: Record<string, number> = {
+  舒适不紧绷: 1,
+  轻微干燥: 2,
+  紧绷或起皮: 3,
+};
+
+function sumLesionIds(
+  cells: CellMap,
+  ids: readonly ("closed" | "blackhead" | "red" | "pustule" | "cyst")[],
+): number | null {
+  let hasCount = false;
+  let total = 0;
+  for (const area of Object.values(cells)) {
+    for (const id of ids) {
+      const cell = area[id];
+      if (cell && cell.kind === "count") {
+        hasCount = true;
+        total += cell.value;
+      }
+    }
+  }
+  return hasCount ? total : null;
+}
+
+/**
+ * Pure aggregator exposed via @/modules/skin for cross-module trend observation & PDF summary.
+ * Strictly preserves missing/uncertain vs explicit zero semantics.
+ */
+export function summarizeSkinDaysByDate(
+  daysByDate: Record<string, DailySkinDay>,
+): Record<string, SkinDayDigest> {
+  const result: Record<string, SkinDayDigest> = {};
+
+  for (const [date, day] of Object.entries(daysByDate)) {
+    const cellStats = countFilledCells(day.cells);
+    const closed = sumLesionIds(day.cells, ["closed"]);
+    const blackhead = sumLesionIds(day.cells, ["blackhead"]);
+    const red = sumLesionIds(day.cells, ["red"]);
+    const pustule = sumLesionIds(day.cells, ["pustule"]);
+    const cyst = sumLesionIds(day.cells, ["cyst"]);
+    const comedoneTotal = sumLesionIds(day.cells, ["closed", "blackhead"]);
+    const inflammatoryTotal = sumLesionIds(day.cells, ["red", "pustule", "cyst"]);
+    const lesionTotal = sumLesionIds(day.cells, [
+      "closed",
+      "blackhead",
+      "red",
+      "pustule",
+      "cyst",
+    ]);
+
+    const oilCandidates: string[] = [];
+    const drynessCandidates: string[] = [];
+    const sensitivitySet = new Set<string>();
+    let sawNoSensitivity = false;
+
+    for (const entry of day.entries) {
+      const oilValues =
+        entry.oilScope === "split"
+          ? [entry.oilTZone, entry.oilCheeks]
+          : [entry.oilOverall];
+      for (const val of oilValues) {
+        if (val) oilCandidates.push(val);
+      }
+      if (entry.dryness) drynessCandidates.push(entry.dryness);
+      for (const s of entry.sensitivity) {
+        if (s === "暂时没有") sawNoSensitivity = true;
+        else if (s) sensitivitySet.add(s);
+      }
+    }
+
+    const rankedOil = oilCandidates.filter((v) => v in OIL_RANK);
+    const oilSummary =
+      rankedOil.length > 0
+        ? [...rankedOil].sort((a, b) => OIL_RANK[b] - OIL_RANK[a])[0]
+        : oilCandidates.includes("不确定")
+          ? "不确定"
+          : null;
+
+    const rankedDry = drynessCandidates.filter((v) => v in DRYNESS_RANK);
+    const drynessSummary =
+      rankedDry.length > 0
+        ? [...rankedDry].sort((a, b) => DRYNESS_RANK[b] - DRYNESS_RANK[a])[0]
+        : drynessCandidates.includes("不确定")
+          ? "不确定"
+          : null;
+
+    const sensitivityTags = [...sensitivitySet];
+    const hasSensitivity = sensitivityTags.length > 0;
+    const explicitlyNoSensitivity = !hasSensitivity && sawNoSensitivity;
+    const hasAnyRecord =
+      cellStats.counted > 0 ||
+      cellStats.uncertain > 0 ||
+      day.entries.length > 0;
+
+    result[date] = {
+      date,
+      hasAnyRecord,
+      lesionTotal,
+      comedoneTotal,
+      inflammatoryTotal,
+      countedCellCount: cellStats.counted,
+      uncertainCellCount: cellStats.uncertain,
+      lesionCounts: { closed, blackhead, red, pustule, cyst },
+      oilSummary,
+      hasObviousOil: oilSummary === "出油明显",
+      drynessSummary,
+      hasTightOrPeeling: drynessSummary === "紧绷或起皮",
+      sensitivityTags,
+      hasSensitivity,
+      explicitlyNoSensitivity,
+    };
+  }
+
+  return result;
+}
+
 /**
  * Extracts skincare routine change markers from daily-log entries so /skin trend chart
  * overlays them automatically without duplicating state.
