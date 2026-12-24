@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { motion, useScroll, useTransform } from "motion/react";
 import type { ReactNode } from "react";
 import { labels } from "../content/ui";
 import { OpticalBackLink } from "./optical-back-link";
@@ -25,7 +28,7 @@ const TOP_NAV_ITEMS: {
 ];
 
 const navLinkClass =
-  "font-serein-ui inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-sm transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)]";
+  "font-serein-ui relative inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-sm transition-colors duration-200 ease-[cubic-bezier(0.32,0.72,0,1)]";
 
 export function SiteTopBar({
   activeNav,
@@ -41,12 +44,27 @@ export function SiteTopBar({
   onBackClick?: () => void;
   rightSlot?: ReactNode;
 }) {
+  const { scrollY } = useScroll();
+  const hairlineOpacity = useTransform(scrollY, [0, 48], [0.25, 1]);
+  const backdropOpacity = useTransform(scrollY, [0, 48], [0.68, 0.92]);
+
   return (
     <header
       id="top"
-      className="sticky top-0 z-[60] border-b border-sandstone bg-canvas-cream/90 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_-1px_0_rgba(255,255,255,0.55)]"
+      className="sticky top-0 z-[60] backdrop-blur-2xl backdrop-saturate-150"
     >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-5 py-2.5 lg:h-[4.5rem] lg:flex-nowrap lg:px-10">
+      <motion.div
+        aria-hidden="true"
+        style={{ opacity: backdropOpacity }}
+        className="pointer-events-none absolute inset-0 bg-canvas-cream shadow-[inset_0_-1px_0_rgba(255,255,255,0.55)]"
+      />
+      <motion.div
+        aria-hidden="true"
+        style={{ opacity: hairlineOpacity }}
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-sandstone"
+      />
+
+      <div className="relative z-10 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-5 py-2.5 lg:h-[4.5rem] lg:flex-nowrap lg:px-10">
         <div className="flex shrink-0 items-center gap-3">
           {backHref ? (
             <OpticalBackLink
@@ -82,11 +100,18 @@ export function SiteTopBar({
                 aria-current={isActive ? "page" : undefined}
                 className={
                   isActive
-                    ? `${navLinkClass} bg-surface font-semibold text-ink-black ring-1 ring-sandstone shadow-[0_1px_3px_rgba(27,36,50,0.06)]`
+                    ? `${navLinkClass} font-semibold text-ink-black`
                     : `${navLinkClass} text-mid-stone hover:bg-black/[0.04] hover:text-ink-black`
                 }
               >
-                {item.label}
+                {isActive ? (
+                  <motion.span
+                    layoutId="site-top-bar-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.7 }}
+                    className="pointer-events-none absolute inset-0 rounded-full bg-surface ring-1 ring-sandstone shadow-[0_1px_3px_rgba(27,36,50,0.06)]"
+                  />
+                ) : null}
+                <span className="relative z-10">{item.label}</span>
               </Link>
             );
           })}

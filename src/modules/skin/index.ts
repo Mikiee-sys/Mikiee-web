@@ -27,4 +27,8 @@ export {
   DailySkinWorkbench as DailyLogView,
 } from "./daily-log/components/daily-skin-workbench";
 export { BadgeShowcase } from "./badges/components/badge-showcase";
+export {
+  BadgeUnlockProvider,
+  useBadgeUnlock,
+} from "./badges/components/badge-unlock-provider";
 export { VisitSummaryView } from "./visit-summary/components/visit-summary-view";

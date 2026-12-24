@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useId, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useCallback, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { LiquidSegmentedTrack } from "@/shared/components/liquid-pagination";
 import { primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
 import { useDailySkinLog } from "../../daily-log/components/daily-log-provider";
@@ -9,7 +10,6 @@ import { useRecordDraft } from "../../first-record/components/record-draft";
 import { lesionTypes, type CellMap, type LesionId } from "../../first-record/lib/first-record";
 import {
   ROUTINE_EVENT_CATEGORIES,
-  SEED_ROUTINE_EVENTS,
   TREND_AREA_OPTIONS,
   TREND_DIMENSION_OPTIONS,
   buildSynchronousObservation,
@@ -22,6 +22,15 @@ import {
   type TrendDimension,
   type TrendRangeDays,
 } from "../lib/skin-trends";
+
+function subscribeNoop() {
+  return () => {};
+}
+
+function readLocalTodayIso(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
 
 const pillIdleClass =
   "optical-glass-btn inline-flex min-h-9 cursor-pointer items-center justify-center px-3.5 py-1.5 text-sm font-medium text-ink";
@@ -102,7 +111,12 @@ export function SkinTrendPanel() {
   const [dimension, setDimension] = useState<TrendDimension>("lesion");
   const [area, setArea] = useState<TrendAreaFilter>("chin");
   const [lesion, setLesion] = useState<LesionId>("red");
-  const [events, setEvents] = useState<RoutineEvent[]>(SEED_ROUTINE_EVENTS);
+  const todayIso = useSyncExternalStore(
+    subscribeNoop,
+    readLocalTodayIso,
+    () => "2026-12-23",
+  );
+  const [events, setEvents] = useState<RoutineEvent[]>([]);
 
   // Interactive hover/focus state
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
@@ -110,7 +124,7 @@ export function SkinTrendPanel() {
   const svgRef = useRef<SVGSVGElement>(null);
 
   const [eventFormOpen, setEventFormOpen] = useState(false);
-  const [eventDate, setEventDate] = useState("2026-12-05");
+  const [eventDate, setEventDate] = useState(todayIso);
   const [eventCategory, setEventCategory] =
     useState<RoutineEventCategory>("start_product");
   const [eventTitle, setEventTitle] = useState("");
@@ -139,10 +153,16 @@ export function SkinTrendPanel() {
         area,
         lesion,
         rangeDays,
+        endDateIso: todayIso,
         draftCells: draft.cells,
         dailyCellsByDate,
       }),
-    [dimension, area, lesion, rangeDays, draft.cells, dailyCellsByDate],
+    [dimension, area, lesion, rangeDays, todayIso, draft.cells, dailyCellsByDate],
+  );
+
+  const hasAnyData = useMemo(
+    () => series.points.some((p) => p.point.kind !== "empty"),
+    [series.points],
   );
 
   const visibleDateSet = useMemo(
@@ -290,49 +310,48 @@ export function SkinTrendPanel() {
             <h2 id="skin-trend-heading" className="font-sans text-2xl font-semibold tracking-[-0.02em] leading-snug text-ink">
               单维度变化趋势与护肤变动
             </h2>
-            {Object.keys(daysByDate).length === 0 ? (
-              <span className="inline-flex items-center rounded-full bg-mist px-2.5 py-0.5 text-xs font-semibold text-primary ring-1 ring-primary/15">
-                示例预览
-              </span>
-            ) : null}
           </div>
           <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-muted">
             仅呈现观察到的同步变化，不做因果定性；未填或不确定处保留留白断线，绝不补 0。
           </p>
         </div>
 
-        <LiquidSegmentedTrack
-          ariaLabel="趋势时间范围"
-          activeId={String(rangeDays)}
-          options={[
-            { id: "14", label: "近 14 天" },
-            { id: "30", label: "近 30 天" },
-          ]}
-          onSelect={(id) => {
-            setRangeDays(Number(id) as TrendRangeDays);
-            setHoverIdx(null);
-          }}
-        />
+        {hasAnyData ? (
+          <LiquidSegmentedTrack
+            ariaLabel="趋势时间范围"
+            activeId={String(rangeDays)}
+            options={[
+              { id: "14", label: "近 14 天" },
+              { id: "30", label: "近 30 天" },
+            ]}
+            onSelect={(id) => {
+              setRangeDays(Number(id) as TrendRangeDays);
+              setHoverIdx(null);
+            }}
+          />
+        ) : null}
       </div>
 
-      {/* Dimension tabs */}
-      <div className="mt-5">
-        <LiquidSegmentedTrack
-          ariaLabel="选择观察维度"
-          activeId={dimension}
-          options={TREND_DIMENSION_OPTIONS.map((item) => ({
-            id: item.id,
-            label: item.label,
-          }))}
-          onSelect={(id) => {
-            setDimension(id as TrendDimension);
-            setHoverIdx(null);
-          }}
-        />
-      </div>
+      {/* Dimension tabs (hidden until user has recorded data) */}
+      {hasAnyData ? (
+        <div className="mt-5">
+          <LiquidSegmentedTrack
+            ariaLabel="选择观察维度"
+            activeId={dimension}
+            options={TREND_DIMENSION_OPTIONS.map((item) => ({
+              id: item.id,
+              label: item.label,
+            }))}
+            onSelect={(id) => {
+              setDimension(id as TrendDimension);
+              setHoverIdx(null);
+            }}
+          />
+        </div>
+      ) : null}
 
-      {/* Area & Lesion chips when lesion dimension is active */}
-      {dimension === "lesion" ? (
+      {/* Area & Lesion chips when lesion dimension is active and user has data */}
+      {hasAnyData && dimension === "lesion" ? (
         <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-6 lg:gap-y-2">
           <div
             role="group"
@@ -391,8 +410,24 @@ export function SkinTrendPanel() {
         </div>
 
         <div className="relative mt-3 overflow-x-auto">
+          {!hasAnyData ? (
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-surface/60 px-6 py-12 text-center">
+              <p className="text-base font-semibold text-ink">这段时间还没有记录</p>
+              <p className="mt-1.5 max-w-md text-sm leading-relaxed text-ink-muted">
+                从首次记录或今日皮肤记录开始填写后，这里会按日期呈现你的真实变化曲线；未填与不确定处会保持留白断线，绝不补 0。
+              </p>
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
+                <Link href="/skin/daily" className={primaryButtonClass}>
+                  去记录今日皮肤
+                </Link>
+                <Link href="/first-record" className={quietLinkClass}>
+                  建立首次记录
+                </Link>
+              </div>
+            </div>
+          ) : null}
           {/* Apple Health Floating Liquid Glass Tooltip */}
-          {hoveredDay && hoverIdx !== null ? (
+          {hasAnyData && hoveredDay && hoverIdx !== null ? (
             <div
               className="skin-trend-tooltip pointer-events-none absolute top-1 z-20 -translate-x-1/2 rounded-2xl px-3.5 py-2 text-xs"
               style={{ left: `${tooltipLeftPct}%` }}
@@ -427,6 +462,7 @@ export function SkinTrendPanel() {
             </div>
           ) : null}
 
+          {hasAnyData ? (
           <svg
             ref={svgRef}
             key={animKey}
@@ -755,6 +791,7 @@ export function SkinTrendPanel() {
               );
             })}
           </svg>
+          ) : null}
         </div>
 
         {/* Chart Legend */}

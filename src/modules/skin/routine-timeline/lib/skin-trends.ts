@@ -93,13 +93,20 @@ export function formatShortDate(isoDate: string): string {
   return `${parts[1]}/${parts[2]}`;
 }
 
-export function buildDateWindow(rangeDays: TrendRangeDays): {
+export function buildDateWindow(
+  rangeDays: TrendRangeDays,
+  endDateIso?: string,
+): {
   date: string;
   shortLabel: string;
 }[] {
+  const baseDate =
+    endDateIso && /^\d{4}-\d{2}-\d{2}$/.test(endDateIso)
+      ? new Date(`${endDateIso}T00:00:00Z`)
+      : BASE_END_DATE;
   const days: { date: string; shortLabel: string }[] = [];
   for (let offset = rangeDays - 1; offset >= 0; offset -= 1) {
-    const dt = new Date(BASE_END_DATE);
+    const dt = new Date(baseDate);
     dt.setUTCDate(dt.getUTCDate() - offset);
     const iso = formatIsoDate(dt);
     days.push({ date: iso, shortLabel: formatShortDate(iso) });
@@ -134,53 +141,6 @@ export const SEED_ROUTINE_EVENTS: RoutineEvent[] = [
   },
 ];
 
-/**
- * Deterministic prototype samples for 14-day / 30-day illustrative curves.
- * null = 未填 (empty), "u" = 不确定 (uncertain), number = 明确数值.
- */
-const CHIN_RED_14: (number | "u" | null)[] = [
-  3, 4, 4, 5, "u", 4, 4, 3, null, 3, 2, 2, 2, 2,
-];
-
-const GENERIC_PATTERNS: (number | "u" | null)[][] = [
-  [2, 2, 3, "u", 2, 2, null, 1, 1, 2, 1, 1, 1, 0],
-  [4, 4, 5, 4, 3, null, 3, 3, "u", 2, 2, 3, 2, 2],
-  [1, 1, 2, 2, 1, 1, 1, null, 1, 0, 0, "u", 0, 0],
-];
-
-const OIL_14: (number | "u" | null)[] = [
-  3, 4, 4, 3, "u", 3, 3, 2, null, 2, 2, 3, 2, 2,
-];
-
-const SENSITIVITY_14: (number | "u" | null)[] = [
-  3, 3, 4, 3, "u", 2, 2, 2, null, 1, 1, 1, 1, 1,
-];
-
-function rawToPoint(
-  raw: number | "u" | null,
-  labelLookup?: string[],
-): TrendPointValue {
-  if (raw === null) return { kind: "empty" };
-  if (raw === "u") return { kind: "uncertain" };
-  return {
-    kind: "value",
-    value: raw,
-    valueLabel: labelLookup?.[raw],
-  };
-}
-
-function expandToRange(
-  last14: (number | "u" | null)[],
-  rangeDays: TrendRangeDays,
-): (number | "u" | null)[] {
-  if (rangeDays === 14) return last14;
-  // Prepend 16 earlier illustrative days with realistic gaps
-  const earlier16: (number | "u" | null)[] = [
-    2, 3, null, 3, 3, 4, "u", 4, 3, 3, null, 4, 4, 3, 3, 3,
-  ];
-  return [...earlier16, ...last14];
-}
-
 export type TrendSeries = {
   title: string;
   unit: string;
@@ -192,16 +152,12 @@ export type TrendSeries = {
   uncertainCount: number;
 };
 
-const RANGE_LEVEL_LABELS = RANGE_LEVELS.map((r) => r.label);
-const RANGE_14: (number | "u" | null)[] = [
-  2, 2, 2, 3, "u", 2, 2, 1, null, 1, 1, 1, 1, 1,
-];
-
 export function buildTrendSeries({
   dimension,
   area,
   lesion,
   rangeDays,
+  endDateIso,
   draftCells,
   dailyCellsByDate,
 }: {
@@ -209,16 +165,16 @@ export function buildTrendSeries({
   area: TrendAreaFilter;
   lesion: LesionId;
   rangeDays: TrendRangeDays;
+  endDateIso?: string;
   draftCells?: CellMap;
   dailyCellsByDate?: Record<string, CellMap>;
 }): TrendSeries {
-  const windowDays = buildDateWindow(rangeDays);
+  const windowDays = buildDateWindow(rangeDays, endDateIso);
 
   if (dimension === "oil") {
-    const rawList = expandToRange(OIL_14, rangeDays);
-    const points = windowDays.map((day, idx) => ({
+    const points: TrendDayPoint[] = windowDays.map((day) => ({
       ...day,
-      point: rawToPoint(rawList[idx] ?? null, OIL_LEVEL_LABELS),
+      point: { kind: "empty" },
     }));
     return finalizeSeries({
       title: `整体出油体感（近 ${rangeDays} 天观察）`,
@@ -230,10 +186,9 @@ export function buildTrendSeries({
   }
 
   if (dimension === "sensitivity") {
-    const rawList = expandToRange(SENSITIVITY_14, rangeDays);
-    const points = windowDays.map((day, idx) => ({
+    const points: TrendDayPoint[] = windowDays.map((day) => ({
       ...day,
-      point: rawToPoint(rawList[idx] ?? null, SENSITIVITY_LEVEL_LABELS),
+      point: { kind: "empty" },
     }));
     return finalizeSeries({
       title: `敏感表现观察（近 ${rangeDays} 天观察）`,
@@ -254,8 +209,7 @@ export function buildTrendSeries({
   const isRangeMode = lesionDef?.inputMode === "range";
 
   if (isRangeMode) {
-    const rawList = expandToRange(RANGE_14, rangeDays);
-    const points: TrendDayPoint[] = windowDays.map((day, idx) => {
+    const points: TrendDayPoint[] = windowDays.map((day) => {
       const dailyCells = dailyCellsByDate?.[day.date];
       if (dailyCells && area !== "tZone") {
         const cell = dailyCells[area][lesion];
@@ -275,7 +229,7 @@ export function buildTrendSeries({
       }
       return {
         ...day,
-        point: rawToPoint(rawList[idx] ?? null, RANGE_LEVEL_LABELS),
+        point: { kind: "empty" },
       };
     });
 
@@ -311,18 +265,7 @@ export function buildTrendSeries({
     });
   }
 
-  let base14: (number | "u" | null)[];
-  if (area === "chin" && lesion === "red") {
-    base14 = [...CHIN_RED_14];
-  } else {
-    const hash =
-      area.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0) +
-      lesion.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-    base14 = [...GENERIC_PATTERNS[hash % GENERIC_PATTERNS.length]];
-  }
-
-  const rawList = expandToRange(base14, rangeDays);
-  const points: TrendDayPoint[] = windowDays.map((day, idx) => {
+  const points: TrendDayPoint[] = windowDays.map((day) => {
     const dailyCells = dailyCellsByDate?.[day.date];
     if (dailyCells) {
       if (area === "tZone") {
@@ -346,7 +289,7 @@ export function buildTrendSeries({
     }
     return {
       ...day,
-      point: rawToPoint(rawList[idx] ?? null),
+      point: { kind: "empty" },
     };
   });
 

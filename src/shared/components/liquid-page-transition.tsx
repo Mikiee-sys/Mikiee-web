@@ -227,7 +227,9 @@ export function LiquidPageTransitionProvider({
     if (!waitingForPathRef.current) return;
     if (pathname === waitingForPathRef.current) {
       waitingForPathRef.current = null;
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
       const raf = window.requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
         runRecede();
       });
       return () => window.cancelAnimationFrame(raf);

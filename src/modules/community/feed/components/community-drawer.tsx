@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCheckinSession } from "@/modules/daily";
-import { primaryButtonClass, quietLinkClass } from "@/shared/content/ui";
+import { useBadgeUnlock } from "@/modules/skin";
+import { primaryButtonClass, quietLinkClass, trackOpticalGlare } from "@/shared/content/ui";
 import { compressAndStripPhoto } from "@/shared/lib/local-photo";
 import { useCommunitySession } from "./community-session";
 import type { CommunityDrawerTab } from "./community-floating-dock";
@@ -29,9 +30,9 @@ function blobToDataUrl(blob: Blob): Promise<string> {
 }
 
 const chipClass =
-  "inline-flex min-h-10 cursor-pointer items-center rounded-md border border-line bg-paper px-3 py-1.5 text-left text-sm leading-snug text-ink hover:border-purple";
+  "optical-glass-btn inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full px-3.5 py-1.5 text-left text-sm font-medium leading-snug text-ink";
 const chipSelectedClass =
-  "inline-flex min-h-10 cursor-pointer items-center rounded-md border-2 border-purple bg-chip px-3 py-1.5 text-left text-sm font-bold leading-snug text-purple";
+  "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full bg-mist px-3.5 py-1.5 text-left text-sm font-semibold leading-snug text-primary ring-1 ring-primary/35 shadow-[0_2px_10px_rgba(0,113,227,0.12),inset_0_1px_0_rgba(255,255,255,0.88)] backdrop-blur-xl transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.96]";
 
 const NATURE_OPTIONS: { id: PostNature; label: string }[] = [
   { id: "life_note", label: "个人生活记录" },
@@ -72,6 +73,7 @@ export function CommunityDrawer({
     addPost,
   } = useCommunitySession();
   const { records } = useCheckinSession();
+  const { unlockBadge } = useBadgeUnlock();
 
   const [identityMode, setIdentityMode] = useState<IdentityMode>("anonymous");
   const [nickname, setNickname] = useState("");
@@ -235,6 +237,8 @@ export function CommunityDrawer({
       }
 
       if (result.mode === "cloudbase") {
+        const hasPhotos = draftMedia.length > 0;
+        const wasAnonymous = identityMode === "anonymous";
         setTitle("");
         setBodyText("");
         setIsProgressPost(false);
@@ -246,9 +250,14 @@ export function CommunityDrawer({
         onPublished(
           "已提交内测审核，审核通过后会出现在社区公开列表中。",
         );
+        unlockBadge("first-post");
+        if (hasPhotos) unlockBadge("first-photo-post");
+        if (wasAnonymous) unlockBadge("anonymous-treehole");
         return;
       }
 
+      const hasPhotos = draftMedia.length > 0;
+      const wasAnonymous = identityMode === "anonymous";
       addPost({
         identityMode,
         nickname,
@@ -274,6 +283,9 @@ export function CommunityDrawer({
       onPublished(
         "你的经历已出现在下方列表中（仅保存在本次访问内存里，刷新或关闭页面即消失）。",
       );
+      unlockBadge("first-post");
+      if (hasPhotos) unlockBadge("first-photo-post");
+      if (wasAnonymous) unlockBadge("anonymous-treehole");
     } catch {
       setFormErrors(["网络暂时不太稳定，请稍后再试。"]);
     } finally {
@@ -317,17 +329,18 @@ export function CommunityDrawer({
               ref={closeBtnRef}
               type="button"
               aria-label="关闭社区同行工具侧边栏"
+              onPointerMove={trackOpticalGlare}
               onClick={onClose}
-              className="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md border border-line bg-cream text-lg font-bold text-purple hover:border-purple"
+              className="optical-glass-orb inline-flex size-10 shrink-0 cursor-pointer items-center justify-center text-lg font-medium text-ink-muted hover:text-ink"
             >
-              ×
+              <span>×</span>
             </button>
           </div>
 
           <div
             role="tablist"
             aria-label="侧边栏功能切换"
-            className="mt-4 grid grid-cols-3 gap-1.5 rounded-lg bg-cream p-1"
+            className="mt-4 grid grid-cols-3 gap-1 rounded-full bg-black/[0.045] p-1"
           >
             {DRAWER_TABS.map((tab) => {
               const selected = activeTab === tab.id;
@@ -338,10 +351,10 @@ export function CommunityDrawer({
                   role="tab"
                   aria-selected={selected}
                   onClick={() => onTabChange(tab.id)}
-                  className={`min-h-10 cursor-pointer rounded-md px-2 py-1.5 text-sm font-bold transition-colors ${
+                  className={`min-h-9 cursor-pointer rounded-full px-2 py-1 text-xs font-medium transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
                     selected
-                      ? "bg-purple text-cream"
-                      : "text-ink hover:bg-chip hover:text-purple"
+                      ? "bg-surface font-semibold text-ink shadow-[0_1px_4px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.04]"
+                      : "text-ink-muted hover:text-ink"
                   }`}
                 >
                   {tab.label}
@@ -371,10 +384,11 @@ export function CommunityDrawer({
                     <button
                       key={prompt.label}
                       type="button"
+                      onPointerMove={trackOpticalGlare}
                       onClick={() => applyPrompt(index)}
                       className={chipClass}
                     >
-                      {prompt.label}
+                      <span>{prompt.label}</span>
                     </button>
                   ))}
                 </div>
@@ -545,8 +559,11 @@ export function CommunityDrawer({
                   <p className="text-sm font-bold text-purple">
                     附图（可选，最多 {MAX_POST_PHOTOS} 张，自动压缩并剥离 EXIF）
                   </p>
-                  <label className="mt-2 inline-flex min-h-10 cursor-pointer items-center rounded-md border border-line bg-paper px-3 text-sm font-semibold text-ink hover:border-purple">
-                    {uploadingPhotos ? "正在压缩处理…" : "选择图片（默认毛玻璃保护）"}
+                  <label
+                    onPointerMove={trackOpticalGlare}
+                    className="optical-glass-btn mt-2 inline-flex min-h-10 cursor-pointer items-center rounded-full px-4 text-sm font-medium text-ink"
+                  >
+                    <span>{uploadingPhotos ? "正在压缩处理…" : "选择图片（默认毛玻璃保护）"}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -716,15 +733,16 @@ export function CommunityDrawer({
                     <div className="mt-4 grid grid-cols-2 gap-2.5">
                       <Link
                         href="/checkin"
-                        className="inline-flex min-h-11 items-center justify-center rounded-md bg-purple px-3 text-sm font-bold text-cream hover:bg-purple-deep"
+                        className={`${primaryButtonClass} min-h-10 px-3 text-sm`}
                       >
                         继续记录
                       </Link>
                       <Link
                         href="/trends"
-                        className="inline-flex min-h-11 items-center justify-center rounded-md border border-purple bg-paper px-3 text-sm font-bold text-purple hover:bg-chip"
+                        onPointerMove={trackOpticalGlare}
+                        className="optical-glass-btn inline-flex min-h-10 items-center justify-center px-3 text-sm font-medium text-primary"
                       >
-                        查看趋势
+                        <span>查看趋势</span>
                       </Link>
                     </div>
                   </>
@@ -738,7 +756,7 @@ export function CommunityDrawer({
                     </p>
                     <Link
                       href="/checkin"
-                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-md bg-purple px-4 text-sm font-bold text-cream hover:bg-purple-deep"
+                      className={`${primaryButtonClass} mt-4 w-full text-center`}
                     >
                       去记一笔日常
                     </Link>
@@ -811,10 +829,11 @@ export function CommunityDrawer({
                         <button
                           type="button"
                           aria-pressed="true"
+                          onPointerMove={trackOpticalGlare}
                           onClick={() => toggleFollow(author.id)}
-                          className="inline-flex min-h-9 shrink-0 cursor-pointer items-center rounded-md border border-line bg-paper px-3 text-xs font-bold text-ink hover:border-purple hover:text-purple"
+                          className="optical-glass-btn inline-flex min-h-9 shrink-0 cursor-pointer items-center px-3 text-xs font-medium text-ink-muted hover:text-ink"
                         >
-                          已关注
+                          <span>已关注</span>
                         </button>
                       </li>
                     );

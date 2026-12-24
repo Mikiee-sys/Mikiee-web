@@ -16,7 +16,11 @@
   | "poke-addict"
   | "indecisive-master"
   | "slacker-artist"
-  | "microscope-detective";
+  | "microscope-detective"
+  | "first-post"
+  | "first-photo-post"
+  | "first-reply"
+  | "anonymous-treehole";
 
 export type MedalMetal = "gold" | "rose" | "silver";
 export type MedalEnamel = "cobalt" | "coral" | "jade" | "twilight" | "amber";
@@ -310,6 +314,56 @@ export const DEMO_BADGES: SkinBadgeDef[] = [
     enamel: "twilight",
     shape: "shield",
     backQuote: "来回切了三次标签还盯着看——别拿十倍放大镜照毛孔啦，离镜子远半步就很好看！",
+    goalKind: "event",
+  },
+  {
+    id: "first-post",
+    title: "破冰纸笺",
+    subtitle: "香槟金折纸信笺珐琅胸针",
+    condition: "在社区发布第 1 篇真实经历",
+    series: "里程碑",
+    metal: "gold",
+    enamel: "coral",
+    shape: "coin",
+    backQuote: "把心里话说出来的那一刻，就已经不再是一个人。",
+    goalKind: "event",
+  },
+  {
+    id: "first-photo-post",
+    title: "卸下滤镜",
+    subtitle: "玫瑰金镜头光圈烤漆圆章",
+    condition: "发布第 1 篇带图的真实分享",
+    series: "温柔彩蛋",
+    metal: "rose",
+    enamel: "amber",
+    shape: "rosette",
+    backQuote: "敢于记录真实的自己，比任何精修图都更有力量。",
+    goalKind: "event",
+  },
+  {
+    id: "first-reply",
+    title: "暗处灯塔",
+    subtitle: "银边海蓝灯塔微光胸针",
+    condition: "在社区发出第 1 条同行留言鼓励",
+    series: "温柔彩蛋",
+    metal: "silver",
+    enamel: "twilight",
+    shape: "shield",
+    backQuote: "你随手写下的一句理解，可能刚好接住了另一个焦虑的夜晚。",
+    goalKind: "event",
+  },
+  {
+    id: "anonymous-treehole",
+    title: "匿名树洞",
+    subtitle: "翡翠烤漆静谧树洞隐藏章",
+    condition: "用匿名方式在社区写下一次分享",
+    series: "隐藏限定",
+    isSecret: true,
+    secretClue: "暗号线索：不留名字，也可以安心倾诉一次",
+    metal: "gold",
+    enamel: "jade",
+    shape: "octagon",
+    backQuote: "不需要露脸，也不必先变好，真实本身就有价值。",
     goalKind: "event",
   },
 ];

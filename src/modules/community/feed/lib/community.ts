@@ -81,7 +81,7 @@ export const COMMUNITY_AUTHORS: CommunityAuthorProfile[] = [
   },
 ];
 
-export const INITIAL_FOLLOWED_AUTHOR_IDS: string[] = ["pear", "zhou"];
+export const INITIAL_FOLLOWED_AUTHOR_IDS: string[] = [];
 
 export function findCommunityAuthor(
   authorId: string | null | undefined,
@@ -182,128 +182,7 @@ export const COMMUNITY_PACT = [
   },
 ] as const;
 
-export const SEED_POSTS: CommunityPost[] = [
-  {
-    id: "seed-plateau-1",
-    authorId: "pear",
-    author: "匿名同行者 · 梨子",
-    identityMode: "nickname",
-    nature: "life_note",
-    title: "明明早睡了三周，左脸颊还是冒了两颗红肿痘，但这次我没熬夜搜攻略",
-    body: [
-      "以前只要一早醒来摸到新鼓起来的硬包，我第一反应就是自责：是不是昨晚喝了牛奶？是不是枕套没换？然后花两个小时在手机上搜各种帖子，越看越慌。",
-      "这三周其实睡眠比上个月规律很多，但生理期前左脸颊还是如期冒了两颗。沮丧肯定是有的，照镜子的时候还是会叹气。不过今天出门前，我把浴室的十倍放大镜收进了抽屉里，只涂了平时温和的保湿乳和防晒就去上班了。",
-      "想在这里记一笔：认真生活不等于皮肤必须立刻给满分反馈。哪怕这周没有好转，我也已经很好地照顾了自己。",
-    ],
-    checkinSummary: "近期自选观察：连续记录睡眠与心情，发现紧张感下降比消肿更早出现",
-    timeLabel: "示例分享 · 昨天傍晚",
-    reactions: { empathy: 18, authentic: 14, pace: 21 },
-    myReactions: [],
-    replies: [
-      {
-        id: "reply-seed-1",
-        author: "匿名同行者",
-        body: "「收起十倍放大镜」真的太有共鸣了！退后半米正常社交距离看，其实远没有放大镜里那么吓人。",
-        timeLabel: "示例留言",
-      },
-      {
-        id: "reply-seed-2",
-        author: "慢半拍的阿禾",
-        body: "生理期前后的波动真的很常见，没有报复性熬夜搜偏方已经是很大的进步了，抱抱你。",
-        timeLabel: "示例留言",
-      },
-    ],
-  },
-  {
-    id: "seed-pitfall-2",
-    author: "匿名同行者",
-    identityMode: "anonymous",
-    nature: "skincare_feel",
-    title: "记录一次心急踩坑：同时叠加两种去闭口产品，结果两颊泛红刺痛了半个月",
-    body: [
-      "前阵子额头和下巴闭口很密，看着社交平台上的「七天平滑教程」心动了，没建立耐受就早晚交替用高浓度酸类和去角质棉片，还每天敷清洁泥膜。",
-      "第四天开始洗脸像针扎一样疼，原本不长痘的颧骨也起了一片细小红疹。停掉所有功效产品、只用温水洗脸加基础保湿霜整整两周，刺痛感才慢慢退下去，闭口其实一颗也没少。",
-      "把这段失败经历写出来，是想给同样心急的朋友提个醒：皮肤代谢有自己的生理周期，猛药叠加往往先伤屏障。不确定怎么处理的时候，真的不如先停手观察。",
-    ],
-    timeLabel: "示例分享 · 2 天前",
-    reactions: { empathy: 24, authentic: 29, pace: 15 },
-    myReactions: [],
-    replies: [
-      {
-        id: "reply-seed-3",
-        author: "匿名同行者 · 北北",
-        body: "我也干过一模一样的事……把屏障作薄之后修复花的时间翻倍，谢谢你真实写出来提醒大家。",
-        timeLabel: "示例留言",
-      },
-    ],
-  },
-  {
-    id: "seed-medical-3",
-    authorId: "zhou",
-    author: "记录中的小周",
-    identityMode: "nickname",
-    nature: "medical_visit",
-    title: "拖了大半年终于去挂了公立医院皮肤科，最大的收获是停止了自我猜测",
-    body: [
-      "之前总觉得「长几颗痘而已，至于去医院吗」，自己买过七八瓶祛痘精华，加起来比挂号费贵得多，还一直分不清下巴到底是闭口还是真菌感染。",
-      "真正坐到诊室里其实只有十分钟，医生看了看分布、问了作息和既往外用药，很平静地告诉我这是寻常痤疮的常见反复周期，预期要按月观察而不是按天计算，还交代了外用药初期局部干燥脱屑的应对方式。",
-      "走出医院的时候心里特别踏实——不是因为脸马上好了，而是终于不用每天自己当侦探瞎猜了。如果困扰已经持续很久，找专业医生聊一次真的能省下很多心理内耗。",
-    ],
-    timeLabel: "示例分享 · 4 天前",
-    reactions: { empathy: 16, authentic: 26, pace: 19 },
-    myReactions: [],
-    replies: [
-      {
-        id: "reply-seed-4",
-        author: "匿名同行者",
-        body: "「按月观察而不是按天计算」这句话太重要了，我以前每天早晚盯镜子真的把自己盯得好累。",
-        timeLabel: "示例留言",
-      },
-    ],
-  },
-  {
-    id: "seed-mindset-4",
-    author: "匿名同行者",
-    identityMode: "anonymous",
-    nature: "life_note",
-    title: "带着没消退的痘印去参加了朋友聚餐，发现大家记得的只有那天的笑声",
-    body: [
-      "上周末本来差点因为右脸颊一片深红色痘印推掉老朋友的聚餐，临出门换了三次口罩，心里一直预设别人落座第一眼就会盯着我的脸看。",
-      "结果坐下来聊起近况、分吃热气腾腾的砂锅粥，整晚根本没有人提起皮肤半个字。回家路上吹着晚风突然意识到，过去半年我因为脸上的痘痘推掉了好几次散步和拍照，把生活缩得越来越小。",
-      "皮肤还在慢慢恢复中，但我想先恢复正常见朋友、正常晒太阳的生活了。",
-    ],
-    timeLabel: "示例分享 · 5 天前",
-    reactions: { empathy: 31, authentic: 22, pace: 25 },
-    myReactions: [],
-    replies: [],
-  },
-  {
-    id: "seed-progress-5",
-    authorId: "ashu",
-    author: "阿树",
-    identityMode: "nickname",
-    isProgressPost: true,
-    nature: "life_note",
-    title: "不追求「零瑕疵」之后，反而看清了这两个月细微的缓和",
-    body: [
-      "翻看自己前阵子记下的状态：那时候鼻翼和额头经常有按着疼的脓包痘，现在虽然还有几颗闭口和浅痘印，但疼痛发炎的次数确实比上个月少了。",
-      "以前只要脸上还有一颗痘，我就会觉得「完全没好、前功尽弃」；现在学会分开看每个区域和每种类型，才发现恢复本来就是进两步、退一步的曲线，不是一键清零。",
-      "如果你今天正处在退一步的那几天，请一定别否定自己前面走过的路。",
-    ],
-    checkinSummary: "近期自选观察：把「没完全清零」改成「发炎疼痛减少」后，记录不再那么焦虑",
-    timeLabel: "示例分享 · 1 周前",
-    reactions: { empathy: 15, authentic: 20, pace: 23 },
-    myReactions: [],
-    replies: [
-      {
-        id: "reply-seed-5",
-        author: "匿名同行者",
-        body: "「进两步、退一步的曲线」说得太准了，谢谢这段温和的提醒。",
-        timeLabel: "示例留言",
-      },
-    ],
-  },
-];
+export const SEED_POSTS: CommunityPost[] = [];
 
 export function filterPosts(
   posts: CommunityPost[],

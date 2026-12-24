@@ -404,7 +404,7 @@ export function CheckinForm() {
           </Link>
         }
       />
-      <main id="checkin-main" tabIndex={-1} className="apple-enter mx-auto w-full max-w-6xl px-5 py-9 sm:px-8 lg:px-10 lg:py-12">
+      <main id="checkin-main" tabIndex={-1} className="apple-enter mx-auto w-full max-w-3xl px-5 py-9 sm:px-8 lg:py-12">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full bg-sand px-3.5 py-1 text-xs font-medium text-purple shadow-soft">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-yellow" />

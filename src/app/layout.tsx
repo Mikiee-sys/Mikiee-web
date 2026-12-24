@@ -5,11 +5,13 @@ import { CheckinSessionProvider } from "@/modules/daily";
 import { CommunitySessionProvider } from "@/modules/community";
 import { BetaFeedbackProvider } from "@/modules/feedback";
 import {
+  BadgeUnlockProvider,
   DailySkinLogProvider,
   PreviewProvider,
   RecordDraftProvider,
 } from "@/modules/skin";
 import { LiquidPageTransitionProvider } from "@/shared/components/liquid-page-transition";
+import { MotionProvider } from "@/shared/components/motion-provider";
 import "./globals.css";
 
 const sans = localFont({
@@ -52,7 +54,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="zh-Hans" className={`${sans.variable} ${serif.variable} h-full`}>
+    <html
+      lang="zh-Hans"
+      data-scroll-behavior="smooth"
+      className={`${sans.variable} ${serif.variable} h-full`}
+    >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -73,9 +79,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <CommunitySessionProvider>
                 <PreviewProvider>
                   <BetaFeedbackProvider>
-                    <LiquidPageTransitionProvider>
-                      {children}
-                    </LiquidPageTransitionProvider>
+                    <MotionProvider>
+                      <BadgeUnlockProvider>
+                        <LiquidPageTransitionProvider>
+                          {children}
+                        </LiquidPageTransitionProvider>
+                      </BadgeUnlockProvider>
+                    </MotionProvider>
                   </BetaFeedbackProvider>
                 </PreviewProvider>
               </CommunitySessionProvider>
