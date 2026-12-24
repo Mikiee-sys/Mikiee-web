@@ -10,13 +10,9 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { summarizeSkinDaysByDate, useDailySkinLog } from "@/modules/skin";
 import { useCheckinSession } from "../../shared/components/checkin-session";
 import { useVisitToday } from "../../shared/components/visit-clock";
-import {
-  readAllDailySkinLogs,
-  subscribeLocalDbChange,
-} from "@/shared/lib/local-db";
-import { LagWindowCard } from "./lag-window-card";
 import {
   MOOD_LABEL,
   RANGE_OPTIONS,
@@ -28,8 +24,7 @@ import {
   type TrendsResult,
 } from "../lib/analysis";
 import { formatMinutes } from "../../shared/lib/date";
-import { BetaFeedbackButton } from "@/modules/feedback";
-import { SiteTopBar } from "@/shared/components/site-top-bar";
+import { OpticalBackLink } from "@/shared/components/optical-back-link";
 import { labels, quietLinkClass, trackOpticalGlare } from "@/shared/content/ui";
 import {
   CycleCard,
@@ -37,6 +32,7 @@ import {
   HydrationCard,
   TriggersCard,
 } from "./extra-trend-cards";
+import { downloadSkinReportPdf } from "../lib/export-skin-pdf";
 
 const RANGE_LABEL: Record<RangeKey, string> = {
   7: "近 7 天",
@@ -142,50 +138,60 @@ function RangeSegmented({
 
 export function TrendsView() {
   const { records } = useCheckinSession();
+  const { daysByDate: skinDaysByDate } = useDailySkinLog();
   const today = useVisitToday();
-  const [skinDates, setSkinDates] = useState<string[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    const loadSkinDates = async () => {
-      try {
-        const rows = await readAllDailySkinLogs();
-        if (!active) return;
-        setSkinDates(rows.map((row) => row.localDate));
-      } catch {
-        // 忽略本地读取异常
-      }
-    };
-    void loadSkinDates();
-    const unsub = subscribeLocalDbChange(() => {
-      void loadSkinDates();
-    });
-    return () => {
-      active = false;
-      unsub();
-    };
-  }, []);
   const range = useSyncExternalStore(subscribeRange, readRange, () => 7 as RangeKey);
-  const data = useMemo(
-    () => (today ? buildTrends(records, { range, today }) : null),
-    [records, range, today],
+  const [exporting, setExporting] = useState(false);
+  const skinByDate = useMemo(
+    () => summarizeSkinDaysByDate(skinDaysByDate),
+    [skinDaysByDate],
   );
+  const data = useMemo(
+    () => (today ? buildTrends(records, { range, today, skinByDate }) : null),
+    [records, range, today, skinByDate],
+  );
+
+  function handleExportPdf() {
+    if (!data || exporting) return;
+    setExporting(true);
+    try {
+      downloadSkinReportPdf(data);
+    } finally {
+      window.setTimeout(() => setExporting(false), 300);
+    }
+  }
 
   return (
     <>
       <a className="skip-link" href="#trends-main">
         {labels.skip}
       </a>
-      <SiteTopBar
-        activeNav="trends"
-        backHref="/checkin"
-        rightSlot={<BetaFeedbackButton />}
-      />
+      <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-canvas/75 backdrop-blur-2xl backdrop-saturate-180 shadow-[inset_0_-1px_0_rgba(255,255,255,0.6)]">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-2.5 sm:px-8">
+          <OpticalBackLink href="/checkin" label="回去打卡" />
+          <div className="flex items-center gap-2">
+            {data ? (
+              <button
+                type="button"
+                disabled={exporting}
+                onClick={handleExportPdf}
+                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-primary/25 bg-white/80 px-3.5 py-1 text-xs font-semibold text-primary shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-primary/5 disabled:cursor-wait disabled:opacity-60"
+              >
+                {exporting ? "生成中…" : "导出 PDF"}
+              </button>
+            ) : null}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/65 px-3.5 py-1 text-xs font-medium text-ink ring-1 ring-black/[0.05] backdrop-blur-xl shadow-[0_1px_2px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.8)]">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+              趋势
+            </span>
+          </div>
+        </div>
+      </header>
 
       <main
         id="trends-main"
         tabIndex={-1}
-        className="apple-enter mx-auto w-full max-w-6xl px-5 py-9 sm:px-8 lg:px-10 lg:py-12"
+        className="apple-enter mx-auto w-full max-w-5xl px-5 py-9 sm:px-8"
       >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -193,7 +199,7 @@ export function TrendsView() {
               趋势与对照
             </h1>
             <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-muted">
-              睡眠、运动、心情、饮食与饮水，以及按需补充的周期与环境记录。仅展示保存在本机浏览器里的记录。
+              睡眠、运动、心情、饮食与饮水，以及按需补充的周期与环境记录。只看这次访问里记下的日子。
             </p>
           </div>
           <RangeSegmented range={range} onSelect={chooseRange} />
@@ -202,7 +208,7 @@ export function TrendsView() {
         <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-white/80 bg-white/65 px-4 py-3 text-[0.875rem] leading-relaxed text-ink ring-1 ring-black/[0.05] backdrop-blur-xl shadow-[0_1px_4px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.85)]">
           <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-primary" />
           <p className="font-medium">
-            这些记录仅保存在本机浏览器中，不上传服务器。缺记录不是 0。
+            这些记录只存在这次访问里。刷新或关闭后会消失。缺记录不是 0。
           </p>
         </div>
 
@@ -245,14 +251,14 @@ export function TrendsView() {
                 <section>
                   <div className="px-1">
                     <h2 className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink">
-                      对照
+                      与皮肤情况相关的对照
                     </h2>
                     <p className="mt-1 text-[0.875rem] leading-relaxed text-ink-muted">
-                      只看一起出现的情况，不排好坏，也不推断因果，不是诊断。
+                      仅基于本次生活记录整理出值得留意的同步线索，供结合当下皮肤状态参考，不代表因果，也不是诊断。
                     </p>
                   </div>
                   <div className="mt-3.5 grid gap-4 md:grid-cols-2">
-                    {data.comparisons.map((comparison) => (
+                    {data.skinComparisons.map((comparison) => (
                       <CompareCard key={comparison.id} comparison={comparison} />
                     ))}
                   </div>
@@ -265,8 +271,6 @@ export function TrendsView() {
             正在按上海时区整理这几天。
           </p>
         )}
-
-        <LagWindowCard records={records} skinDates={skinDates} />
       </main>
     </>
   );

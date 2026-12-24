@@ -23,6 +23,10 @@ export {
   useDailySkinLog,
 } from "./daily-log/components/daily-log-provider";
 export {
+  summarizeSkinDaysByDate,
+  type SkinDayDigest,
+} from "./daily-log/lib/daily-log";
+export {
   DailySkinWorkbench,
   DailySkinWorkbench as DailyLogView,
 } from "./daily-log/components/daily-skin-workbench";
