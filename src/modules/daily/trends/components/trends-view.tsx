@@ -10,6 +10,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { summarizeSkinDaysByDate, useDailySkinLog } from "@/modules/skin";
 import { useCheckinSession } from "../../shared/components/checkin-session";
 import { useVisitToday } from "../../shared/components/visit-clock";
 import {
@@ -31,6 +32,7 @@ import {
   HydrationCard,
   TriggersCard,
 } from "./extra-trend-cards";
+import { downloadSkinReportPdf } from "../lib/export-skin-pdf";
 
 const RANGE_LABEL: Record<RangeKey, string> = {
   7: "近 7 天",
@@ -136,12 +138,28 @@ function RangeSegmented({
 
 export function TrendsView() {
   const { records } = useCheckinSession();
+  const { daysByDate: skinDaysByDate } = useDailySkinLog();
   const today = useVisitToday();
   const range = useSyncExternalStore(subscribeRange, readRange, () => 7 as RangeKey);
-  const data = useMemo(
-    () => (today ? buildTrends(records, { range, today }) : null),
-    [records, range, today],
+  const [exporting, setExporting] = useState(false);
+  const skinByDate = useMemo(
+    () => summarizeSkinDaysByDate(skinDaysByDate),
+    [skinDaysByDate],
   );
+  const data = useMemo(
+    () => (today ? buildTrends(records, { range, today, skinByDate }) : null),
+    [records, range, today, skinByDate],
+  );
+
+  function handleExportPdf() {
+    if (!data || exporting) return;
+    setExporting(true);
+    try {
+      downloadSkinReportPdf(data);
+    } finally {
+      window.setTimeout(() => setExporting(false), 300);
+    }
+  }
 
   return (
     <>
@@ -151,10 +169,22 @@ export function TrendsView() {
       <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-canvas/75 backdrop-blur-2xl backdrop-saturate-180 shadow-[inset_0_-1px_0_rgba(255,255,255,0.6)]">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-2.5 sm:px-8">
           <OpticalBackLink href="/checkin" label="回去打卡" />
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/65 px-3.5 py-1 text-xs font-medium text-ink ring-1 ring-black/[0.05] backdrop-blur-xl shadow-[0_1px_2px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.8)]">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
-            趋势
-          </span>
+          <div className="flex items-center gap-2">
+            {data ? (
+              <button
+                type="button"
+                disabled={exporting}
+                onClick={handleExportPdf}
+                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-primary/25 bg-white/80 px-3.5 py-1 text-xs font-semibold text-primary shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-primary/5 disabled:cursor-wait disabled:opacity-60"
+              >
+                {exporting ? "生成中…" : "导出 PDF"}
+              </button>
+            ) : null}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/65 px-3.5 py-1 text-xs font-medium text-ink ring-1 ring-black/[0.05] backdrop-blur-xl shadow-[0_1px_2px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.8)]">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+              趋势
+            </span>
+          </div>
         </div>
       </header>
 
@@ -221,14 +251,14 @@ export function TrendsView() {
                 <section>
                   <div className="px-1">
                     <h2 className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink">
-                      对照
+                      与皮肤情况相关的对照
                     </h2>
                     <p className="mt-1 text-[0.875rem] leading-relaxed text-ink-muted">
-                      只看一起出现的情况，不排好坏，也不推断因果，不是诊断。
+                      仅基于本次生活记录整理出值得留意的同步线索，供结合当下皮肤状态参考，不代表因果，也不是诊断。
                     </p>
                   </div>
                   <div className="mt-3.5 grid gap-4 md:grid-cols-2">
-                    {data.comparisons.map((comparison) => (
+                    {data.skinComparisons.map((comparison) => (
                       <CompareCard key={comparison.id} comparison={comparison} />
                     ))}
                   </div>
